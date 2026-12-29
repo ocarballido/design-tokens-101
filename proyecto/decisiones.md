@@ -53,11 +53,12 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | P21 | `estado.md` solo con lo abierto; el detalle de lo hecho va a `historial.md`, que se lee bajo demanda. | Cerrada | 2026-10-07 |
 | P22 | `decisiones.md` con una línea por decisión; el texto completo, en `decisiones-detalle.md`, bajo demanda. | Cerrada | 2026-10-07 |
 | P23 | Web de educación sobre tokens, sin contenido de IA: ni módulo, ni hipótesis, ni promesas; el módulo 10 son las conclusiones del curso. | Cerrada | 2026-10-07 |
-| P24 | La web se lanza solo en español: único idioma configurado y sin selector de idioma; el inglés queda aplazado (URL sin `/es/` desde V45). | Cerrada | 2026-10-07 |
+| P24 | La web se lanza solo en español: único idioma configurado y sin selector de idioma; el inglés queda aplazado (URL sin `/es/` desde V45). | Sustituida por P29 | 2026-10-07 |
 | P25 | Los errores se comunican con issues de GitHub en el repositorio público; los enlazan la lección "Cómo se hizo esta web" y el pie, con una plantilla de issue en español (resuelve A11). | Cerrada | 2026-10-07 |
 | P26 | Dominio de la web: `designtokens101.com`. | Cerrada | 2026-10-07 |
 | P27 | La web tiene portada en `/`: título, subtítulo, un párrafo, el botón "Empezar el curso" y el símbolo del logotipo en isométrico, válido en Light y Dark (sustituye a V04; imagen precisada por D43). | Cerrada | 2026-10-07 |
 | P28 | `designtokens101` es el repositorio de la librería en el que se aplica la guía de ds4agents (G22): los documentos del proyecto pasan a `proyecto/` y `docs/` queda para la documentación del sistema. | Cerrada | 2026-10-21 |
+| P29 | La web tendrá también inglés, con el español como fuente: se escribe en `content/es/` y se traduce a `content/en/`; glosario, anclas y seguimiento en `proyecto/traduccion-en.md` y comparación con `npm run check:translation` (sustituye a P24; hasta las rutas `/en`, la web sigue solo en español). | Cerrada | 2026-12-29 |
 
 ## Temario
 

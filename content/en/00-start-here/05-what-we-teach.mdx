@@ -1,0 +1,107 @@
+---
+title: What we teach
+meta_title: "Syllabus of the design tokens course"
+description: The DesignToken101 syllabus, what you will have at the end of each module, and what the course leaves out.
+nav_title: What we teach
+lastReviewed: 2026-10-07
+---
+
+The course goes from simple to complex: first what a token is, then how to organize and name tokens, and finally how they reach the code. Every module ends with something concrete added to your system.
+
+**On this page**
+
+- [How it is organized](#how-it-is-organized)
+- [Syllabus](#syllabus)
+- [What you will have at the end](#what-you-will-have-at-the-end)
+- [What we don't teach](#what-we-dont-teach)
+- [Key takeaways](#key-takeaways)
+
+## How it is organized
+
+The course moves through four phases: plan, create in Figma, take it to code, and review. Each phase groups several modules and ends with a concrete result.
+
+<Flow caption="The four phases of DesignToken101 and what you get from each one.">
+  <FlowGroup title="Plan" meta="Result: value inventory">
+    <FlowStep title="Fundamentals" meta="Module 1" href="/fundamentals/what-is-a-token" />
+  </FlowGroup>
+  <FlowGroup title="Create in Figma" meta="Result: variables and styles">
+    <FlowStep title="Primitives" meta="Module 2" href="/primitives/what-is-a-primitive" />
+    <FlowStep title="Relations" meta="Module 3" href="/relations/what-is-an-alias" />
+    <FlowStep title="Naming" meta="Module 4" href="/naming/anatomy-of-a-name" />
+    <FlowStep title="Modes and themes" meta="Module 5" href="/modes/what-is-a-mode" />
+  </FlowGroup>
+  <FlowGroup title="Take it to code" meta="Result: CSS and Tailwind CSS">
+    <FlowStep title="From Figma to code" meta="Module 6" href="/figma-to-code/what-figma-exports" />
+  </FlowGroup>
+  <FlowGroup title="Review and finish" meta="Result: the complete system">
+    <FlowStep title="Accessibility" meta="Module 7" href="/accessibility/wcag-and-tokens" />
+    <FlowStep title="Final exercise" meta="Module 8" href="/final-exercise/document-the-system" />
+  </FlowGroup>
+  <FlowGroup title="Afterward">
+    <FlowStep title="Components and code" meta="Module 9" href="/components/components-and-tokens" />
+    <FlowStep title="Conclusions" meta="Module 10" href="/conclusions/course-summary" />
+  </FlowGroup>
+</Flow>
+
+The modules you can already read have a link. The rest will be linked as they are published.
+
+In the sidebar, the modules are grouped into two blocks. **Design the tokens** (modules 1 to 5) can be followed entirely in Figma. **Tokens in code** (from module 6 on) also works with JSON files, CSS, and the terminal: the main text is still written for designers, but it takes more technical confidence.
+
+## Syllabus
+
+| Module | What you learn | What you build | Status |
+|---|---|---|---|
+| **0. Start here** | What the course is, what DTCG is, and how the tools fit together | Nothing | Available |
+| **1. Fundamentals** | What a token is and what types exist | Your value inventory | Being written |
+| **2. Primitives** | Color, spacing, typography, and radius scales | The primitives collection in Figma | Being written |
+| **3. Relations** | Aliases and layers: primitive, semantic, and component | Your alias map: the first semantic tokens | Being written |
+| **4. Naming** | Anatomy of a name, and Figma and DTCG constraints | Your naming convention, the semantic collections, and the text styles in Figma | Being written |
+| **5. Modes and themes** | Figma modes, one axis per collection | The Light and Dark modes and the Layout collection, applied to your screens | Being written |
+| **6. From Figma to code** | Exporting from Figma, normalizing to DTCG, and converting to CSS and Tailwind CSS | A sample of your tokens as CSS variables and as a Tailwind CSS theme | Being written |
+| **7. Accessibility in tokens** | Contrast, focus, reduced motion, and other user preferences | Tokens reviewed against accessibility criteria | Being written |
+| **8. Final exercise** | Documenting the decisions, checking the whole system, and giving it a version | The complete token system, documented and published as 1.0.0 | Being written |
+| **9. Components and code** | Components that consume the tokens, in Figma and in React | Your first component, with its anatomy table | Being written |
+| **10. Conclusions** | The course summary and the ideas that run through it | An overall view of your system and of the method | Being written |
+
+### What each lesson looks like
+
+1. A short introduction.
+2. The list of sections, with links.
+3. The content, with links to the official sources.
+4. How to do it in Figma, when the lesson covers something in Figma.
+5. Optional **In code** blocks for whoever implements it.
+
+## What you will have at the end
+
+If you follow the complete course:
+
+- A Figma file with variable collections: primitives (hidden from publishing), semantic tokens with Light and Dark modes, and, if you need it, layout with Desktop and Mobile modes.
+- A naming convention that works in Figma, in DTCG, and in CSS.
+- Your tokens exported from Figma and normalized to strict DTCG.
+- CSS variables generated from those files and a Tailwind CSS v4 theme.
+- A clear map of how all the pieces connect.
+
+## What we don't teach
+
+DesignToken101 is about design tokens. It is not a guide to creating design systems, nor an interface design or Figma course. Specifically, we leave out:
+
+- **How to create a complete design system.** Components appear in [module 9](/components/components-and-tokens) as consumers of the tokens, not as a library to design, document, or govern.
+- **Figma fundamentals.** We assume you know how to create frames, components, and styles.
+- **Third-party plugins for managing tokens.** We work with Figma's native variables and their DTCG export.
+- **CSS, React, or Tailwind CSS fundamentals.** The In code blocks explain what you need for the tokens, not the language.
+- **Visual design.** We don't tell you which colors or typefaces to choose, but how to organize and name them.
+
+<Takeaways>
+
+## Key takeaways
+
+- The course has four phases: plan, create in Figma, take it to code, and review and finish.
+- Every module ends with an exercise that prepares the next one.
+- By the end you will have a complete token system in Figma and, if you want, in code.
+
+</Takeaways>
+
+## Sources
+
+- [WCAG 2.2 (W3C)](https://www.w3.org/TR/WCAG22/)
+- The rest of the sources are in each lesson and in [Sources consulted](/resources/sources).
