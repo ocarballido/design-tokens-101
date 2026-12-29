@@ -1,0 +1,115 @@
+---
+title: "Exercise: value inventory"
+meta_title: "Exercise: a value inventory for your tokens"
+description: Take inventory of the hard-coded values in a design of your own, classify them by type, and decide where each one would live. It is the starting point for your primitives.
+nav_title: Exercise
+lastReviewed: 2026-10-03
+---
+
+Before you create tokens, you need to know which values you really use. In this exercise you will take inventory of a design of your own and apply what you have seen in the module: simple types, composite types, and the source of truth. The result is the starting list for the [Primitives module](/primitives/what-is-a-primitive).
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Choose the design](#step-1-choose-the-design)
+- [Step 2 Write down each distinct value](#step-2-write-down-each-distinct-value)
+- [Step 3 Classify by type](#step-3-classify-by-type)
+- [Step 4 Look for near duplicates](#step-4-look-for-near-duplicates)
+- [Step 5 Group the composites](#step-5-group-the-composites)
+- [Step 6 Decide where each value would live](#step-6-decide-where-each-value-would-live)
+- [Check your inventory](#check-your-inventory)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- A design of your own in Figma, with three to five screens. A real one is better than one made for the exercise: that way the inventory shows how you really work.
+- A table to take notes in: a document, a spreadsheet, or a Figma frame with text.
+- Between 45 and 90 minutes, depending on the size of the design.
+
+<Callout variant="note">
+
+If you don't have a design of your own yet, use a file from the Figma Community with a few screens. What matters is that the values aren't already organized as variables, so that you have something to sort out.
+
+</Callout>
+
+## Step 1 Choose the design
+
+Choose a variety of screens: one with long text, another with forms or buttons, and another with lists or cards. The more types of element, the more complete the inventory will be.
+
+## Step 2 Write down each distinct value
+
+Go through the screens and write down each **distinct** value, not each use. For each one, also note **how many times it appears** and **where** (for example, "button background" or "secondary text").
+
+Look at these properties:
+
+- Fill, text, and border colors.
+- Font sizes, weights, families, and line heights.
+- Spaces: padding, gap, and margins between elements.
+- Corner radii and border widths.
+- Shadows and opacities.
+- Fixed widths, if there are any.
+
+## Step 3 Classify by type
+
+Give each value its DTCG type, according to [Simple types](/fundamentals/simple-types#how-they-map-to-each-other). You can use this template:
+
+| Value | DTCG type | Times | Where it appears |
+|---|---|---|---|
+| `#33CC99` | `color` | 14 | Main button, links |
+| `16 px` (padding) | `dimension` | 22 | Cards, buttons |
+| `600` | `fontWeight` | 9 | Headings, buttons |
+| `150%` | `number` (line height) | 30 | Body text |
+
+## Step 4 Look for near duplicates
+
+Sort each type from smallest to largest and look for very similar values: `#33CC99` and `#33CC98`, or one padding of 15 px and another of 16 px. They are the symptom of the problem with hard-coded values that you saw in [What is a token](/fundamentals/what-is-a-token#the-problem-with-hard-coded-values).
+
+Mark each case. You don't have to decide yet which one stays: you will do that when you build the scales in the Primitives module.
+
+## Step 5 Group the composites
+
+Look for combinations that keep appearing together, especially in text: for example, Inter 32 px, weight 600, line height 120% in every section heading. Each repeated combination is a candidate for a **text style** ([Composite types and styles](/fundamentals/composite-types)).
+
+Name each combination after its **role** (heading, body text, label), not its size.
+
+## Step 6 Decide where each value would live
+
+Add a column to the table: **Figma** or **code**. Use the criterion from [A single source of truth](/fundamentals/source-of-truth#tokens-that-live-in-code): a value goes in code if Figma can't store it in a way that works the same in the design and in the CSS, or if it isn't used when designing. Line height, for example, will go in code.
+
+## Check your inventory
+
+Your inventory is complete if you can answer yes to these questions:
+
+- Does each value have a DTCG type?
+- Do you know how many times each value appears, and where?
+- Have you marked the near duplicates?
+- Do you have a list of text combinations named after their role?
+- Do you know which values would go in Figma and which in code?
+
+<Callout variant="recommendation">
+
+Keep the inventory. In the [exercise for the Primitives module](/primitives/exercise-scales) you will use it to decide how many steps each scale needs: if your design uses nine different spacing values, you can probably get by with fewer, and the count will tell you which ones are used most.
+
+</Callout>
+
+## In Figma
+
+To find the colors faster, select all the layers on a screen. When the selection mixes different fills, the right sidebar shows a *Selection colors* section with the solid colors and gradients of the selected fills and strokes. It doesn't include pattern, image, or video fills, hidden fills, or masks ([Figma: View and adjust colors in a mixed selection](https://help.figma.com/hc/en-us/articles/360042553434)).
+
+For sizes, spaces, and radii, inspect the elements one by one in the right sidebar.
+
+<Takeaways>
+
+## Key takeaways
+
+- You have an inventory of the hard-coded values in your design: each value, its type, how many times it appears, and where.
+- You have marked the near duplicates and the composite values.
+- That inventory is the raw material for your primitives.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Types](https://www.designtokens.org/TR/2025.10/format/#types)
+- [Figma: View and adjust colors in a mixed selection](https://help.figma.com/hc/en-us/articles/360042553434)

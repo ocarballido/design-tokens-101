@@ -1,0 +1,158 @@
+---
+title: Composite types and styles
+meta_title: "Composite tokens and Figma styles"
+description: The DTCG tokens that group several values, such as typography or a shadow, and how they are represented in Figma with text and effect styles.
+nav_title: Composite types
+lastReviewed: 2026-10-03
+---
+
+Some design decisions are not one value, but several that always go together. A heading style, for example, combines family, size, weight, and line height. In this lesson you will see how DTCG expresses them and how Figma does, which is not with variables but with styles.
+
+**On this page**
+
+- [The DTCG composite types](#the-dtcg-composite-types)
+- [In Figma, composites are styles](#in-figma-composites-are-styles)
+- [The DesignToken101 text styles](#the-designtoken101-text-styles)
+- [What is not exported](#what-is-not-exported)
+- [Shadows](#shadows)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The DTCG composite types
+
+The specification uses the term **composite token** for a token whose value has several named parts ([Format Module: Terminology](https://www.designtokens.org/TR/2025.10/format/#terminology)). It defines six composite types ([Format Module: Composite types](https://www.designtokens.org/TR/2025.10/format/#composite-types)):
+
+| Type | What it groups |
+|---|---|
+| `typography` | Family, size, weight, letter spacing, and line height |
+| `shadow` | Color, horizontal and vertical offset, blur, spread, and, optionally, whether it is an inner shadow |
+| `border` | Color, width, and stroke style |
+| `strokeStyle` | Stroke style: solid, dashed, dotted… |
+| `transition` | Duration, delay, and easing curve of a transition |
+| `gradient` | The stops of a gradient: color and position |
+
+Each part of a composite can be a value or a reference to another token. This is a heading style written as a `typography` token ([Format Module: Typography](https://www.designtokens.org/TR/2025.10/format/#typography)):
+
+```json filename="typography.tokens.json"
+{
+  "typography": {
+    "heading-1": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "{font-family.sans}",
+        "fontSize": "{font-size.heading.1}",
+        "fontWeight": "{font-weight.700}",
+        "letterSpacing": { "value": 0, "unit": "px" },
+        "lineHeight": "{line-height.tight}"
+      }
+    }
+  }
+}
+```
+
+The curly braces `{…}` are references to other tokens: the composite brings together decisions that already exist as simple tokens. You will study references in the [Relations module](/relations/what-is-an-alias).
+
+## In Figma, composites are styles
+
+Figma has no composite variables. To group several values, it uses **styles**. According to its help center, a style is for creating a combination of values, but you can't use it inside another style or a variable; variables, on the other hand, can be applied to styles ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)).
+
+| DTCG type | In Figma |
+|---|---|
+| `typography` | **Text style**, with variables applied to its properties |
+| `shadow` | **Effect style**, with variables in its properties |
+| `border` | No style of its own: stroke color and width, each with its own variable |
+| `gradient` | Gradient fill; each stop can have a color variable |
+
+You can apply variables to the properties of a text style and of an effect style ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)). That way the style groups the decisions, and each decision is still a variable.
+
+## The DesignToken101 text styles
+
+This website has ten text styles, one per role: `heading/1` to `heading/4`, `body/default`, `body/strong`, `body/small`, `label/default`, `caption/default`, and `code/default`. Three examples:
+
+| Style | Family | Size | Weight | Line height |
+|---|---|---|---|---|
+| `heading/1` | `font-family/sans` | `font-size/heading/1` | `font-weight/700` | 120% |
+| `body/default` | `font-family/sans` | `font-size/body/default` | `font-weight/400` | 150% |
+| `body/strong` | `font-family/sans` | `font-size/body/default` | `font-weight/600` | 150% |
+
+- Family, size, and weight are **variables**. If you change one, every style that uses it changes.
+- Line height is a percentage written by hand, because Figma reads a line height variable as pixels ([Simple types](/fundamentals/simple-types#line-height)).
+- The size comes from a variable with two modes, Desktop and Mobile, so the heading gets smaller on small screens. You will see this in [Create the modes in Figma](/modes/create-modes#bind-the-text-styles), in the Modes and themes module.
+
+<Callout variant="recommendation">
+
+Text styles are the semantic layer for typography in DesignToken101: they are named after their **role** (`heading`, `body`, `label`), not their size. `body/strong` exists because in Figma, when you make a piece of text bold, that piece is detached from its style. With a style of its own, all the text stays linked to a style.
+
+</Callout>
+
+## What is not exported
+
+Figma's variable export works with variables per mode ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). When we exported this website's variables, we found that no file contains `typography` tokens: text styles **are not exported** in DTCG.
+
+<Callout variant="warning">
+
+If your system depends on text styles, the Figma export gives you the pieces (family, sizes, weights), but not how they are combined. That combination needs a source of its own.
+
+</Callout>
+
+<Callout variant="recommendation">
+
+In DesignToken101, the source of the composite styles in code is the style table in the system's specification. An automated check compares the CSS with that table, so that they don't get out of sync.
+
+</Callout>
+
+## Shadows
+
+A DTCG `shadow` token groups color, horizontal and vertical offset, blur, and spread, and it can be a list of several shadows ([Format Module: Shadow](https://www.designtokens.org/TR/2025.10/format/#shadow)). In Figma, a shadow is an effect style, and its color and measurements accept variables ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)).
+
+<Callout variant="recommendation">
+
+The first version of DesignToken101 has no shadows: no component needs them. When one is needed, it will be created as an effect style with variables, and the `color/black` primitive is already reserved for its color.
+
+</Callout>
+
+## In Figma
+
+To make a text style use variables ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)):
+
+1. Create a text style, or open an existing one to edit it, and name it after its role, for example `heading/1`.
+2. Open the font family dropdown, choose *Apply variable*, and select the variable. Do the same with the weight.
+3. Apply a variable to the font size as well, which accepts Number variables (same source).
+4. Check that every property of the style shows the name of the variable and not a hard-coded value.
+
+You will create the DesignToken101 styles in the [Relations module](/relations/text-styles#in-figma), once you have the typography variables.
+
+<InCode title="A text style in this website's CSS">
+
+Since the style doesn't come in the export, it is written by hand in CSS from the table in the specification. Each style is a Tailwind CSS utility ([Tailwind CSS: Adding custom utilities](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities)):
+
+```css
+@utility type-heading-1 {
+  font-family: var(--font-sans);
+  font-size: var(--t101-font-size-heading-1);
+  line-height: var(--t101-line-height-tight);
+  font-weight: var(--t101-font-weight-700);
+}
+```
+
+Each property points to a token. The style groups decisions, not values: just like the text style in Figma.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- A composite type brings together several values, such as a typography style or a shadow.
+- Figma has no composite variables: it uses styles with variables inside.
+- Text styles are not exported in DTCG, so they need their own source in code.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Tailwind CSS: Adding custom utilities](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities)
