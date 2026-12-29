@@ -4,7 +4,7 @@ En qué punto está cada frente y qué sigue abierto. **Corto a propósito** (P2
 
 **Cómo se actualiza:** al cerrar un bloque, cada sesión (1) añade el detalle con fecha a `historial.md`, (2) cambia aquí su apartado para que diga solo lo que sigue abierto y (3) pone una línea en "Última actualización" (solo la última; las anteriores, al historial).
 
-Última actualización: 2026-12-29, sesión de desarrollo. P29 y V74 a V81: web en español e inglés, fusionada en `main`; errores del original corregidos en los dos idiomas; título en la página 404 (V82); sistema 1.4.0, falta que Oscar publique TokensDS.
+Última actualización: 2026-12-29, sesión de desarrollo. P29 y V74 a V81: web en español e inglés, fusionada en `main`; errores del original corregidos en los dos idiomas; título en la página 404 (V82); ds4agents, al día con esta versión (G52); dominio dado de alta en Google Search Console. Sistema 1.4.0: falta que Oscar publique TokensDS.
 
 ---
 
@@ -22,7 +22,7 @@ En qué punto está cada frente y qué sigue abierto. **Corto a propósito** (P2
 
 **Publicada el 2026-10-07** en https://designtokens101.com (P17, P18, P24, P26), con el sistema de referencia en Figma Community. Lo que queda:
 
-1. **Oscar:** vista previa en el Post Inspector de LinkedIn; alta del dominio en Google Search Console (propiedad de tipo Dominio) y envío de `sitemap.xml`; prueba manual en Safari, Firefox y con VoiceOver.
+1. **Oscar:** vista previa en el Post Inspector de LinkedIn; prueba manual en Safari, Firefox y con VoiceOver.
 2. **Opcional (Oscar):** reexportar `home-light` y `home-dark` a 880 × 880 (D43, V48; desarrollo cambia las medidas); comprobar si `designtoken101.com` está libre y redirigirlo; prueba con Starter (si se hace, contenido lo añade a "Archivos de Figma").
 
 Fuera de la primera versión, salvo que Oscar decida otra cosa: el glosario y la página de errores frecuentes (T1; ninguna lección los promete). Las herramientas de escalas y de normalización (T8, T21) están en `main` desde el 2026-10-08.
@@ -59,8 +59,7 @@ Fuera de la primera versión, salvo que Oscar decida otra cosa: el glosario y la
 **Estado:** fusionada en `main` el 2026-12-29 (pull request 1). Detalle en `historial.md`; glosario, anclas y registro de dudas en `proyecto/traduccion-en.md`.
 
 - **Oscar:** revisar `LanguageSwitcher` y los iconos de `ThemeOption` (V80) en TokensDS y publicar la librería con la nota "1.4.0 · Selector de idioma en la cabecera (V78)."
-- **Oscar:** copiar `docs/patterns/lesson-page.md` a ds4agents (D72), quitar allí la excepción de `LanguageSwitcher` (G50) y apuntar a `/en` los enlaces a lecciones marcados "(in Spanish)".
-- **Oscar:** `/design-sync` con la 1.4.0 (V71) y volver a enviar `sitemap.xml` en Google Search Console. La próxima tanda de evaluaciones estaba prevista con esta versión (V67, V73).
+- **Oscar:** `/design-sync` con la 1.4.0 (V71). La próxima tanda de evaluaciones estaba prevista con esta versión (V67, V73).
 - **Sin probar:** Safari, Firefox y lector de pantalla.
 
 ## Contenido
@@ -110,7 +109,7 @@ Fuera de la primera versión, salvo que Oscar decida otra cosa: el glosario y la
 - **`AnnotatedCode` (V56, 2026-10-09):** visto en Chrome a 1440 y 320 px, Light y Dark; falta Safari y Firefox, oír "nota 1" con lector de pantalla y que Oscar lo revise en el navegador.
 - **Herramientas (2026-10-08, detalle en `historial.md`):** probadas en Chrome 154 con Playwright, también con C21 a C31; falta la prueba manual en Safari y Firefox (subida de carpeta y .zip, decisiones, descargas) y con lector de pantalla; en Generar escalas, también el clic en la pista del deslizador (C23, 2.5.7) y su estilo propio (C29) y el pulso (C30) en cada navegador. V54 y V55 (2026-10-09): vistas en Chrome; falta Safari y Firefox (subgrid) y oír el `Callout` del aviso con lector de pantalla. Sin revisar por Oscar en el navegador.
 - **Dominio canónico: resuelto el 2026-10-07 con la opción (a).** En Vercel, `designtokens101.com` sirve producción y `www` redirige a él (308); coincide con la canónica, `og:url` y el sitemap.
-- **Imagen para compartir (V52):** `share.png` y tarjeta grande en producción, comprobadas en el `<head>` el 2026-10-07. Oscar: vista previa en LinkedIn (después de resolver el dominio canónico) y alta del sitemap en Google Search Console.
+- **Imagen para compartir (V52):** `share.png` y tarjeta grande en producción, comprobadas en el `<head>` el 2026-10-07. Oscar: vista previa en LinkedIn.
 - Despliegue en Vercel con Node 24.x (V53): termina sin errores (commit `8111f6a`), con lo que `next/font/google` descarga las fuentes en Vercel. Sin leer el log del build (sin CLI de Vercel en esta sesión).
 - Prueba manual, con lector de pantalla y en Safari y Firefox (también el pie y `/privacy`, V69).
 - **Vercel (V69), sin verificar:** si los datos de Web Analytics son "Customer Data" o "Service-Generated Data" de su DPA y cuánto los conserva. Oscar no lo preguntará; `/privacy` no lo afirma.
