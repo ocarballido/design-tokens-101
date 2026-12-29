@@ -1,0 +1,145 @@
+---
+title: Code-only tokens
+meta_title: "Tokens that live only in code"
+description: "The tokens that don't exist in Figma: which they are, why they live in code, where they are written, and how they enter the same chain as Figma's. And what happens when Figma can store them."
+nav_title: Code-only tokens
+lastReviewed: 2026-10-09
+---
+
+Some DesignToken101 tokens aren't in Figma. You saw the code primitives in module 2; in this lesson you get the full list, learn where they are written, and how they are generated next to Figma's, with the same name and the same checks.
+
+**On this page**
+
+- [The full list](#the-full-list)
+- [Why they are written in DTCG](#why-they-are-written-in-dtcg)
+- [Where they live](#where-they-live)
+- [Breakpoints, tokens used in two ways](#breakpoints-tokens-used-in-two-ways)
+- [When Figma can store it, it moves](#when-figma-can-store-it-it-moves)
+- [Key takeaways](#key-takeaways)
+
+## The full list
+
+| Tokens | Value | Why it isn't in Figma | Where it is explained |
+|---|---|---|---|
+| `line-height/tight`, `snug`, `normal` | 1.2, 1.4, 1.5 | Figma reads a line height variable as pixels, not as a multiplier | [Typography](/primitives/typography#line-height-and-letter-spacing) |
+| `space/negative/100` … `600` | −4 to −24 px | In Figma they would be applied to gap or padding, and in CSS neither accepts negative values | [Spacing](/primitives/spacing#negative-spacing) |
+| `duration/200`, `duration/2000`, `easing/standard` | 200 ms, 2000 ms, `cubic-bezier(0.2, 0, 0, 1)` | Figma has Timing and Easing variables, but they apply to Figma Motion, and this website doesn't design animations in Figma | [Simple types](/fundamentals/simple-types#duration-and-easing-curve) |
+| `breakpoint/sm`, `md`, `lg`, `xl`, `2xl`, and `breakpoint/desktop` | 40 to 96rem; `desktop` is an alias of `lg` (64rem) | In Figma, the `Layout` mode is chosen by hand on each frame: nothing uses a cut | [Modes in code](/modes/modes-in-code#the-screen-width) and [The Tailwind CSS theme](/figma-to-code/tailwind-theme#the-breakpoints) |
+| `blur/300` | 12 px | It blurs what passes under the fixed header. DesignToken101 has no effect styles in its version 1, so the blur isn't designed in Figma | This lesson |
+| `opacity/inactive` | 0.4 | It dims an outdated result in Generate scales, a state that isn't drawn in Figma | [Simple types](/fundamentals/simple-types#opacity) |
+
+Each row has a different reason, but the rule is the same: **each token has a single source**. If Figma can't store a token the way code needs it, or doesn't use it, its source is the system specification, not the Figma file ([One source of truth](/fundamentals/source-of-truth)).
+
+## Why they are written in DTCG
+
+A code token could be written directly in CSS, by hand. DesignToken101 doesn't do that: it writes it in a DTCG file, next to the Figma export, and generates it with the same tool.
+
+<Callout variant="recommendation">
+
+Write code tokens in DTCG, not in CSS. That way they get the same treatment as Figma's:
+
+- The same name: `--t101-` plus the path with hyphens.
+- The same unit conversion: `-4px` becomes `-0.25rem`.
+- The same Tailwind CSS layer: the `mt-negative-100` class applies `margin-top: var(--t101-space-negative-100)` ([The Tailwind CSS theme](/figma-to-code/tailwind-theme)).
+- The same check: if a value doesn't match the specification, the check fails ([Check and update](/figma-to-code/check-and-update)).
+
+</Callout>
+
+Each token also has a `$description` that says why it lives in code. It goes into CSS as a comment: whoever reads the variable knows why they won't find it in Figma.
+
+## Where they live
+
+They are all in one file, `tokens/code-only.tokens.json`. The Resolver loads it in the `base` set, next to `Primitives` and `Semantic size`, because their values don't change with the theme or the width ([DTCG has no modes](/modes/modes-in-code#dtcg-has-no-modes)).
+
+A format detail: in this file, the type is written on the group and inherited by its tokens. The three line heights share `"$type": "number"` on the `line-height` group. The Format Module allows it: a token without `$type` takes that of its closest group ([Format Module: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)).
+
+## Breakpoints, tokens used in two ways
+
+DesignToken101 has six breakpoints. Five are Tailwind CSS's, with their names: `breakpoint/sm` to `breakpoint/2xl`. The sixth, `breakpoint/desktop`, is the cut between the Mobile and Desktop modes of `Layout`, and it is an alias of `breakpoint/lg`. It is the same split as in color: the primitive says how much it is worth; the semantic token, what it is for ([The layers](/relations/layers)).
+
+They are generated like any token: `--t101-breakpoint-lg: 64rem` and `--t101-breakpoint-desktop: var(--t101-breakpoint-lg)`. But where they are needed, in the condition of a `@media` query, you can't write `var(--t101-breakpoint-desktop)`.
+
+What the source says: `var()` can't be used in property names, in selectors, or anywhere other than a property value ([MDN: var()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/var)). The condition of a `@media` isn't a property value.
+
+That is why the configuration reads the token value and writes it as is in the query: `@media (width >= 64rem)`. If the token is an alias, like `desktop`, it follows the reference to the value. The value still has a single source, the token; what changes is that it is copied when generating, not referenced. The same happens in the Tailwind CSS layer ([Breakpoints](/figma-to-code/tailwind-theme#the-breakpoints)).
+
+## When Figma can store it, it moves
+
+Three tokens started in code and now come out of Figma:
+
+| Token | Why it started in code | Since |
+|---|---|---|
+| `size/sidebar/width` | The design drew the sidebar at 305 px without a variable | `Semantic size` variable since 2026-10-04 |
+| `color/background/overlay` | It was added when building the mobile panel, before drawing it in Figma | `Semantic color` variable since 2026-10-04 |
+| `color/background/neutral/translucent` | It was added when building the fixed header | `Semantic color` variable since 2026-10-04 |
+
+When their variables were created in Figma, they were removed from the code file. They weren't copied: a token can't have two sources ([Primitives that live in code](/primitives/primitives-collection#primitives-that-live-in-code)). When the source changed, the CSS kept giving the same values (`19rem`, `#00000080`, `#ffffffe6`, and `#050c09e6`), and a check watches it.
+
+<Callout variant="note">
+
+The motion ones could go the same way: Figma has Timing and Easing variables ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)). We haven't checked how they are exported in DTCG, so DesignToken101 keeps them in code.
+
+</Callout>
+
+<InCode title="The code token file">
+
+```json filename="tokens/code-only.tokens.json (abridged)"
+{
+  "line-height": {
+    "$type": "number",
+    "$description": "Code only (D01): Figma reads a variable on line height as pixels.",
+    "tight": { "$value": 1.2, "$description": "Large headings" },
+    "snug": { "$value": 1.4, "$description": "Interface, short texts" },
+    "normal": { "$value": 1.5, "$description": "Reading text" }
+  },
+  "blur": {
+    "300": {
+      "$type": "dimension",
+      "$value": { "value": 12, "unit": "px" }
+    }
+  },
+  "breakpoint": {
+    "$type": "dimension",
+    "sm": { "$value": { "value": 40, "unit": "rem" } },
+    "md": { "$value": { "value": 48, "unit": "rem" } },
+    "lg": { "$value": { "value": 64, "unit": "rem" } },
+    "xl": { "$value": { "value": 80, "unit": "rem" } },
+    "2xl": { "$value": { "value": 96, "unit": "rem" } },
+    "desktop": { "$value": "{breakpoint.lg}" }
+  }
+}
+```
+
+Breakpoints are written in `rem`, the unit of the query. Figma sizes arrive in `px` and are converted when generating; these aren't converted, because they are already in `rem`. `desktop` has no value of its own: `{breakpoint.lg}` is a reference, like those of semantic tokens.
+
+The Terrazzo configuration reads the breakpoints from the same file. A function returns the value of one, following the reference if it is an alias, and it is used to write the query for the Desktop mode:
+
+```js filename="terrazzo.config.mjs (abridged)"
+const codeOnly = JSON.parse(fs.readFileSync(new URL('./tokens/code-only.tokens.json', import.meta.url), 'utf8'));
+// Value of a breakpoint, with the alias resolved: a @media query doesn't read CSS variables.
+const breakpoint = (name) => {
+  const { $value } = codeOnly.breakpoint[name];
+  return typeof $value === 'string'
+    ? breakpoint($value.slice(1, -1).split('.').pop()) // "{breakpoint.lg}" → lg
+    : `${$value.value}${$value.unit}`;
+};
+const DESKTOP = `(width >= ${breakpoint('desktop')})`; // (width >= 64rem)
+```
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- The tokens Figma doesn't store the way code needs them, or doesn't use, live in a hand-written DTCG file.
+- They are generated with the same tool as Figma's: same name, same units, and same checks.
+- When Figma can store one of them, the token moves to Figma and leaves the code file.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [MDN: var()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/var)

@@ -84,10 +84,12 @@ const TEXT_PROPS = /\b(title|meta|caption|highlightLabel)=(?:"[^"]*"|'[^']*')/g;
 const tags = (text) => all(text.replace(/`[^`\n]*`/g, ''), /<\/?[A-Z][^>]*>/g).map((tag) => tag.replace(TEXT_PROPS, '$1'));
 const tableRows = (text) => all(text, /^\s*\|.*$/gm).map((row) => `${row.replace(/\\\||`[^`]*`/g, '').split('|').length - 2} columnas`);
 // En un filename que empieza por una ruta solo cambia la nota entre paréntesis; si no, es un texto ("Válido en DTCG 2025.10") y se traduce.
-const NOTES = { abreviado: 'abridged', extracto: 'excerpt', fragmento: 'excerpt', fragmentos: 'excerpts' };
+const NOTES = { abreviado: 'abridged', extracto: 'excerpt', fragmento: 'excerpt', fragmentos: 'excerpts', ejercicio: 'exercise', continuación: 'continued' };
+// Nombres de archivo de ejemplo que el alumno crea: se traducen igual en el nombre y en el código que lo lee.
+const FILES = { 'tokens/sistema.resolver.json': 'tokens/system.resolver.json' };
 const info = (text) =>
   text.replace(/filename="([^"]*)"/, (_, name) =>
-    /^[\w./-]+\.\w+(?: |$)/.test(name) ? `filename=${name.replace(/ y /g, ' and ').replace(/ \((\w+)\)$/, (m, note) => ` (${NOTES[note] ?? note})`)}` : 'filename=texto',
+    /^[\w./-]+\.\w+(?: |$)/.test(name) ? `filename=${(FILES[name] ?? name).replace(/ y /g, ' and ').replace(/ \(([^)]+)\)$/, (m, notes) => ` (${notes.split(', ').map((note) => NOTES[note] ?? note).join(', ')})`)}` : 'filename=texto',
   );
 const listItems = (text) => all(text, /^\s*(?:[-*]|\d+\.) /gm).map((item) => item.trim());
 // En español el signo % va separado (150 %) y en inglés no.
@@ -171,7 +173,7 @@ for (const chapter of chapters) {
     same('negritas', all(es.text, /\*\*[^*]+\*\*/g).map(() => '**'), all(en.text, /\*\*[^*]+\*\*/g).map(() => '**'), page, warnings);
 
     source.split('\n').forEach((line, i) => {
-      const clean = line.replace(URLS, '').replace(/Cubic Bézier/g, ''); // término en inglés, con tilde
+      const clean = line.replace(URLS, '').replace(/Cubic Bézier|'\(sin scopes\)'/g, ''); // término en inglés con tilde y texto literal del script (fase 2)
       if (SPANISH.test(clean) || SPANISH_Y.test(clean)) errors.push(`${page}:${i + 1}: posible resto en español: ${line.trim()}`);
       if (line.includes('—')) errors.push(`${page}:${i + 1}: guion largo`);
     });

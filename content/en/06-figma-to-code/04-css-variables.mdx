@@ -1,0 +1,184 @@
+---
+title: CSS variables
+meta_title: "From DTCG tokens to CSS variables"
+description: "The first layer of code: one CSS variable per token. Which tool generates it, which name each token gets, what its value becomes, and how aliases and modes end up."
+nav_title: CSS variables
+lastReviewed: 2026-10-05
+---
+
+With the export completed, a translation tool turns the DTCG files into CSS variables. It is the first of the two layers of code, and the one any web project can use, with or without Tailwind CSS. In this lesson you will see what happens to each token when it reaches CSS.
+
+**On this page**
+
+- [The translation tool](#the-translation-tool)
+- [What happens to each token](#what-happens-to-each-token)
+- [The name](#the-name)
+- [The values](#the-values)
+- [The aliases](#the-aliases)
+- [The modes](#the-modes)
+- [Key takeaways](#key-takeaways)
+
+## The translation tool
+
+A translation tool reads DTCG files and writes code for a platform. The Format Module gives two examples: Style Dictionary and Terrazzo ([Format Module: Translation tool](https://www.designtokens.org/TR/2025.10/format/#translation-tool)).
+
+What the sources say:
+
+- **Style Dictionary** states that it doesn't yet fully support version 2025.10 of DTCG: it is work in progress in its version 5 ([Style Dictionary: DTCG](https://styledictionary.com/info/dtcg/)).
+- **Terrazzo** supports the 2025.10 Resolver Module, the one that joins the modes ([Terrazzo: Resolvers](https://terrazzo.app/docs/guides/resolvers)).
+
+What we checked with the normalized DesignToken101 export (October 2026, Style Dictionary 5.5.5 and Terrazzo 2.7.1): both write colors, units, and aliases with `var()` correctly. The differences were in modes and in one conversion:
+
+- Style Dictionary has no concept of mode: each combination has to be generated separately. Terrazzo generates a single file with one block per mode, from the Resolver.
+- Style Dictionary's pixel to `rem` conversion ignores the unit of the value: it turned the breakpoint, `64rem`, into `4rem`.
+
+<Callout variant="recommendation">
+
+DesignToken101 uses **Terrazzo**, with normalization in front. The main reason is the Resolver: it is a standard format, so the file that joins the modes works with any tool that implements it. If you choose another tool, check first how it handles modes and units with your own files.
+
+</Callout>
+
+## What happens to each token
+
+This table sums up what you will see in the rest of the lesson. Each row is a real token and the line it generates in `src/styles/tokens.css`:
+
+| Token | DTCG type | Generated CSS variable |
+|---|---|---|
+| `color/emerald/500` | `color` | `--t101-color-emerald-500: #3c9;` |
+| `color/text/neutral/default` (Light) | `color`, alias | `--t101-color-text-neutral-default: var(--t101-color-neutral-900);` |
+| `color/background/overlay` | `color` with opacity | `--t101-color-background-overlay: #00000080;` |
+| `space/400` | `dimension` | `--t101-space-400: 1rem;` |
+| `radius/control` | `dimension`, alias | `--t101-radius-control: var(--t101-radius-200);` |
+| `font-size/heading/1` (Mobile) | `dimension`, alias | `--t101-font-size-heading-1: var(--t101-font-size-06);` |
+| `font-weight/600` | `fontWeight` | `--t101-font-weight-600: 600;` |
+| `font-family/sans` | `fontFamily` | `--t101-font-family-sans: "Inter";` |
+| `line-height/normal` (code) | `number` | `--t101-line-height-normal: 1.5;` |
+| `space/negative/100` (code) | `dimension` | `--t101-space-negative-100: -0.25rem;` |
+| `duration/200` (code) | `duration` | `--t101-duration-200: 200ms;` |
+| `easing/standard` (code) | `cubicBezier` | `--t101-easing-standard: cubic-bezier(0.2, 0, 0, 1);` |
+
+## The name
+
+The name of each variable is `--t101-` plus the token path with hyphens. It is exactly what the Web code syntax of the Figma variable says, without `var()`: `var(--t101-space-400)` in Figma, `--t101-space-400` in CSS ([One source of truth](/fundamentals/source-of-truth#how-we-keep-a-single-name)).
+
+The name isn't read from the code syntax: it is calculated from the path. That is why you need to check that the two match ([Check and update](/figma-to-code/check-and-update#what-the-check-watches)). You will see why the `--t101-` prefix is there in the next layer, where it is needed ([The Tailwind CSS theme](/figma-to-code/tailwind-theme#why-the-prefix)).
+
+## The values
+
+Each DTCG type is written with the CSS syntax that corresponds to it:
+
+- **Color in hexadecimal.** It is the same sRGB value Figma stores, without conversion or rounding ([Color space](/primitives/color-space)). The tool shortens it when it can: `#33CC99` is written `#3c9`, which in CSS is the same color. With opacity, the hexadecimal has eight digits: `#00000080` is black at 50%.
+- **Sizes in `rem`**, with base 16: the pixel value divided by 16. `space/400`, 16 px, becomes `1rem`. Fractions are written in full: `border-width/100`, 1 px, is `0.0625rem`.
+- **Family in quotes**: `"Inter"`.
+- **Weight, line height, duration, and curve**, as they are: `600`, `1.5`, `200ms`, `cubic-bezier(0.2, 0, 0, 1)`.
+
+<Callout variant="recommendation">
+
+DesignToken101 writes sizes in `rem`, the unit DTCG defines as relative to the default font size ([Format Module: Dimension](https://www.designtokens.org/TR/2025.10/format/#dimension)). It is the decision in the system specification: pixels in Figma, `rem` in CSS.
+
+</Callout>
+
+A curious case: `radius/full` is 9999 px in Figma, the number used to round completely. In CSS it ends up as `624.9375rem`. It is the same value divided by 16; it looks odd, but it works the same.
+
+## The aliases
+
+A token with a reference is written with `var()` to the variable of the target token:
+
+```css
+--t101-radius-control: var(--t101-radius-200);
+```
+
+The conversion to `rem` applies to values, not to aliases: `radius/control` still points to `radius/200`, and it is `radius/200` that is worth `0.5rem`. That way, in CSS, the Figma relationship is kept: changing the primitive changes all the semantic tokens that point to it.
+
+<Callout variant="note">
+
+The two backgrounds with transparency aren't aliases, so they reach CSS with their value: `#00000080`, and `#fffffff5` in Light and `#050c09e6` in Dark. DTCG would allow deriving them from `color/black` and `color/white` with `$ref`, a reference to a part of another token's value ([Format Module: JSON Pointer syntax](https://www.designtokens.org/TR/2025.10/format/#json-pointer-syntax-required-support)). We tried it with Terrazzo 2.7.1 (2026-10-04): it works, but it isn't documented, and the CSS comes out with the value written, not with `var()`. The result is the same as the direct value, so we don't use it ([When a semantic token is not an alias](/relations/direct-values)).
+
+</Callout>
+
+## The modes
+
+Each mode is a CSS block that redefines the same variables, with all the tokens of its collection. You saw this in [Modes in code](/modes/modes-in-code#one-block-per-mode). The generated file has four blocks:
+
+| Block | What it contains | Variables |
+|---|---|---|
+| `:root` | Everything, with Light and Mobile | 155 |
+| `[data-theme="dark"]` | `Semantic color` in Dark | 33 |
+| `@media (prefers-color-scheme: dark)` | `Semantic color` in Dark, for the system theme | 33 |
+| `@media (width >= 64rem)` | `Layout` in Desktop | 9 |
+
+In addition, each variable with a `$description` has its description as a comment above it. Whoever reads the CSS knows what the token is for, in the words you wrote in Figma:
+
+```css filename="src/styles/tokens.css (abridged)"
+/* Background of cards and code blocks */
+--t101-color-background-neutral-subtle: var(--t101-color-neutral-50);
+```
+
+<InCode title="The layer 1 configuration">
+
+The configuration is in `terrazzo.config.mjs`. It uses the Terrazzo CSS plugin ([Terrazzo: CSS](https://terrazzo.app/docs/integrations/css/)) and reads the Resolver:
+
+```js filename="terrazzo.config.mjs (abridged)"
+import { defineConfig } from '@terrazzo/cli';
+import css from '@terrazzo/plugin-css';
+
+const REM_BASE = 16;
+const variableName = (token) => `--t101-${token.id.replace(/\./g, '-')}`;
+const THEME_TOKENS = ['color.background.**', 'color.text.**', 'color.border.**'];
+
+export default defineConfig({
+  tokens: ['./tokens/tokens101.resolver.json'],
+  outDir: './src/styles/',
+  plugins: [
+    css({
+      filename: 'tokens.css',
+      variableName,
+      legacyHex: true,
+      transform: (token) =>
+        token.$type === 'dimension' && !token.aliasOf && token.$value.unit === 'px'
+          ? `${token.$value.value / REM_BASE}rem`
+          : undefined,
+      permutations: [
+        {
+          input: { theme: 'light', layout: 'mobile' },
+          prepare: (contents) => `:root {\n  color-scheme: light;\n  ${contents}\n}`,
+        },
+        {
+          input: { theme: 'dark', layout: 'mobile' },
+          include: THEME_TOKENS,
+          prepare: (contents) => `[data-theme="dark"] {\n  color-scheme: dark;\n  ${contents}\n}`,
+        },
+        // … the prefers-color-scheme block and the Desktop one
+      ],
+    }),
+  ],
+});
+```
+
+- `variableName` gives the name: `--t101-` plus the token identifier, with hyphens instead of dots. It has to return the name with the two leading hyphens: without them, Terrazzo writes `var(t101-…)`, which isn't valid (checked when configuring Terrazzo, October 2026).
+- `legacyHex` writes the color in hexadecimal; without the option, Terrazzo uses `rgb()`.
+- `transform` converts to `rem` the sizes in `px` that aren't aliases. The breakpoint, which is already in `rem`, doesn't change.
+- Each `permutation` is a block: it picks a context from each Resolver modifier (`input`), wraps it in its selector (`prepare`) and, in the mode blocks, keeps the tokens of that collection (`include`). The three groups in `THEME_TOKENS` are all those of `Semantic color`, so each Dark block has the 33.
+
+It is generated with `npm run tokens`, which first normalizes the export and then runs Terrazzo (`tz build`). Project versions: `@terrazzo/cli` and `@terrazzo/plugin-css` 2.7.1.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- A translation tool writes one CSS variable per token; DesignToken101 uses Terrazzo because it joins the modes with the standard Resolver.
+- The name is `--t101-` plus the token path, the same as the code syntax; color comes out in hexadecimal and sizes in `rem`.
+- Aliases are written with `var()` and each mode is a block with all the tokens of its collection.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Translation tool](https://www.designtokens.org/TR/2025.10/format/#translation-tool)
+- [Design Tokens Format Module 2025.10: Dimension](https://www.designtokens.org/TR/2025.10/format/#dimension)
+- [Design Tokens Format Module 2025.10: JSON Pointer syntax](https://www.designtokens.org/TR/2025.10/format/#json-pointer-syntax-required-support)
+- [Style Dictionary: DTCG](https://styledictionary.com/info/dtcg/)
+- [Terrazzo: Resolvers](https://terrazzo.app/docs/guides/resolvers)
+- [Terrazzo: CSS](https://terrazzo.app/docs/integrations/css/)

@@ -16,7 +16,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `03-relations` | 10 | 11.800 | Hecho (2026-12-29, en dos tandas) |
 | `04-naming` | 7 | 9.100 | Hecho (2026-12-29) |
 | `05-modes` | 7 | 8.500 | Hecho (2026-12-29) |
-| `06-figma-to-code` | 8 | 13.200 | Pendiente (dos tandas: 01 a 04 y 05 a 08) |
+| `06-figma-to-code` | 8 | 13.200 | Hecho (2026-12-29, en dos tandas) |
 | `07-accessibility` | 9 | 11.900 | Pendiente (dos tandas: 01 a 05 y 06 a 09) |
 | `08-final-exercise` | 4 | 7.900 | Pendiente |
 | `09-components` | 8 | 9.800 | Pendiente |
@@ -204,6 +204,11 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `03-relations/09`, "Las colecciones de un vistazo" | "Un tamaño de texto por estilo" con 9 variables, pero hay diez estilos: `body/strong` no tiene la suya (usa la de `body/default`). Traducido literal. |
 | `04-naming/03`, "El vocabulario" | Dice que cada nivel admite una lista cerrada, y en la de categorías no están las de los tokens solo de código (`opacity`, `duration`, `breakpoint` y la curva de movimiento). Traducido literal. |
 | `05-modes/04`, "Crear la colección Layout" | **Parece un error:** dice "aunque cinco valgan lo mismo en los dos modos", y en la tabla son seis (`heading/4`, `body/default`, `body/small`, `label/default`, `caption/default` y `code/default`). Traducido literal ("five"). |
+| `06-figma-to-code/02`, "Detenerse antes que adivinar" e "El script de normalización" | **Pendiente de la fase 2:** los dos bloques `txt` son la salida real de `tools/figma-to-dtcg.mjs`, que hoy está en español; en inglés van traducidos, así que solo serán exactos si el script pasa a tener mensajes en inglés. El comentario del bloque `js` conserva `'(sin scopes)'`, que es un texto literal del script. Revisar al decidir qué se hace con él. |
+| `06-figma-to-code/02` y `03`, textos dentro de bloques de código | Las `$description` y los comentarios que citan los bloques (`Texto principal`, `Solo código (D01)…`) están en español en los archivos reales y en el CSS generado. Traducidos en el texto inglés, como las descripciones de Figma. |
+| `06-figma-to-code/04`, `05` y `07`, cifras de la salida generada | **Parece un error:** no coinciden entre sí ni con la salida actual. `theme.css` tiene 92 variables en `05`, 94 en la salida de `07` y 2 + 87 = 89 en el párrafo siguiente; `:root` tiene 155 en la tabla de `04` y 162 en `07`. El 2026-12-29, `npm run check:tokens` da 163 en `:root`, 95 variables de tema y 65 archivos. Traducido literal. |
+| `06-figma-to-code/07`, "Qué vigila la comprobación" | "Son ocho grupos de reglas": la comprobación valida además las descripciones de los semánticos (D65), y la salida actual tiene una línea más. Traducido literal. |
+| `06-figma-to-code/05` a `07`, mensajes de los scripts internos | **Pendiente de la fase 2,** junto a `figma-to-dtcg.mjs`: la salida de `npm run check:tokens` y los mensajes citados de `check-tokens.mjs` y `terrazzo.config.mjs` están en español en el código; en la lección inglesa van traducidos. |
 
 ## Títulos de módulo y grupos del menú
 

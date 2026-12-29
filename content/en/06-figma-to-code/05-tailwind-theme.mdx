@@ -1,0 +1,228 @@
+---
+title: The Tailwind CSS theme
+meta_title: "Tokens in the Tailwind CSS theme"
+description: "The second layer of code: a Tailwind CSS v4 theme that points to the token variables. Why the --t101- prefix is needed, how text-text is avoided, which tokens aren't exposed, and how breakpoints and fonts fit in."
+nav_title: The Tailwind CSS theme
+lastReviewed: 2026-10-09
+---
+
+CSS variables already work in any project. If the project uses Tailwind CSS, one step is missing: making each token a class too, such as `bg-neutral-default` or `p-400`. In this lesson you will see how that second layer is generated, why the names need the `--t101-` prefix, and what DesignToken101 decides about what is exposed and what isn't.
+
+**On this page**
+
+- [The second layer](#the-second-layer)
+- [Why the prefix](#why-the-prefix)
+- [One namespace per property](#one-namespace-per-property)
+- [What is not exposed](#what-is-not-exposed)
+- [The breakpoints](#the-breakpoints)
+- [The font family](#the-font-family)
+- [A token from start to finish](#a-token-from-start-to-finish)
+- [Key takeaways](#key-takeaways)
+
+## The second layer
+
+What the source says: in Tailwind CSS v4, the theme is written in CSS with `@theme`. A theme variable is a CSS variable that also tells Tailwind to create the corresponding utility classes. Variables that shouldn't produce classes go in `:root` ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)).
+
+The two-layer pattern, which you saw in [How Figma, DTCG, and Tailwind fit together](/start-here/figma-dtcg-tailwind#4-tailwind-css-turns-them-into-classes), uses both:
+
+- **Layer 1, in `:root` and in the mode blocks:** the `--t101-*` variables from the previous lesson.
+- **Layer 2, in `@theme inline`:** theme variables that point to layer 1.
+
+```css filename="src/styles/theme.css (abridged)"
+@theme inline {
+  --*: initial;
+  --spacing-400: var(--t101-space-400);
+  --radius-control: var(--t101-radius-control);
+  --text-color-neutral-default: var(--t101-color-text-neutral-default);
+}
+```
+
+Two details of this block:
+
+- **`inline`.** When a theme variable points to another variable, Tailwind asks you to use `inline` ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)). That way the class uses the layer 1 variable directly, and when a mode block redefines it, the class changes with it.
+- **`--*: initial`.** It removes Tailwind's default theme ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)). In DesignToken101 there is no `bg-red-500`, `p-4`, or `text-xl`: each class comes from a token.
+
+<Callout variant="recommendation">
+
+Remove the default theme. If Tailwind's classes live alongside those of your tokens, nothing stops someone from using `p-4` instead of `p-400`, and the design drifts away from the system without anyone noticing.
+
+</Callout>
+
+Layer 2 is generated from the tokens, with the same command as layer 1. If you add a variable in Figma, its class appears without touching the CSS.
+
+## Why the prefix
+
+All layer 1 variables start with `--t101-`. Module 4 introduced it as the DesignToken101 namespace ([One name in Figma, DTCG, and CSS](/naming/name-constraints#one-name-three-forms)). Here is the technical reason.
+
+Layer 2 uses the names Tailwind expects: `--radius-*` for radii or `--font-weight-*` for weights. With property first, many tokens are already called that. Without a prefix, both layers would declare the same variable:
+
+| Token | Layer 1 without a prefix | Layer 2 |
+|---|---|---|
+| `radius/control` | `--radius-control` | `--radius-control: var(--radius-control)` |
+| `font-weight/600` | `--font-weight-600` | `--font-weight-600: var(--font-weight-600)` |
+| `blur/300` | `--blur-300` | `--blur-300: var(--blur-300)` |
+
+A variable that points to itself is a circular reference. What the source says: if variables form a cycle, all those in the cycle are invalid ([CSS Custom Properties Level 1: Dependency cycles](https://www.w3.org/TR/css-variables-1/#cycles)). The radius, the weight, or the blur would have no value.
+
+With the prefix, the names in the two layers never match: `--radius-control: var(--t101-radius-control)`.
+
+<Callout variant="note">
+
+The prefix isn't needed in every system. shadcn/ui doesn't use one because its layer 1 and layer 2 names are already different: `--warning` and `--color-warning` ([shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)). It is needed when your token names match Tailwind's namespaces, which is what happens with property first. Figma's SDS also uses its own prefix, `--sds-` ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+</Callout>
+
+## One namespace per property
+
+You saw the cost of property first in Tailwind in [Two schools](/naming/naming-schools): with the namespace documented for colors, `--color-*`, the main text would give the class `text-text-neutral-default`. In addition, each color would give all the color classes: also `bg-text-neutral-default`, a background with the text color.
+
+DesignToken101 uses other namespaces, one per property:
+
+| Tokens | Namespace | Class |
+|---|---|---|
+| `color/background/*` | `--background-color-*` | `bg-neutral-default` |
+| `color/text/*` | `--text-color-*` | `text-neutral-default` |
+| `color/border/*` | `--border-color-*` | `border-neutral-default` |
+| `color/border/focus` | also `--outline-color-*` | `outline-focus` |
+
+The class doesn't repeat the property, because its beginning already says it: `bg-` is the background; `text-`, the text. And the meaningless combinations don't exist: `bg-text-neutral-default` gives no class.
+
+<Callout variant="warning">
+
+What the source says: the Tailwind CSS documentation mentions `--color-*` for colors, but not `--background-color-*` or `--text-color-*` ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)). What we checked: they work in Tailwind CSS 4.3.3, because each color class looks first for its own namespace and then for `--color-*` (October 2026). Since it isn't documented, it may change in another version. That is why the project's check generates those classes and fails if they stop existing ([Check and update](/figma-to-code/check-and-update)). If it ever breaks, the documented alternative is `--color-*` with the full path, even if `text-text-…` comes back.
+
+</Callout>
+
+`text-` is also used for font size: `text-body-default` uses the `--text-*` namespace, the one for sizes. The two live together because the token names don't repeat.
+
+## What is not exposed
+
+Not all tokens have a class. Each token has a rule in the configuration: it is exposed or it is discarded with its reason. A new token without a rule stops the generation, so nothing is exposed by accident.
+
+| Tokens | Why they have no class | How they are used |
+|---|---|---|
+| Color primitives | They are alias targets, not applied to the design ([What is published and what is hidden](/primitives/primitives-collection#what-is-published-and-what-is-hidden)) | Through the semantic tokens |
+| `font-size/01` … `10` | The `Layout` tokens use them, not components | Through `text-heading-1`, `text-body-default`… |
+| `border-width/*` | Tailwind has no namespace for border width | `border-(length:--t101-border-width-100)` ([Tailwind CSS: border-width](https://tailwindcss.com/docs/border-width#using-a-custom-value)) |
+| `duration/*` | Tailwind has no namespace for duration | `duration-(--t101-duration-200)` ([Tailwind CSS: transition-duration](https://tailwindcss.com/docs/transition-duration#using-a-custom-value)) |
+
+It is the same decision you made in Figma when you hid the color primitives: what shouldn't be applied isn't offered.
+
+<Callout variant="warning">
+
+Don't use `border` without a value for the width: in Tailwind CSS it writes `border-width: 1px`, a value outside the tokens ([Tailwind CSS: border-width](https://tailwindcss.com/docs/border-width)). Use the variable syntax with `border-width/100`.
+
+</Callout>
+
+## The breakpoints
+
+Tailwind CSS breakpoints are defined in the `--breakpoint-*` namespace and give the class prefixes, such as `md:` ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)). `--*: initial` removes the whole default theme, its breakpoints too: if no token declares them, `md:` doesn't exist.
+
+What the source says: the Tailwind CSS v4 breakpoints are `sm` (40rem), `md` (48rem), `lg` (64rem), `xl` (80rem), and `2xl` (96rem). They can be changed, added, or removed with `--breakpoint-*`, and it is advisable to write them all in the same unit, because Tailwind orders the classes by their value ([Tailwind CSS: Responsive design](https://tailwindcss.com/docs/responsive-design)).
+
+DesignToken101 keeps them as code tokens, with the same names and values, and adds its own, `desktop`, which is an alias of `lg`:
+
+```css
+--breakpoint-2xl: 96rem;
+--breakpoint-desktop: 64rem;
+--breakpoint-lg: 64rem;
+--breakpoint-md: 48rem;
+--breakpoint-sm: 40rem;
+--breakpoint-xl: 80rem;
+```
+
+`desktop:` is the system's cut: `desktop:p-400` applies `p-400` from 64rem, the same width as the Desktop block in layer 1. `lg:` is worth the same, but this website's components use `desktop:`, because the name says what the cut is for. The others are left for layout adjustments that aren't the mode change.
+
+Breakpoints are the only layer 2 tokens written with their value and not with `var()`. They end up in the condition of a `@media` query, where `var()` doesn't work ([Breakpoints, tokens used in two ways](/figma-to-code/code-only-tokens#breakpoints-tokens-used-in-two-ways)). The value is read from the token when generating, and the `desktop` alias is resolved at that moment, so they still have a single source.
+
+## The font family
+
+`font-family/sans` is `"Inter"`, the name Figma stores. On this website it isn't enough.
+
+What the source says: the website loads fonts with `next/font`, which hosts them on the website itself and delivers them in a CSS variable with the name you choose, such as `--font-inter` ([Next.js: Font, CSS variables](https://nextjs.org/docs/app/api-reference/components/font#css-variables)). What we checked when building the website (2026-10-03): with the token name, `Inter`, the browser didn't use the font that `next/font` loads.
+
+That is why layer 2 composes the family in three parts, in this order:
+
+```css
+--font-sans: var(--font-inter, var(--t101-font-family-sans)), ui-sans-serif, system-ui, sans-serif;
+```
+
+1. The `next/font` variable, if it exists.
+2. If not, the token, with the name that comes from Figma.
+3. The system fallback families, which don't come from tokens because Figma stores a single name per family variable.
+
+The token doesn't change and still comes from Figma. The composition lives in the Tailwind layer, which is the one that knows how fonts are loaded in this project.
+
+## A token from start to finish
+
+With the two layers, you can now follow a token from Figma to the class. This is the radius of controls:
+
+<Flow caption="The path of radius/control, from the Figma variable to the Tailwind CSS class.">
+  <FlowStep title="Figma variable" meta="radius/control → radius/200" />
+  <FlowStep title="Figma export" meta="number 8, alias in aliasData" />
+  <FlowStep title="Normalized DTCG" meta="dimension, {radius.200}" />
+  <FlowStep title="Layer 1" meta="--t101-radius-control" />
+  <FlowStep title="Layer 2" meta="--radius-control" />
+  <FlowStep title="Class" meta="rounded-control" />
+</Flow>
+
+1. **Figma variable.** In `Semantic size`, with the radius scope, it points to `radius/200`.
+2. **Figma export.** `"$type": "number"`, `"$value": 8`, and the target in `com.figma.aliasData`.
+3. **Normalized DTCG.** The radius scope gives the `dimension` type, and the alias, the reference `{radius.200}`.
+4. **Layer 1.** `--t101-radius-control: var(--t101-radius-200)`; the primitive is `0.5rem`.
+5. **Layer 2.** `--radius-control: var(--t101-radius-control)`, in the radius namespace.
+6. **Class.** `rounded-control`, which writes `border-radius: var(--t101-radius-control)`.
+
+If you change the alias in Figma to `radius/300`, step 1 changes, you export again, and the rest is generated again without touching anything by hand. The component that uses `rounded-control` isn't touched.
+
+<InCode title="How layer 2 is generated">
+
+Layer 2 is generated by a plugin of our own inside `terrazzo.config.mjs`. Terrazzo's Tailwind plugin writes values into the theme, not references to layer 1, so it doesn't fit the two layers (checked in October 2026 with version 2.7.1).
+
+Each token goes through a list of rules. The first one that matches decides; if none matches, it stops:
+
+```js filename="terrazzo.config.mjs (abridged)"
+const ref = (id) => `var(--t101-${id.replace(/\./g, '-')})`;
+const rules = [
+  // Color primitives: they are only alias targets, they aren't exposed.
+  [/^color\.(white|black|emerald|neutral|red|amber|blue)(\.|$)/, () => null],
+  [/^color\.background\.(.+)$/, (m, id) => [[`--background-color-${m[1].replace(/\./g, '-')}`, ref(id)]]],
+  [/^color\.text\.(.+)$/, (m, id) => [[`--text-color-${m[1].replace(/\./g, '-')}`, ref(id)]]],
+  [/^space\.(.+)$/, (m, id) => [[`--spacing-${m[1].replace(/\./g, '-')}`, ref(id)]]],
+  [/^radius\.(.+)$/, (m, id) => [[`--radius-${m[1]}`, ref(id)]]],
+  [/^border-width\./, () => null],
+  [/^font-size\.\d+$/, () => null],
+  [/^font-size\.(.+)$/, (m, id) => [[`--text-${m[1].replace(/\./g, '-')}`, ref(id)]]],
+  // … weights, families, line heights, sizes, motion, and blur
+  // Breakpoints: the resolved value, not var() (breakpoint(), in "Code-only tokens").
+  [/^breakpoint\.(.+)$/, (m) => [[`--breakpoint-${m[1]}`, breakpoint(m[1])]]],
+];
+
+// In build(): for each token, the first rule that matches.
+if (!rule) throw new Error(`theme.css: token ${id} has no rule in terrazzo.config.mjs`);
+```
+
+The result is `src/styles/theme.css`, with 92 theme variables, which is imported after `tokens.css`. Both files are generated: they aren't edited by hand.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- The second layer is a `@theme inline` that points to the `--t101-*` variables, without Tailwind CSS's default theme.
+- The prefix keeps the two layers from declaring the same variable, which would be a circular reference.
+- Each token is exposed or discarded with its reason; colors use one namespace per property, which works even though it isn't documented.
+
+</Takeaways>
+
+## Sources
+
+- [Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)
+- [Tailwind CSS: Responsive design](https://tailwindcss.com/docs/responsive-design)
+- [Tailwind CSS: border-width](https://tailwindcss.com/docs/border-width)
+- [Tailwind CSS: transition-duration](https://tailwindcss.com/docs/transition-duration)
+- [CSS Custom Properties Level 1: Dependency cycles](https://www.w3.org/TR/css-variables-1/#cycles)
+- [shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- [Next.js: Font](https://nextjs.org/docs/app/api-reference/components/font)
