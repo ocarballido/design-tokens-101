@@ -1,7 +1,7 @@
 ---
 title: Color is not enough
 meta_title: "Color is not enough: WCAG 1.4.1"
-description: "What criterion 1.4.1 (A) asks for, when a difference in lightness counts as a second cue, how links and states are told apart in DesignToken101, and an accepted and recorded risk: the theme selector in the header."
+description: "What criterion 1.4.1 (A) asks for, when a difference in lightness counts as a second cue, how links and states are told apart in DesignToken101, and an accepted and recorded risk: the language and theme selectors in the header."
 nav_title: Color is not enough
 lastReviewed: 2026-10-07
 ---
@@ -64,18 +64,18 @@ The `success` role uses the same scale as the accent (`emerald`). That is fine, 
 
 ## An accepted risk
 
-The theme selector in the header marks the current option with a background box (`background/neutral/default`) and the accent icon (`text/accent/default`). The other options have no box and use `text/neutral/subtle`. Does any of those differences reach 3:1?
+The language and theme selectors in the header mark the current option in the same way: a background box (`background/neutral/default`) and the text or icon in the accent color (`text/accent/default`). The other options have no box and use `text/neutral/subtle`. Does any of those differences reach 3:1?
 
 | Difference | Light | Dark |
 |---|---|---|
 | Box of the current option against the group background (`background/neutral/strong`) | 1.09 | 1.32 |
-| Icon of the current option against that of the others | 1.52 | 1.43 |
+| Text or icon of the current option against that of the others | 1.52 | 1.43 |
 
 Our own calculation with the WCAG 2.2 formula, 2026-10-05.
 
-None does. According to the 1.4.1 guide, the current option is told apart only by color, and therefore **that control doesn't meet 1.4.1**, which is a level A criterion. For a screen reader there is no problem (the code announces the current option with `aria-pressed`), but 1.4.1 is about what is seen.
+None does. According to the 1.4.1 guide, the current option is told apart only by color, and therefore **those two controls don't meet 1.4.1**, which is a level A criterion. For a screen reader there is no problem (the code announces the current option with `aria-current` in the language selector and with `aria-pressed` in the theme selector), but 1.4.1 is about what is seen.
 
-It is a decision that was made and recorded, not an oversight: the design without a bottom mark was chosen accepting the risk, and the decision was written down with its figures. The record also includes the alternative, in case it is reviewed: a 1 px border with `border/accent/strong` around the box, which is a shape and not a color. The decision was reviewed again with the data from this module, and it stands.
+It is a decision that was made and recorded, not an oversight: the design without a bottom mark was chosen accepting the risk, and the decision was written down with its figures. The record also includes the alternative, in case it is reviewed: a 1 px border with `border/accent/strong` around the box, which is a shape and not a color. The decision was reviewed again with the data from this module, and it stands. The language selector came later: its first version had that border, and it was removed so that the two selectors look the same.
 
 <Callout variant="note">
 

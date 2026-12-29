@@ -1,7 +1,7 @@
 ---
 title: El color no basta
 meta_title: "El color no basta: WCAG 1.4.1"
-description: "Qué pide el criterio 1.4.1 (A), cuándo una diferencia de luminosidad cuenta como segunda señal, cómo se distinguen los enlaces y los estados de DesignToken101 y un riesgo aceptado y registrado: el selector de tema de la cabecera."
+description: "Qué pide el criterio 1.4.1 (A), cuándo una diferencia de luminosidad cuenta como segunda señal, cómo se distinguen los enlaces y los estados de DesignToken101 y un riesgo aceptado y registrado: los selectores de idioma y de tema de la cabecera."
 nav_title: El color no basta
 lastReviewed: 2026-10-07
 ---
@@ -64,18 +64,18 @@ El rol `success` usa la misma escala que el acento (`emerald`). No pasa nada, po
 
 ## Un riesgo aceptado
 
-El selector de tema de la cabecera marca la opción actual con un recuadro de fondo (`background/neutral/default`) y el icono de acento (`text/accent/default`). Las demás opciones no tienen recuadro y usan `text/neutral/subtle`. ¿Llega alguna de esas diferencias a 3:1?
+Los selectores de idioma y de tema de la cabecera marcan la opción actual de la misma forma: un recuadro de fondo (`background/neutral/default`) y el texto o el icono en el color de acento (`text/accent/default`). Las demás opciones no tienen recuadro y usan `text/neutral/subtle`. ¿Llega alguna de esas diferencias a 3:1?
 
 | Diferencia | Light | Dark |
 |---|---|---|
 | Recuadro de la opción actual frente al fondo del grupo (`background/neutral/strong`) | 1,09 | 1,32 |
-| Icono de la opción actual frente al de las otras | 1,52 | 1,43 |
+| Texto o icono de la opción actual frente al de las otras | 1,52 | 1,43 |
 
 Cálculo propio con la fórmula de WCAG 2.2, 2026-10-05.
 
-Ninguna llega. Según la guía de 1.4.1, la opción actual se distingue únicamente por el color, y por eso **ese control no cumple 1.4.1**, que es un criterio de nivel A. Para un lector de pantalla no hay problema (el código anuncia la opción actual con `aria-pressed`), pero 1.4.1 trata de lo que se ve.
+Ninguna llega. Según la guía de 1.4.1, la opción actual se distingue únicamente por el color, y por eso **esos dos controles no cumplen 1.4.1**, que es un criterio de nivel A. Para un lector de pantalla no hay problema (el código anuncia la opción actual con `aria-current` en el de idioma y con `aria-pressed` en el de tema), pero 1.4.1 trata de lo que se ve.
 
-Es una decisión tomada y registrada, no un descuido: el diseño sin marca inferior se eligió aceptando el riesgo, y la decisión quedó escrita con sus cifras. El registro incluye también la alternativa, por si se revisa: un borde de 1 px con `border/accent/strong` alrededor del recuadro, que es una forma y no un color. La decisión se volvió a revisar con los datos de este módulo, y se mantiene.
+Es una decisión tomada y registrada, no un descuido: el diseño sin marca inferior se eligió aceptando el riesgo, y la decisión quedó escrita con sus cifras. El registro incluye también la alternativa, por si se revisa: un borde de 1 px con `border/accent/strong` alrededor del recuadro, que es una forma y no un color. La decisión se volvió a revisar con los datos de este módulo, y se mantiene. El selector de idioma llegó después: su primera versión llevaba ese borde, y se quitó para que los dos selectores se vean igual.
 
 <Callout variant="note">
 

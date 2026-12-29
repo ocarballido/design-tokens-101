@@ -469,6 +469,7 @@ Al cerrar un bloque de trabajo, cada sesión añade aquí el detalle (con fecha)
 - **Herramientas en inglés:** decimales con punto, enlace al ancla `#the-method`, ningún texto con tildes en la página de normalización y descarga del script en el idioma de la página. Los dos scripts descargados dan la misma salida que `tokens/dtcg/`.
 - **Script (V76):** 51 pruebas de `npm test`, dos nuevas del script y las de `tests/content.test.mjs`. El mensaje de "Stop rather than guess" es la salida real de `--lang en`.
 - **V79:** Oscar compara los dos selectores y quita el borde de la opción actual del idioma, en código y en TokensDS.
+- **V80:** cuatro lecciones (`use-of-color`, `forced-colors-and-contrast`, `exercise-accessibility` y `states`), en los dos idiomas, cuentan los dos selectores; seis variantes de `ThemeOption` corregidas en TokensDS (`default` y `focus` no elegidas, a `text/neutral/subtle`). Colores forzados, Chromium 159, claro y oscuro: en los dos selectores, la opción actual tiene el mismo color de texto que las demás y un fondo igual al de la página, sin borde ni subrayado.
 - **Figma (V78):** `entrega-diseno.md` §3.15.
 - **Sin probar:** Safari, Firefox, lector de pantalla y el despliegue en Vercel; `ci.yml` no se ha ejecutado en GitHub.
 
