@@ -21,7 +21,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `08-final-exercise` | 4 | 7.900 | Hecho (2026-12-29) |
 | `09-components` | 8 | 9.800 | Hecho (2026-12-29) |
 | `10-conclusions` | 2 | 2.600 | Hecho (2026-12-29) |
-| `98-tools` | 2 | 500 | Pendiente. Con las claves que faltan en `messages/en.json` |
+| `98-tools` | 2 | 500 | Hecho (2026-12-29), con los textos de `messages/en.json` |
 | `99-resources` | 2 | 1.900 | Pendiente |
 
 ## Publicación (fase 2)
@@ -187,7 +187,7 @@ No se corrigen en la traducción. Las revisa Oscar.
 
 | Dónde | Qué |
 |---|---|
-| `messages/es.json`, `Home.subtitle` y `Home.metaDescription` | Dicen "Un curso en español". Propuesta, como en ds4agents: en inglés se quita "in Spanish". Se traduce con `98-tools`. |
+| `messages/es.json`, `Home.subtitle` y `Home.metaDescription` | Dicen "Un curso en español". Propuesta, como en ds4agents: en inglés se quita "in Spanish". Aplicado el 2026-12-29 en `messages/en.json`. |
 | `00-start-here/05`, "Cómo está organizado" y columna Estado del temario | "Los módulos que ya puedes leer llevan un enlace. El resto aparecerá enlazado a medida que se publique" y diez módulos "En redacción": la web está publicada con los módulos 0 a 10 y todos llevan enlace. Traducido literal ("Being written"). |
 | `00-start-here/05`, "Lo que te llevas" | "Cada módulo termina con un ejercicio que prepara el siguiente": los módulos 0 y 10 no tienen ejercicio (T20). |
 | `00-start-here/05`, "Fuentes" | Cita WCAG 2.2, que el texto no enlaza en ningún sitio. |
