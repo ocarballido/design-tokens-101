@@ -4,7 +4,7 @@ En qué punto está cada frente y qué sigue abierto. **Corto a propósito** (P2
 
 **Cómo se actualiza:** al cerrar un bloque, cada sesión (1) añade el detalle con fecha a `historial.md`, (2) cambia aquí su apartado para que diga solo lo que sigue abierto y (3) pone una línea en "Última actualización" (solo la última; las anteriores, al historial).
 
-Última actualización: 2026-12-29, sesión de desarrollo. P29 y V74 a V81: web en español e inglés, fusionada en `main`; errores del original corregidos en los dos idiomas; sistema 1.4.0, falta que Oscar publique TokensDS.
+Última actualización: 2026-12-29, sesión de desarrollo. P29 y V74 a V81: web en español e inglés, fusionada en `main`; errores del original corregidos en los dos idiomas; título en la página 404 (V82); sistema 1.4.0, falta que Oscar publique TokensDS.
 
 ---
 
@@ -54,7 +54,7 @@ Fuera de la primera versión, salvo que Oscar decida otra cosa: el glosario y la
 - **Decidido (V66, V67):** las dos propuestas de `CONTRIBUTING.md` y los hallazgos de la tanda (`evals/evals.md`, "Decidido"). Para la próxima tanda, con la próxima versión MINOR: regresión con estas nueve, tareas más difíciles, E08 y la comparación sin la capa de agente (V73).
 - **Destinos de 1.3.0:** TokensDS publicado con la nota "1.3.0" (D64, D67 y V68) y `components.md` regenerado subido a las guidelines (Oscar, 2026-11-02). El paquete de Claude dirá la versión vigente (1.3.1 desde V70) con el próximo cambio del sistema en Claude (V67).
 
-## Web en inglés (P29, V74 a V81)
+## Web en inglés (P29, V74 a V82)
 
 **Estado:** fusionada en `main` el 2026-12-29 (pull request 1). Detalle en `historial.md`; glosario, anclas y registro de dudas en `proyecto/traduccion-en.md`.
 
