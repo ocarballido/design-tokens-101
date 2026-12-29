@@ -80,7 +80,7 @@ function same(label, es, en, page, target = errors) {
 const URLS = /https?:\/\/[^\s)"'`<>|]+/g;
 const INTERNAL = /\]\((\/[^)]*|#[^)]*)\)|href="(\/[^"]*)"/g;
 const internal = (text) => [...text.matchAll(INTERNAL)].map((m) => (m[1] ?? m[2]).split('#'));
-const TEXT_PROPS = /\b(title|meta|caption|highlightLabel)="[^"]*"/g;
+const TEXT_PROPS = /\b(title|meta|caption|highlightLabel)=(?:"[^"]*"|'[^']*')/g;
 const tags = (text) => all(text.replace(/`[^`\n]*`/g, ''), /<\/?[A-Z][^>]*>/g).map((tag) => tag.replace(TEXT_PROPS, '$1'));
 const tableRows = (text) => all(text, /^\s*\|.*$/gm).map((row) => `${row.replace(/\\\||`[^`]*`/g, '').split('|').length - 2} columnas`);
 // En un filename que empieza por una ruta solo cambia la nota entre paréntesis; si no, es un texto ("Válido en DTCG 2025.10") y se traduce.

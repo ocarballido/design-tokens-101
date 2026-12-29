@@ -1,0 +1,94 @@
+---
+title: What is a mode
+meta_title: "What is a mode in Figma variables"
+description: A mode is a column of values within a variable collection. What the difference is between a theme and a mode, what modes are used for, and what the default mode is.
+nav_title: What is a mode
+lastReviewed: 2026-10-07
+---
+
+In module 3 you saw that the Light value and the Dark value of a semantic token can point to different primitives. That mechanism has a name in Figma: the **mode**. In this lesson you will see what a mode is, how it differs from a theme, what it is used for, and what happens when a design chooses none.
+
+**On this page**
+
+- [A column of values](#a-column-of-values)
+- [Theme and mode](#theme-and-mode)
+- [What modes are used for](#what-modes-are-used-for)
+- [The default mode](#the-default-mode)
+- [What you already know](#what-you-already-know)
+- [Key takeaways](#key-takeaways)
+
+## A column of values
+
+Figma defines a mode as a list of values for the variables in a collection: **each mode stores one value per variable** ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)). In the Variables view, each mode is a column:
+
+| Variable | Light | Dark |
+|---|---|---|
+| `color/background/neutral/default` | `color/white` | `color/neutral/950` |
+| `color/text/neutral/default` | `color/neutral/900` | `color/neutral/50` |
+
+Three ideas come out of the table:
+
+- **The mode belongs to the collection, not to the variable.** All the variables in `Semantic color` have a value in Light and another in Dark. There can't be one variable with a Dark mode and another without it in the same collection.
+- **The name doesn't change.** What you apply to the design is `color/text/neutral/default` in both modes. The value changes.
+- **The value in each mode can be an alias.** In DesignToken101, each cell points to a primitive, and the primitive is different in each mode.
+
+## Theme and mode
+
+The two words are often used as synonyms, but they aren't the same:
+
+- A **theme** is the concept: the look of the interface in a context. "The dark theme" or "a high contrast theme".
+- A **mode** is the Figma mechanism used to implement it: a column of values in a collection.
+
+A theme can need modes from more than one collection. A DesignToken101 screen on mobile and with the dark theme uses the Dark mode of `Semantic color` and the Mobile mode of `Layout`. You will see how they combine in [One axis per collection](/modes/one-axis-per-collection).
+
+Something similar happens in code. The DTCG format has no modes: a token file gives each token one value. Alternative values (light, dark, high contrast) are resolved with a separate module, the Resolver ([Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)). You will see this in [Modes in code](/modes/modes-in-code).
+
+## What modes are used for
+
+The Figma help center gives three examples of use ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)):
+
+| Use | What changes | Variable type |
+|---|---|---|
+| Color themes, such as light and dark | Colors | Color |
+| Languages, to see how text flows | Texts | String |
+| Device sizes | Spacing, sizes | Number |
+
+DesignToken101 uses two of them: the theme (Light and Dark, in `Semantic color`) and the screen size (Desktop and Mobile, in `Layout`).
+
+## The default mode
+
+Each collection has a **default mode: the leftmost column** ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). An element that uses variables shows the default mode's values until you choose another mode for it or for the page.
+
+In DesignToken101, the default mode of `Semantic color` is Light, and that of `Layout`, Desktop.
+
+<Callout variant="note">
+
+Figma's default mode doesn't decide the one in code. On the website, the `Layout` collection works the other way around: Mobile is the default value and Desktop applies from a certain screen width. You will see this in [Modes in code](/modes/modes-in-code#the-screen-width).
+
+</Callout>
+
+## What you already know
+
+This module builds on what you did in the previous ones:
+
+- In [module 3](/relations/semantic-color#light-and-dark-just-enough) you saw that each mode can point to a different primitive, and in your [alias map](/relations/exercise-aliases) you chose the primitive for each function in Light and in Dark.
+- In [module 3](/relations/semantic-collections#aliases-that-cross-collections) you also saw which mode an alias that points to another collection uses: that of the element it is applied to.
+- In [module 4](/naming/exercise-naming) you created `Semantic color` with the Light mode and `Semantic size` with the `Value` mode, and you noted the desktop and mobile text sizes.
+
+In this module you add the Dark mode, create the `Layout` collection with its two modes, and apply them to your screens.
+
+<Takeaways>
+
+## Key takeaways
+
+- A mode is a column of values: each variable in the collection has a value in each mode.
+- The theme is the concept; the mode, the Figma mechanism used to implement it.
+- With no mode chosen, an element uses the default mode, the leftmost column.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)

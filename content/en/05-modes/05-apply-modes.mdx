@@ -1,0 +1,116 @@
+---
+title: Apply the modes to the design
+meta_title: "Apply Figma modes to a design"
+description: How the mode of a frame or a page is chosen in Figma, how the elements it contains inherit it, how the DesignToken101 screens combine their two collections, and what happens with component instances.
+nav_title: Apply the modes
+lastReviewed: 2026-10-09
+---
+
+Your collections now have their modes. What is left is telling each screen which mode to use. In this lesson you will see how to choose the mode of a frame or a page, how the elements inside inherit it, how the DesignToken101 screens combine their two collections, and one case worth knowing: component instances.
+
+**On this page**
+
+- [Choose a frame's mode](#choose-a-frames-mode)
+- [Auto and inheritance](#auto-and-inheritance)
+- [A frame inside another](#a-frame-inside-another)
+- [The DesignToken101 screens](#the-designtoken101-screens)
+- [Instances and components](#instances-and-components)
+- [Key takeaways](#key-takeaways)
+
+## Choose a frame's mode
+
+According to the Figma help center ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)):
+
+### On an element
+
+It can be a layer, a group, or a container, such as a frame.
+
+1. Select the element.
+2. In the **Appearance** section, click **Apply variable mode**.
+3. Hover over the collection and choose the mode.
+
+### On a page
+
+1. Deselect everything on the canvas.
+2. In the **Page** section, click **Apply variable mode**.
+3. Hover over the collection and choose the mode.
+
+The mode is chosen **per collection**. The same frame can have Dark in `Semantic color` and Mobile in `Layout`: they are two independent choices.
+
+## Auto and inheritance
+
+An element with no mode chosen is in **Auto**: it uses the mode of the container it is in. If that container is also in Auto, Figma keeps going up the hierarchy until it finds a chosen mode or, if it finds none, uses the collection's default mode ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+
+<Flow caption="How Figma decides which mode of a collection an element in Auto uses: it goes up the hierarchy until it finds a chosen mode.">
+  <FlowStep title="The element" meta="No mode chosen: it is in Auto" />
+  <FlowStep title="Its containers" meta="From the closest to the farthest" />
+  <FlowStep title="The page" meta="If it has a chosen mode" />
+  <FlowStep title="The default mode" meta="The leftmost column" />
+</Flow>
+
+1. **The element.** If it has a chosen mode for that collection, it uses that one. If not, it is in Auto.
+2. **Its containers.** Figma looks at the frame that contains it, then at the frame that contains that one, and so on upwards. The first one with a chosen mode decides.
+3. **The page.** If no container has a chosen mode, the page's one counts.
+4. **The default mode.** If nobody has chosen, the leftmost column is used.
+
+We checked it on 2026-10-05 with the Figma plugin API, in a temporary collection with Light and Dark:
+
+- With no mode chosen, the elements used Light, the default mode.
+- With Dark chosen on a frame, all its elements used it, including those of a nested frame. The elements stayed in Auto: they had no mode of their own.
+- With Dark chosen on the page, the frames without a mode used it.
+
+<Callout variant="recommendation">
+
+Choose the mode on **each screen's frame**, not on each element. The elements inside inherit it, and switching the screen's theme means changing one mode in one place.
+
+</Callout>
+
+## A frame inside another
+
+A container inside a screen can choose another mode. In the same test, with Dark chosen on the outer frame and Light on a nested one, the elements of the nested frame used Light, and the rest, Dark.
+
+This is useful, for example, to show a card in Light inside a screen in Dark, or to compare both modes of a component on the same documentation page.
+
+## The DesignToken101 screens
+
+The lesson templates in the DesignToken101 Figma file choose the mode of **both collections** on each screen's frame:
+
+| Screen | `Semantic color` | `Layout` |
+|---|---|---|
+| Desktop, light theme | Light | Desktop |
+| Desktop, dark theme | Dark | Desktop |
+| Mobile, light theme | Light | Mobile |
+| Mobile, dark theme | Dark | Mobile |
+
+Four screens cover all the combinations of the two axes. With one collection per axis, no combined mode is needed: each frame chooses one mode from each collection ([One axis per collection](/modes/one-axis-per-collection)).
+
+**The width doesn't choose the mode.** In Figma, you choose the `Layout` mode on each frame: a mobile frame in Desktop shows the desktop headings. On the website it is the other way around: the mode depends on the window width, from 64rem (1024 px). That cut doesn't exist as a variable in Figma; it is a code token ([Modes in code](/modes/modes-in-code#the-screen-width)).
+
+## Instances and components
+
+An instance behaves like any element: it inherits the mode of the frame where you place it. With one exception that we checked on 2026-10-05 with the Figma plugin API:
+
+- With the main component **with no mode chosen**, its instance inside a frame in Dark used Dark.
+- With the main component **with Light chosen**, the same instance started using Light, even though its frame was in Dark. The instance took the mode chosen on the main component.
+
+In other words: if you choose a mode on a main component, all its instances use it, wherever they are.
+
+<Callout variant="recommendation">
+
+Don't choose a mode on a main component, unless the component always has to be seen in that mode. If you want to see the component in Dark while you design it, choose the mode on the page or on a frame that contains it, not on the component. You will see how to test a component in every mode in [The component in Figma](/components/components-in-figma#test-it-in-all-four-modes).
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- The mode is chosen per collection, on an element or on the page, and elements in Auto inherit it from their container.
+- The DesignToken101 screens choose one mode of `Semantic color` and one of `Layout` on their frame: four screens, four combinations.
+- A mode chosen on a main component is used by all its instances, wherever they are.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
