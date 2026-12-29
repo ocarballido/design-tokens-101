@@ -21,13 +21,13 @@ const { DesignToken101Provider, Button, Callout, icons } = window.DesignToken101
 </DesignToken101Provider>
 ```
 
-Modo oscuro: `data-theme="dark"` en un contenedor con `bg-neutral-default`. No inviertas colores a mano: los tokens cambian con el modo (`guidelines/color.md`).
+Modo oscuro: `data-theme="dark"` en un contenedor con `bg-neutral-default` y `text-neutral-default`. No inviertas colores a mano: los tokens cambian con el modo (`guidelines/color.md`).
 
 ## Reglas (de `AGENTS.md`, reglas no negociables)
 
 1. Usa solo los componentes de este paquete: `Button`, `TextField`, `Callout`, `Takeaways` y `CodeBlock`. Si lo que necesitas no existe, dilo; no lo crees.
 2. Nunca escribas valores literales de color, espaciado, radio, grosor o tamaño. Usa tokens semánticos (`guidelines/rules-tokens.md`, `guidelines/color.md`).
-3. Nunca inventes props: están en `<Name>.d.ts` y `<Name>.prompt.md`.
+3. Nunca inventes props: están en `components/index.d.ts` y `components/<Name>/README.md`.
 4. No uses componentes con `status: deprecated` (ninguno de este paquete lo está).
 5. Accesibilidad WCAG 2.2 AA: contraste, etiquetas, foco visible, objetivos de 24 × 24 px y sin scroll horizontal a 320 px (`guidelines/anti-patterns.md`).
 
@@ -46,7 +46,7 @@ Modo oscuro: `data-theme="dark"` en un contenedor con `bg-neutral-default`. No i
 
 El CSS solo trae las clases que usa la web: si una de la escala no existe, usa su variable (`style={{ gap: 'var(--t101-space-800)' }}`). Nunca la paleta (`--t101-color-emerald-*`, `--t101-color-neutral-*`), font-size ni font-weight sueltos, ni valores entre corchetes (`guidelines/rules-tokens.md`).
 
-## Uso de los componentes (`<Name>.prompt.md`, de `docs/components/`)
+## Uso de los componentes (`components/<Name>/README.md`)
 
 - `Button`: un solo `primary` por vista; las demás acciones, `secondary`. Con `href` navega; sin él, hace una acción. Icono opcional de `window.DesignToken101.icons`, después de la etiqueta.
 - `Callout`: la variante por su significado, nunca por el color. `note`, información útil; `warning`, algo que puede provocar errores; `recommendation`, una decisión propia; `pending`, contenido en preparación.
