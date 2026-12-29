@@ -24,8 +24,8 @@ You have now seen all the DesignToken101 semantic tokens. In this lesson you see
 |---|---|---|---|
 | `Primitives` | `Value` | Color, spacing, radius, border, and typography scales | 97 |
 | `Semantic color` | Light, Dark | Background, text, and border by role, their states, and two backgrounds with transparency | 33 |
-| `Semantic size` | `Value` | `radius/control`, `radius/container`, `size/content/max-width`, and `size/sidebar/width` | 4 |
-| `Layout` | Desktop, Mobile | One text size per style, `font-size/{style}` | 9 |
+| `Semantic size` | `Value` | `radius/control`, `radius/group`, `radius/container`, `size/content/max-width`, and `size/sidebar/width` | 5 |
+| `Layout` | Desktop, Mobile | The size of each text style, `font-size/{style}`; `body/strong` uses that of `body/default` | 9 |
 
 Four of those semantic tokens are direct values, not aliases: the two layout sizes and the two backgrounds with transparency ([When a semantic token is not an alias](/relations/direct-values)).
 
@@ -46,7 +46,7 @@ The scope limits which properties a variable can be applied to, and Figma shows 
 | `color/background/*` | *Frame fill* and *Shape fill* | `FRAME_FILL`, `SHAPE_FILL` |
 | `color/text/*` | *Text fill* and *Shape fill* | `TEXT_FILL`, `SHAPE_FILL` |
 | `color/border/*` | *Stroke* | `STROKE` |
-| `radius/control`, `radius/container` | *Corner radius* | `CORNER_RADIUS` |
+| `radius/control`, `radius/group`, `radius/container` | *Corner radius* | `CORNER_RADIUS` |
 | `size/content/max-width`, `size/sidebar/width` | *Width and height* | `WIDTH_HEIGHT` |
 | `font-size/{style}` (Layout) | *Font size* | `FONT_SIZE` |
 

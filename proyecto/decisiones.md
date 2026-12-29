@@ -337,6 +337,7 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | V78 | Sistema 1.4.0 (MINOR): `LanguageOption` y `LanguageSwitcher` vuelven a TokensDS, en la cabecera y en el panel móvil, sin tokens nuevos. | Cerrada | 2026-12-29 |
 | V79 | `LanguageSwitcher` sin borde en la opción actual: se marca igual que `ThemeToggle`, con el mismo riesgo de 1.4.1 y 1.4.11 aceptado en V26 (cambia V75). | Cerrada | 2026-12-29 |
 | V80 | Las lecciones presentan los selectores de idioma y de tema como un mismo riesgo aceptado (V26, V79), en los dos idiomas; en TokensDS, los iconos no elegidos de `ThemeOption` pasan a `text/neutral/subtle`, como el código. | Cerrada | 2026-12-29 |
+| V81 | Los errores del original anotados en `proyecto/traduccion-en.md` se corrigen en los dos idiomas; plantilla de issue también en inglés; `feat/en` se fusiona en `main`. | Cerrada | 2026-12-29 |
 
 ## Abiertas
 

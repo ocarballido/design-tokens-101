@@ -59,7 +59,7 @@ We checked it on the website with Chrome's forced colors emulation, with a light
 
 The `Callout` icons and the arrows of linked steps keep the color of their token in Chrome. It is a detail of how icons are painted, not of tokens; you will see it in the components module.
 
-In a separate test with the website's CSS (Chromium 141, 2026-10-05), links in text kept their underline, in the system link color: the underline is a shape. In the same test, the main button, which is recognized by its colored background and has no border, looked like loose text. Today it isn't used on any page.
+In a separate test with the website's CSS (Chromium 141, 2026-10-05), links in text kept their underline, in the system link color: the underline is a shape. In the same test, the main button, which is recognized by its colored background and had no border then, looked like loose text. That is why it now has a transparent border: with forced colors, its outline shows in a system color (checked on the home page, Chromium 159, 2026-12-29).
 
 ## What to do with the tokens
 

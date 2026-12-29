@@ -81,15 +81,17 @@ You will see what this website does with that data when it generates the CSS in 
 
 ## Primitives that live in code
 
-Three groups of primitives aren't in Figma. We explain them when we cover each scale; here they are together:
+Some primitives aren't in Figma. These are the ones we have already explained:
 
 | Tokens | Why they aren't in Figma | Where it is explained |
 |---|---|---|
 | `line-height/tight`, `snug`, `normal` | Figma reads a line height variable as pixels, not as a multiplier | [Typography](/primitives/typography#line-height-and-letter-spacing) |
 | `space/negative/100` … `600` | In Figma they would be applied to gap or padding, and in CSS neither accepts negative values | [Spacing](/primitives/spacing#negative-spacing) |
-| `duration/200` and `easing/standard` | Figma has Timing and Easing variables, but they apply to Figma Motion animations, and this website doesn't design animations in Figma | [Simple types](/fundamentals/simple-types#duration-and-easing-curve) |
+| `duration/200`, `duration/2000`, and `easing/standard` | Figma has Timing and Easing variables, but they apply to Figma Motion animations, and this website doesn't design animations in Figma | [Simple types](/fundamentals/simple-types#duration-and-easing-curve) |
 
-The motion values: `duration/200` = 200 ms and `easing/standard` = `cubic-bezier(0.2, 0, 0, 1)`, the curve for all the animations in the interface. When the person asks for reduced motion (`prefers-reduced-motion`), the website doesn't animate; you will see this in the Accessibility module ([Motion and transparency](/accessibility/motion-and-transparency#prefers-reduced-motion)).
+Breakpoints, blur, and opacity live in code too. The whole list is in [Code-only tokens](/figma-to-code/code-only-tokens#the-full-list).
+
+The motion values: `duration/200` = 200 ms, `duration/2000` = 2000 ms, and `easing/standard` = `cubic-bezier(0.2, 0, 0, 1)`, the curve for all the animations in the interface. When the person asks for reduced motion (`prefers-reduced-motion`), the website doesn't animate; you will see this in the Accessibility module ([Motion and transparency](/accessibility/motion-and-transparency#prefers-reduced-motion)).
 
 <Callout variant="recommendation">
 

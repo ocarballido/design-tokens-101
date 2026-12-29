@@ -81,7 +81,7 @@ En DesignToken101, **en hover y active, el texto de los controles neutros pasa a
 
 ## Por qué no hay disabled
 
-Ningún control de esta web se desactiva: no hay formularios ni botones que dependan de una condición. Por eso DesignToken101 no tiene tokens de disabled.
+Ningún control de esta web se desactiva. Cuando una acción todavía no se puede completar, como descargar en [Generar escalas](/tools/color-scales) con un campo no válido, el botón sigue activo y, al pulsarlo, la página explica qué falta. Por eso DesignToken101 no tiene tokens de disabled.
 
 La guía de 1.4.11 exime de contraste a los componentes que no están disponibles para interactuar, como un control desactivado en HTML (misma fuente). Si un día hace falta, el plan es añadirlo como **rol**, no como un estado de cada rol: `color/background/disabled/default`, `color/text/disabled/default` y `color/border/disabled/default`. Es el patrón del SDS, que tiene `--sds-color-background-disabled-default` y equivalentes de texto, borde e icono ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
 

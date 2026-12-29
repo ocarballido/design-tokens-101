@@ -6,31 +6,32 @@ nav_title: Semantic size
 lastReviewed: 2026-10-04
 ---
 
-Color isn't the only category with a semantic layer. In DesignToken101, corner radius and two layout measurements have one too. In this lesson you will see those four tokens, why spacing has no semantic tokens, and how one of them appeared when the design was taken to code.
+Color isn't the only category with a semantic layer. In DesignToken101, corner radius and two layout measurements have one too. In this lesson you will see those five tokens, why spacing has no semantic tokens, and how one of them appeared when the design was taken to code.
 
 **On this page**
 
-- [Two named radii](#two-named-radii)
+- [Three named radii](#three-named-radii)
 - [Why spacing has no semantic tokens](#why-spacing-has-no-semantic-tokens)
 - [Two layout measurements](#two-layout-measurements)
 - [A gap that showed up in code](#a-gap-that-showed-up-in-code)
 - [In Figma](#in-figma)
 - [Key takeaways](#key-takeaways)
 
-## Two named radii
+## Three named radii
 
-DesignToken101 has nine primitive radii, from `radius/0` to `radius/full` ([Radius and border width](/primitives/radius-and-border#the-radius-scale)). Components use two semantic tokens:
+DesignToken101 has nine primitive radii, from `radius/0` to `radius/full` ([Radius and border width](/primitives/radius-and-border#the-radius-scale)). Components use three semantic tokens:
 
 | Token | Alias | Value | Use |
 |---|---|---|---|
 | `radius/control` | `radius/200` | 8 px | Buttons, fields, chips, chart steps |
+| `radius/group` | `radius/300` | 12 px | The background that groups several controls, such as the selectors in the header |
 | `radius/container` | `radius/400` | 16 px | Cards, `Callout`, code blocks, chart groups |
 
-Both names say what kind of element they apply to, not how big they are. If controls have to be rounder one day, you change the alias of `radius/control` and every button changes at once, without touching the cards.
+The three names say what kind of element they apply to, not how big they are. If controls have to be rounder one day, you change the alias of `radius/control` and every button changes at once, without touching the cards.
 
 <Callout variant="recommendation">
 
-In DesignToken101, **components use the semantic radius tokens**. The primitives stay visible when publishing for the cases that don't fit either category, such as the group of selectors in the header. If a primitive radius starts repeating across several components with the same function, it is time to give it a semantic token.
+In DesignToken101, **components use the semantic radius tokens**. The primitives stay visible when publishing for the cases that don't fit those categories. If a primitive radius starts repeating across several components with the same function, it is time to give it a semantic token. That is how `radius/group` came about: before it, two components used `radius/300` directly for the same thing.
 
 </Callout>
 
@@ -75,7 +76,7 @@ This is a common case: the design looks complete until someone has to write ever
 
 In DesignToken101, the semantic size tokens are in the `Semantic size` collection, with a single mode, `Value`: they don't change with the theme ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
 
-- `radius/control` and `radius/container` are Number variables with aliases to `radius/200` and `radius/400`, and the *Corner radius* scope.
+- `radius/control`, `radius/group`, and `radius/container` are Number variables with aliases to `radius/200`, `radius/300`, and `radius/400`, and the *Corner radius* scope.
 - `size/content/max-width` and `size/sidebar/width` are Number variables with their own value (960 and 304) and the *Width and height* scope.
 
 Text sizes, which are also semantic and do change between Desktop and Mobile, go in another collection. You will see them in [Text styles as a layer](/relations/text-styles).
@@ -97,7 +98,7 @@ In a component you write `rounded-control`. You will see how each layer is gener
 
 ## Key takeaways
 
-- Components use two semantic radii: `radius/control` and `radius/container`.
+- Components use three semantic radii: `radius/control`, `radius/group`, and `radius/container`.
 - Spacing has no semantic tokens: the scale is enough.
 - A hard-coded value that appears when moving to code becomes a token, and it belongs in Figma.
 

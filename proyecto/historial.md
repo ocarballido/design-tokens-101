@@ -470,6 +470,7 @@ Al cerrar un bloque de trabajo, cada sesión añade aquí el detalle (con fecha)
 - **Script (V76):** 51 pruebas de `npm test`, dos nuevas del script y las de `tests/content.test.mjs`. El mensaje de "Stop rather than guess" es la salida real de `--lang en`.
 - **V79:** Oscar compara los dos selectores y quita el borde de la opción actual del idioma, en código y en TokensDS.
 - **V80:** cuatro lecciones (`use-of-color`, `forced-colors-and-contrast`, `exercise-accessibility` y `states`), en los dos idiomas, cuentan los dos selectores; seis variantes de `ThemeOption` corregidas en TokensDS (`default` y `focus` no elegidas, a `text/neutral/subtle`). Colores forzados, Chromium 159, claro y oscuro: en los dos selectores, la opción actual tiene el mismo color de texto que las demás y un fondo igual al de la página, sin borde ni subrayado.
+- **V81:** corregidas en los dos idiomas las frases anotadas en `traduccion-en.md` (temario sin columna Estado, tres radios semánticos, cifras de `check:tokens` del 2026-12-29: 163 en `:root` y 95 en `theme.css`, animaciones, Code Connect, API pública). Comprobado en Chromium 159 con colores forzados: el botón principal de la portada muestra su borde de 1 px en un color del sistema. `check:translation` sin errores (80 lecciones), 51 pruebas, build, `check:content` y `docs:check` sin errores. Plantilla de issue en inglés.
 - **Figma (V78):** `entrega-diseno.md` §3.15.
 - **Sin probar:** Safari, Firefox, lector de pantalla y el despliegue en Vercel; `ci.yml` no se ha ejecutado en GitHub.
 

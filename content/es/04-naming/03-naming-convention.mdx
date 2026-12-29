@@ -53,14 +53,14 @@ Cada nivel admite una lista cerrada de palabras. Si una palabra no está en la l
 
 | Nivel | Palabras | Notas |
 |---|---|---|
-| Categoría | `color`, `space`, `radius`, `border-width`, `font-family`, `font-size`, `font-weight`, `line-height`, `size` | `size` es para las medidas de maquetación |
+| Categoría | `color`, `space`, `radius`, `border-width`, `font-family`, `font-size`, `font-weight`, `line-height`, `size` | `size` es para las medidas de maquetación. Los tokens solo de código añaden `duration`, `easing`, `blur`, `breakpoint` y `opacity` |
 | Propiedad (color) | `background`, `text`, `border` | Sin `icon`: los iconos usan los tokens de texto |
 | Rol | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `danger` y no `error` |
 | Rol que no depende de un color de rol | `focus`, `overlay` | El anillo de foco y la capa sobre el contenido son iguales en toda la interfaz |
 | Par sobre un rol | `on-accent` | Ocupa el lugar del rol (regla 7) |
 | Énfasis | `default`, `subtle`, `strong`, `translucent` | `subtle`, menos énfasis; `strong`, más; `translucent`, un fondo con transparencia |
 | Estado | `default`, `hover`, `active` | `disabled` se añadiría como rol, no como estado |
-| Elemento (tamaño) | `control`, `container`, `content`, `sidebar` | Lo verás [más abajo](#los-semánticos-de-tamaño) |
+| Elemento (tamaño) | `control`, `group`, `container`, `content`, `sidebar` | Lo verás [más abajo](#los-semánticos-de-tamaño) |
 | Medida (tamaño) | `max-width`, `width` | El nombre de la propiedad CSS en la que se aplican |
 
 Cuatro de esas elecciones merecen una explicación:
@@ -95,11 +95,12 @@ Los semánticos de la colección `Semantic size` no tienen propiedad, rol ni én
 | Token | Categoría | Elemento | Medida | Valor |
 |---|---|---|---|---|
 | `radius/control` | radius | control | No tiene | 8 px |
+| `radius/group` | radius | group | No tiene | 12 px |
 | `radius/container` | radius | container | No tiene | 16 px |
 | `size/content/max-width` | size | content | max-width | 960 px |
 | `size/sidebar/width` | size | sidebar | width | 304 px |
 
-El elemento dice a qué se aplica: a un control o a un contenedor, en el radio; a una zona de la página, en las medidas de maquetación. La medida usa el nombre de la propiedad CSS en la que se aplica. El radio no la necesita: siempre es el de las esquinas.
+El elemento dice a qué se aplica: a un control, a un grupo de controles o a un contenedor, en el radio; a una zona de la página, en las medidas de maquetación. La medida usa el nombre de la propiedad CSS en la que se aplica. El radio no la necesita: siempre es el de las esquinas.
 
 La categoría `size` agrupa las medidas de maquetación que no son espaciado ni radio.
 

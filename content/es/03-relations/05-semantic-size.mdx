@@ -6,31 +6,32 @@ nav_title: Semánticos de tamaño
 lastReviewed: 2026-10-04
 ---
 
-El color no es la única categoría con capa semántica. En DesignToken101 también la tienen el radio de las esquinas y dos medidas de la maquetación. En esta lección verás esos cuatro tokens, por qué el espaciado no tiene semánticos y cómo apareció uno de ellos al pasar el diseño a código.
+El color no es la única categoría con capa semántica. En DesignToken101 también la tienen el radio de las esquinas y dos medidas de la maquetación. En esta lección verás esos cinco tokens, por qué el espaciado no tiene semánticos y cómo apareció uno de ellos al pasar el diseño a código.
 
 **En esta página**
 
-- [Dos radios con nombre](#dos-radios-con-nombre)
+- [Tres radios con nombre](#tres-radios-con-nombre)
 - [Por qué el espaciado no tiene semánticos](#por-qué-el-espaciado-no-tiene-semánticos)
 - [Dos medidas de maquetación](#dos-medidas-de-maquetación)
 - [Un hueco que apareció en código](#un-hueco-que-apareció-en-código)
 - [En Figma](#en-figma)
 - [Lo que te llevas](#lo-que-te-llevas)
 
-## Dos radios con nombre
+## Tres radios con nombre
 
-DesignToken101 tiene nueve radios primitivos, del `radius/0` al `radius/full` ([Radio y grosor de borde](/primitives/radius-and-border#la-escala-de-radio)). Los componentes usan dos semánticos:
+DesignToken101 tiene nueve radios primitivos, del `radius/0` al `radius/full` ([Radio y grosor de borde](/primitives/radius-and-border#la-escala-de-radio)). Los componentes usan tres semánticos:
 
 | Token | Alias | Valor | Uso |
 |---|---|---|---|
 | `radius/control` | `radius/200` | 8 px | Botones, campos, chips, pasos de los gráficos |
+| `radius/group` | `radius/300` | 12 px | El fondo que agrupa varios controles, como los selectores de la cabecera |
 | `radius/container` | `radius/400` | 16 px | Tarjetas, `Callout`, bloques de código, grupos de los gráficos |
 
-Los dos nombres dicen a qué tipo de elemento se aplican, no cuánto miden. Si un día los controles tienen que ser más redondeados, cambias el alias de `radius/control` y todos los botones cambian a la vez, sin tocar las tarjetas.
+Los tres nombres dicen a qué tipo de elemento se aplican, no cuánto miden. Si un día los controles tienen que ser más redondeados, cambias el alias de `radius/control` y todos los botones cambian a la vez, sin tocar las tarjetas.
 
 <Callout variant="recommendation">
 
-En DesignToken101, **los componentes usan los semánticos de radio**. Los primitivos siguen visibles al publicar para los casos que no encajan en las dos categorías, como el grupo de los selectores de la cabecera. Si un radio primitivo empieza a repetirse en varios componentes con la misma función, es el momento de darle un semántico.
+En DesignToken101, **los componentes usan los semánticos de radio**. Los primitivos siguen visibles al publicar para los casos que no encajan en esas categorías. Si un radio primitivo empieza a repetirse en varios componentes con la misma función, es el momento de darle un semántico. Así nació `radius/group`: antes, dos componentes usaban `radius/300` directamente para lo mismo.
 
 </Callout>
 
@@ -75,7 +76,7 @@ Es un caso habitual: el diseño parece completo hasta que alguien tiene que escr
 
 En DesignToken101, los semánticos de tamaño están en la colección `Semantic size`, con un solo modo, `Value`: no cambian con el tema ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
 
-- `radius/control` y `radius/container` son variables Number con alias a `radius/200` y `radius/400`, y scope *Corner radius*.
+- `radius/control`, `radius/group` y `radius/container` son variables Number con alias a `radius/200`, `radius/300` y `radius/400`, y scope *Corner radius*.
 - `size/content/max-width` y `size/sidebar/width` son variables Number con su valor (960 y 304) y scope *Width and height*.
 
 Los tamaños de texto, que también son semánticos y sí cambian entre Desktop y Mobile, van en otra colección. Los verás en [Estilos de texto como capa](/relations/text-styles).
@@ -97,7 +98,7 @@ En un componente se escribe `rounded-control`. Cómo se genera cada capa lo ver�
 
 ## Lo que te llevas
 
-- Los componentes usan dos radios semánticos: `radius/control` y `radius/container`.
+- Los componentes usan tres radios semánticos: `radius/control`, `radius/group` y `radius/container`.
 - El espaciado no tiene semánticos: la escala basta.
 - Un valor suelto que aparece al pasar a código se convierte en token, y su sitio es Figma.
 

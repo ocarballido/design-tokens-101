@@ -97,7 +97,7 @@ A DTCG file is a JSON file. The properties defined by the specification start wi
 3. **Type.** `$type` tells tools how to handle the value.
 4. **Value.** `$value` holds the value. Here it is explicit: color space and components.
 5. **Alias.** The value is another token: its full name in curly braces. Curly braces can only point to complete tokens, not to groups ([Format Module: Curly brace syntax](https://www.designtokens.org/TR/2025.10/format/#curly-brace-syntax-token-references)).
-6. **Composite token.** The value has several named parts: color, width, and style.
+6. **Composite token.** The value has several named parts: color, width, and style. The example is abridged: the two tokens it points to, `color.border.focus` and `border-width.200`, would have to be defined in the file too.
 
 </AnnotatedCode>
 

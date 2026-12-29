@@ -24,8 +24,8 @@ Ya has visto todos los semánticos de DesignToken101. En esta lección los ves c
 |---|---|---|---|
 | `Primitives` | `Value` | Escalas de color, espaciado, radio, borde y tipografía | 97 |
 | `Semantic color` | Light, Dark | Fondo, texto y borde por rol, sus estados y dos fondos con transparencia | 33 |
-| `Semantic size` | `Value` | `radius/control`, `radius/container`, `size/content/max-width` y `size/sidebar/width` | 4 |
-| `Layout` | Desktop, Mobile | Un tamaño de texto por estilo, `font-size/{estilo}` | 9 |
+| `Semantic size` | `Value` | `radius/control`, `radius/group`, `radius/container`, `size/content/max-width` y `size/sidebar/width` | 5 |
+| `Layout` | Desktop, Mobile | El tamaño de cada estilo de texto, `font-size/{estilo}`; `body/strong` usa el de `body/default` | 9 |
 
 Cuatro de esos semánticos son valores directos, no alias: los dos tamaños de maquetación y los dos fondos con transparencia ([Cuando un semántico no es alias](/relations/direct-values)).
 
@@ -46,7 +46,7 @@ El scope limita las propiedades a las que se puede aplicar una variable, y Figma
 | `color/background/*` | *Frame fill* y *Shape fill* | `FRAME_FILL`, `SHAPE_FILL` |
 | `color/text/*` | *Text fill* y *Shape fill* | `TEXT_FILL`, `SHAPE_FILL` |
 | `color/border/*` | *Stroke* | `STROKE` |
-| `radius/control`, `radius/container` | *Corner radius* | `CORNER_RADIUS` |
+| `radius/control`, `radius/group`, `radius/container` | *Corner radius* | `CORNER_RADIUS` |
 | `size/content/max-width`, `size/sidebar/width` | *Width and height* | `WIDTH_HEIGHT` |
 | `font-size/{estilo}` (Layout) | *Font size* | `FONT_SIZE` |
 

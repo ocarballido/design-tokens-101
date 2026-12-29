@@ -33,13 +33,15 @@ Ese patrón es el de **Semantic Versioning** (SemVer), una especificación públ
 
 Lo que dice la fuente: SemVer exige declarar una **API pública**, en el propio código o en la documentación. El número cambia según cómo cambia esa API ([Semantic Versioning 2.0.0](https://semver.org/)).
 
-SemVer se escribió para software, así que no dice cuál es la API de un sistema de tokens. Lo que DesignToken101 considera su API pública (S36):
+SemVer se escribió para software, así que no dice cuál es la API de un sistema de tokens. Lo que DesignToken101 considera la API pública de sus tokens (S36):
 
 - Los **nombres de las variables publicadas** en Figma: lo que el diseño tiene vinculado.
 - Los **nombres de las variables CSS**: lo que el código usa en `var()`.
 - Las **clases de la capa 2**, si hay código: `bg-neutral-default`, `p-400`…
 
 Los valores no forman parte de la API. Quien usa `color/text/neutral/default` no depende de que sea `#101A15`, sino de que sea el texto principal. Por eso el valor puede cambiar sin romper nada, y el nombre no.
+
+Si tu sistema tiene algo más que tokens, su API es mayor. Desde la versión 1.3.0, la de DesignToken101 incluye también los componentes, sus props y las reglas de uso escritas (D78). En esta lección nos quedamos con los tokens.
 
 ## Qué cambio es qué
 
@@ -50,7 +52,7 @@ Con esa API, cada tipo de cambio tiene su número:
 | Cambiar un valor o un alias, sin cambiar nombres | PATCH | Quien usa el token no tiene que hacer nada | `translucent` del 90 % al 96 % en Light, para que el anillo de foco llegue a 3:1 (S35) |
 | Añadir un token, un modo o un estilo de texto | MINOR | Lo que ya existía sigue igual | Los tokens de hover y active de los controles (D12) |
 | Marcar un token como obsoleto | MINOR | Sigue funcionando; avisa de que va a desaparecer | DesignToken101 no ha tenido ninguno |
-| Borrar o renombrar un token publicado | MAJOR | Lo que lo usaba deja de funcionar | DesignToken101 no ha tenido ninguno |
+| Borrar o renombrar un token publicado | MAJOR | Lo que lo usaba deja de funcionar | `radius/nested` pasó a `radius/group` (D66), pero como excepción: se había publicado unas horas antes, nadie lo usaba y la versión no cambió |
 
 Lo que dice la fuente sobre borrar y renombrar:
 

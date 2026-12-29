@@ -81,7 +81,7 @@ In DesignToken101, **in hover and active, the text of neutral controls switches 
 
 ## Why there is no disabled
 
-No control on this website is ever disabled: there are no forms or buttons that depend on a condition. That is why DesignToken101 has no disabled tokens.
+No control on this website is ever disabled. When an action can't be completed yet, such as downloading in [Generate scales](/tools/color-scales) with an invalid field, the button stays active and, when you press it, the page explains what is missing. That is why DesignToken101 has no disabled tokens.
 
 The 1.4.11 guidance exempts from contrast the components that aren't available for interaction, such as a control disabled in HTML (same source). If one is needed someday, the plan is to add it as a **role**, not as a state of each role: `color/background/disabled/default`, `color/text/disabled/default`, and `color/border/disabled/default`. It is the SDS pattern, which has `--sds-color-background-disabled-default` and equivalents for text, border, and icon ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
 

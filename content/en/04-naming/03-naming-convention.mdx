@@ -53,14 +53,14 @@ Each level accepts a closed list of words. If a word isn't on the list, it isn't
 
 | Level | Words | Notes |
 |---|---|---|
-| Category | `color`, `space`, `radius`, `border-width`, `font-family`, `font-size`, `font-weight`, `line-height`, `size` | `size` is for layout measurements |
+| Category | `color`, `space`, `radius`, `border-width`, `font-family`, `font-size`, `font-weight`, `line-height`, `size` | `size` is for layout measurements. Code-only tokens add `duration`, `easing`, `blur`, `breakpoint`, and `opacity` |
 | Property (color) | `background`, `text`, `border` | No `icon`: icons use the text tokens |
 | Role | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `danger`, not `error` |
 | Role that doesn't depend on a role color | `focus`, `overlay` | The focus ring and the layer over the content are the same across the interface |
 | Pair on a role | `on-accent` | It takes the place of the role (rule 7) |
 | Emphasis | `default`, `subtle`, `strong`, `translucent` | `subtle`, less emphasis; `strong`, more; `translucent`, a background with transparency |
 | State | `default`, `hover`, `active` | `disabled` would be added as a role, not as a state |
-| Element (size) | `control`, `container`, `content`, `sidebar` | You will see this [further down](#semantic-size-tokens) |
+| Element (size) | `control`, `group`, `container`, `content`, `sidebar` | You will see this [further down](#semantic-size-tokens) |
 | Dimension (size) | `max-width`, `width` | The name of the CSS property they apply to |
 
 Four of those choices deserve an explanation:
@@ -95,11 +95,12 @@ The tokens in the `Semantic size` collection have no property, role, or emphasis
 | Token | Category | Element | Dimension | Value |
 |---|---|---|---|---|
 | `radius/control` | radius | control | None | 8 px |
+| `radius/group` | radius | group | None | 12 px |
 | `radius/container` | radius | container | None | 16 px |
 | `size/content/max-width` | size | content | max-width | 960 px |
 | `size/sidebar/width` | size | sidebar | width | 304 px |
 
-The element says what it applies to: a control or a container, for radius; an area of the page, for layout measurements. The dimension uses the name of the CSS property it applies to. Radius doesn't need one: it is always the corner radius.
+The element says what it applies to: a control, a group of controls, or a container, for radius; an area of the page, for layout measurements. The dimension uses the name of the CSS property it applies to. Radius doesn't need one: it is always the corner radius.
 
 The `size` category groups the layout measurements that are neither spacing nor radius.
 

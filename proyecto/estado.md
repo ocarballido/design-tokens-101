@@ -4,7 +4,7 @@ En qué punto está cada frente y qué sigue abierto. **Corto a propósito** (P2
 
 **Cómo se actualiza:** al cerrar un bloque, cada sesión (1) añade el detalle con fecha a `historial.md`, (2) cambia aquí su apartado para que diga solo lo que sigue abierto y (3) pone una línea en "Última actualización" (solo la última; las anteriores, al historial).
 
-Última actualización: 2026-12-29, sesión de desarrollo. P29 y V74 a V80: web en español e inglés en la rama `feat/en`, subida a GitHub y sin fusionar; selector de idioma en código y en TokensDS; sistema 1.4.0, falta que Oscar publique TokensDS.
+Última actualización: 2026-12-29, sesión de desarrollo. P29 y V74 a V81: web en español e inglés, fusionada en `main`; errores del original corregidos en los dos idiomas; sistema 1.4.0, falta que Oscar publique TokensDS.
 
 ---
 
@@ -15,7 +15,7 @@ En qué punto está cada frente y qué sigue abierto. **Corto a propósito** (P2
 | 1-4, 7, 8 | Todos | Bloque 0, especificación, repositorio, esqueleto, tokens a código, componentes y páginas | Hechos (2026-09-30 a 2026-10-03) |
 | 5 | Diseño | Variables, componentes y plantillas en Figma | Hecho; al día con el código (D31 a D42) |
 | 6 | Contenido | Módulos 1 a 10 en español | Módulos 0 a 10 aprobados (el 10, Conclusiones, el 2026-10-07, T20) |
-| 9 | Contenido y desarrollo | Versión en inglés | Hecha en `feat/en` (P29, V74 a V78); falta publicarla |
+| 9 | Contenido y desarrollo | Versión en inglés | Hecha y publicada (P29, V74 a V81) |
 | 10 | Todos | Lanzamiento (P17, P18, P24) | Lista en "Para la primera versión" |
 
 ## Para la primera versión
@@ -54,14 +54,13 @@ Fuera de la primera versión, salvo que Oscar decida otra cosa: el glosario y la
 - **Decidido (V66, V67):** las dos propuestas de `CONTRIBUTING.md` y los hallazgos de la tanda (`evals/evals.md`, "Decidido"). Para la próxima tanda, con la próxima versión MINOR: regresión con estas nueve, tareas más difíciles, E08 y la comparación sin la capa de agente (V73).
 - **Destinos de 1.3.0:** TokensDS publicado con la nota "1.3.0" (D64, D67 y V68) y `components.md` regenerado subido a las guidelines (Oscar, 2026-11-02). El paquete de Claude dirá la versión vigente (1.3.1 desde V70) con el próximo cambio del sistema en Claude (V67).
 
-## Web en inglés (P29, V74 a V80)
+## Web en inglés (P29, V74 a V81)
 
-**Estado:** terminada en la rama `feat/en`, subida a GitHub con un pull request hacia `main`, sin fusionar. Detalle en `historial.md`; seguimiento, glosario y dudas del original en `proyecto/traduccion-en.md`.
+**Estado:** fusionada en `main` el 2026-12-29 (pull request 1). Detalle en `historial.md`; glosario, anclas y registro de dudas en `proyecto/traduccion-en.md`.
 
-- **Oscar:** revisar la web en los dos idiomas y fusionar el pull request.
 - **Oscar:** revisar `LanguageSwitcher` y los iconos de `ThemeOption` (V80) en TokensDS y publicar la librería con la nota "1.4.0 · Selector de idioma en la cabecera (V78)."
-- **Oscar, sin decidir:** corregir en español (y en inglés) los errores del original anotados en `traduccion-en.md`; plantilla de issue también en inglés (P25).
-- **Al publicar:** copiar `docs/patterns/lesson-page.md` a ds4agents (D72); comprobar en producción `/en`, el sitemap y `ci.yml`; `/design-sync` con la 1.4.0 (V71). La próxima tanda de evaluaciones estaba prevista con esta versión (V67, V73).
+- **Oscar:** copiar `docs/patterns/lesson-page.md` a ds4agents (D72), quitar allí la excepción de `LanguageSwitcher` (G50) y apuntar a `/en` los enlaces a lecciones marcados "(in Spanish)".
+- **Oscar:** `/design-sync` con la 1.4.0 (V71) y volver a enviar `sitemap.xml` en Google Search Console. La próxima tanda de evaluaciones estaba prevista con esta versión (V67, V73).
 - **Sin probar:** Safari, Firefox y lector de pantalla.
 
 ## Contenido
@@ -72,11 +71,9 @@ Fuera de la primera versión, salvo que Oscar decida otra cosa: el glosario y la
 - **Glosario y página de errores frecuentes** (Recursos, T1). Candidatos ya reflejados en las lecciones: la exportación no conserva los alias (paso 7); opacidad en float32 (V31); renombrar o duplicar sin cambiar el code syntax (V33); interlineado leído como píxeles (D01); `font-family: Inter` frente a `next/font` (V13); `border` sin valor (V14); la negrita de un fragmento rompe el estilo de texto (D17); modo elegido en un componente principal (`apply-modes`).
 - **Herramientas (T8, T21 a T25):** lógica hecha y probada (`tools/scales.mjs`, `tools/figma-to-dtcg.mjs`, `tools/zip.mjs`, `tests/`); páginas (`content/es/98-tools/`), textos de la interfaz (`messages/es.json`, `ToolScales` y `ToolNormalize`) y componentes, en `main` desde el 2026-10-08. Sin code syntax en el archivo (T25). Pruebas 4 y 5 hechas (`investigacion-herramientas.md` §7): "Importar en Figma" rehecho y enlaces desde las cinco lecciones, en `main` el 2026-10-08. Guion de pruebas manuales en `proyecto/pruebas-herramientas.md`, con los archivos en `tests/manual/` (Oscar). Corregido el 2026-10-08: una variable en varios modos contaba varias veces en las decisiones de tipo, y el resumen dice "Tokens no exportados". 
 - **Sin verificar, y por eso no se afirma en el contenido (P14):** si Figma exporta las variables Timing y Easing en DTCG y en qué unidad; qué `colorSpace` exporta una variable escrita en oklch; qué ve un archivo que usa la biblioteca cuando un semántico apunta a un primitivo oculto; si un estilo de texto creado desde un texto con variables las conserva.
-- **Observación de desarrollo, sin decidir (2026-11-01):** `03-relations/07-direct-values.mdx` dice "DesignToken101 no tiene tokens de opacidad", pero existe `opacity/inactive`, solo de código (C27, `06-figma-to-code/03-code-only-tokens`). Lo señaló la prueba con Claude Code del capítulo 6 de ds4agents. Probablemente quiere decir "en Figma"; lo decide Oscar.
 - **Observación de desarrollo, sin decidir:** la tabla de `text-contrast` ("los más justos") no incluye `text/danger/default` sobre `background/danger/subtle` (5,75 en Light). `danger` no se usa todavía (S31).
 
 **Pendiente de reflejar en el contenido**
-- **D78:** `08-final-exercise/02-version-the-system.mdx` ("La API pública de un sistema de tokens") dice que la API pública de DesignToken101 son los nombres de sus tokens (S36). Desde 1.3.0 incluye también los componentes, sus props y las reglas escritas, y las versiones están en `CHANGELOG.md`. La lección trata de sistemas de tokens (P10): decidir si se cambia y cómo.
 - **P18, diseño de partida:** cuando exista, añadirlo a "Archivos de Figma" y enlazarlo desde el ejercicio del módulo 1 ("Qué necesitas").
 - **S21 y D12 a D14:** el contraste de la tabla semántica y por estado (módulo 7). Comprobar que está todo reflejado al revisar el módulo.
 - **V49 a V52:** si "Cómo se hizo esta web" cuenta la parte técnica, los metadatos (`meta_title`, canónicas, sitemap y Open Graph).

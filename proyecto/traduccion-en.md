@@ -184,7 +184,7 @@ Se completa al traducir cada script.
 
 ## Frases ambiguas o posibles errores
 
-No se corrigen en la traducción. Las revisa Oscar.
+**Corregidas en los dos idiomas el 2026-12-29 (V81).** La tabla queda como registro de lo que decía el original. Se dejan como estaban: "cuando escribimos esta página por primera vez", las descripciones de Figma traducidas y los mensajes de los scripts internos (V76). Una duda nueva se anota aquí y la revisa Oscar.
 
 | Dónde | Qué |
 |---|---|
@@ -495,7 +495,7 @@ La lee `tools/check-translation.mjs`: si cambia un encabezado en inglés, se cam
 | `/relations/states` | El texto en hover y active | Text in hover and active | `el-texto-en-hover-y-active` | `text-in-hover-and-active` |
 | `/relations/states` | Por qué no hay disabled | Why there is no disabled | `por-qué-no-hay-disabled` | `why-there-is-no-disabled` |
 | `/relations/states` | Mismo primitivo, distinto significado | Same primitive, different meaning | `mismo-primitivo-distinto-significado` | `same-primitive-different-meaning` |
-| `/relations/semantic-size` | Dos radios con nombre | Two named radii | `dos-radios-con-nombre` | `two-named-radii` |
+| `/relations/semantic-size` | Tres radios con nombre | Three named radii | `tres-radios-con-nombre` | `three-named-radii` |
 | `/relations/semantic-size` | Por qué el espaciado no tiene semánticos | Why spacing has no semantic tokens | `por-qué-el-espaciado-no-tiene-semánticos` | `why-spacing-has-no-semantic-tokens` |
 | `/relations/semantic-size` | Dos medidas de maquetación | Two layout measurements | `dos-medidas-de-maquetación` | `two-layout-measurements` |
 | `/relations/semantic-size` | Un hueco que apareció en código | A gap that showed up in code | `un-hueco-que-apareció-en-código` | `a-gap-that-showed-up-in-code` |

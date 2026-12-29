@@ -24,7 +24,7 @@ Criterion 2.3.3 Animation from Interactions is **level AAA**: motion animation t
 
 The guide spells out what motion is: whatever changes the position, size, or shape you perceive. Changes of color or opacity and blurring don't count, unless they change that perception. The reason is vestibular disorders: non-essential motion can cause dizziness, nausea, and headaches (same source).
 
-In DesignToken101 there are three animations, all three with the `duration/200` (200 ms) and `easing/standard` tokens:
+In DesignToken101 there are three motion animations, all three with the `duration/200` (200 ms) and `easing/standard` tokens:
 
 | Animation | What changes | Is it motion |
 |---|---|---|
@@ -33,6 +33,8 @@ In DesignToken101 there are three animations, all three with the `duration/200` 
 | "In code" blocks (`InCode`) | Size: they open and close | Yes |
 
 The layer that darkens the page when the panel opens changes its opacity, so it isn't motion.
+
+Neither is the pulse in [Generate scales](/tools/color-scales): if you change a setting without generating again, the result lowers its opacity to `opacity/inactive` and recovers it, in cycles of `duration/2000`, until you generate it again. It doesn't fall under 2.3.3, but it does fall under 2.2.2 (level A), which asks for a way to pause, stop, or hide anything that blinks for more than five seconds next to other content ([Understanding 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)). Here it only stops when you generate or undo the change, and at the low end of the cycle the text doesn't reach 4.5:1 (1.4.3). It is another accepted and recorded risk, like that of the [selectors in the header](/accessibility/use-of-color#an-accepted-risk). With `prefers-reduced-motion`, there is no pulse.
 
 ## prefers-reduced-motion
 
@@ -116,6 +118,7 @@ Test each animation in your interface with `reduce` and check that it reaches it
 ## Sources
 
 - [Understanding 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+- [Understanding 2.2.2 Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html)
 - [C39: Using the CSS prefers-reduced-motion query to prevent motion](https://www.w3.org/WAI/WCAG22/Techniques/css/C39)
 - [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
 - [MDN: prefers-reduced-transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency)

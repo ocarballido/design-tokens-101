@@ -44,7 +44,7 @@ Step 6 is the one that teaches a designer the most: the CSS change is the exact 
 
 ## What the check watches
 
-The check compares what is generated with its sources: the Figma export, the system specification, and Tailwind CSS. There are eight groups of rules:
+The check compares what is generated with its sources: the Figma export, the system specification, and Tailwind CSS. There are nine groups of rules:
 
 | What it compares | What it requires |
 |---|---|
@@ -53,6 +53,7 @@ The check compares what is generated with its sources: the Figma export, the sys
 | The mode blocks | That each Dark block has exactly the `Semantic color` tokens, and the Desktop one, those of `Layout` |
 | The color primitives | That the CSS hexadecimal is that of the Figma export |
 | The code tokens | That their values are those in the specification. And that the three that moved from code to Figma are in the export and give the same CSS as before |
+| The descriptions of the semantic tokens | That each one has its own and that it doesn't cite internal references, such as a decision number |
 | The text styles | That each `type-*` class has the family, size, line height, and weight in the table ([Text styles in code](/figma-to-code/text-styles-in-code)) |
 | The Tailwind CSS classes | That the token ones exist, such as `bg-neutral-default` or `desktop:`, and that those of the default theme don't, such as `bg-red-500` or `p-4` |
 | The components | That they have no arbitrary values, such as `p-[13px]`, except for the justified exceptions, and that the variable syntax in parentheses points to a token that exists ([Square brackets](/components/variants-to-classes#square-brackets)) |
@@ -101,9 +102,10 @@ npm run check:tokens
 `npm run tokens` runs normalization (`node tools/figma-to-dtcg.mjs`) and Terrazzo (`tz build`). `npm run check:tokens` runs `tools/check-tokens.mjs`, which uses the Tailwind CSS compiler to generate the classes it checks. Without errors, it ends like this:
 
 ```txt
-tokens.css: 162 in :root · 33 in [data-theme="dark"] · 33 in prefers-color-scheme · 9 in Desktop
-theme.css: 94 Tailwind variables
-src/: 54 files · 9 arbitrary values (5 exceptions)
+tokens.css: 163 in :root · 33 in [data-theme="dark"] · 33 in prefers-color-scheme · 9 in Desktop
+theme.css: 95 Tailwind variables
+src/: 73 files · 9 arbitrary values (5 exceptions)
+Semantic tokens: 89 valid descriptions (per mode)
 No errors.
 ```
 
@@ -124,7 +126,7 @@ A single design error gives six messages. They read like this:
 - **The first two, repeated:** one for each mode file. The first says that the code syntax variable doesn't exist in CSS; the second, that the code syntax isn't the path. The second is the one that points to the cause.
 - **The last two:** the CSS Dark blocks no longer match the collection, because the collection says it has a variable with a name the CSS doesn't have. They are a consequence of the same error.
 
-Once the code syntax is fixed in Figma and the collection exported again, all six disappear. The development session checked it on 2026-10-05, with the complete project and the Tailwind CSS rule included. The `theme.css` count includes the two variables for the default family, in addition to the 87 from the tokens.
+Once the code syntax is fixed in Figma and the collection exported again, all six disappear. The development session checked it on 2026-10-05, with the complete project and the Tailwind CSS rule included. The `theme.css` count includes the two variables for the default family, in addition to the 93 from the tokens.
 
 The script is in the repository: [tools/check-tokens.mjs](https://github.com/ocarballido/design-tokens-101/blob/main/tools/check-tokens.mjs).
 

@@ -33,13 +33,15 @@ That pattern is the one of **Semantic Versioning** (SemVer), a public specificat
 
 What the source says: SemVer requires declaring a **public API**, in the code itself or in the documentation. The number changes according to how that API changes ([Semantic Versioning 2.0.0](https://semver.org/)).
 
-SemVer was written for software, so it doesn't say what the API of a token system is. What DesignToken101 considers its public API (S36):
+SemVer was written for software, so it doesn't say what the API of a token system is. What DesignToken101 considers the public API of its tokens (S36):
 
 - The **names of the published variables** in Figma: what the design has bound.
 - The **names of the CSS variables**: what the code uses in `var()`.
 - The **layer 2 classes**, if there is code: `bg-neutral-default`, `p-400`…
 
 The values aren't part of the API. Whoever uses `color/text/neutral/default` doesn't depend on it being `#101A15`, but on it being the main text. That is why the value can change without breaking anything, and the name can't.
+
+If your system has more than tokens, its API is larger. Since version 1.3.0, that of DesignToken101 also includes the components, their props, and the written usage rules (D78). In this lesson we stay with the tokens.
 
 ## Which change is which
 
@@ -50,7 +52,7 @@ With that API, each type of change has its number:
 | Change a value or an alias, without changing names | PATCH | Whoever uses the token doesn't have to do anything | `translucent` from 90% to 96% in Light, so that the focus ring reaches 3:1 (S35) |
 | Add a token, a mode, or a text style | MINOR | What already existed stays the same | The hover and active tokens of controls (D12) |
 | Mark a token as deprecated | MINOR | It keeps working; it warns that it is going to disappear | DesignToken101 hasn't had any |
-| Delete or rename a published token | MAJOR | What used it stops working | DesignToken101 hasn't had any |
+| Delete or rename a published token | MAJOR | What used it stops working | `radius/nested` became `radius/group` (D66), but as an exception: it had been published a few hours before, nobody used it, and the version didn't change |
 
 What the source says about deleting and renaming:
 
