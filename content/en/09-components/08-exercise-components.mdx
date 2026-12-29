@@ -1,0 +1,163 @@
+---
+title: "Exercise: your first component"
+meta_title: "Exercise: your first component with tokens"
+description: "Choose a control from your design, write its anatomy table, create it in Figma with variants and variables, test it in all four modes, decide whether it needs component tokens, and, if you want, write it in React."
+nav_title: Exercise
+lastReviewed: 2026-10-06
+---
+
+In this exercise your token system passes its first usage test: a component that consumes all of it. You start from a control in your design and end with its anatomy table, the component in Figma checked in all four modes, and the decision on component tokens written in your log. The last step, optional, takes it to React.
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Choose a control](#step-1-choose-a-control)
+- [Step 2 Write its parts and its props](#step-2-write-its-parts-and-its-props)
+- [Step 3 Write the anatomy table](#step-3-write-the-anatomy-table)
+- [Step 4 Check the new pairs](#step-4-check-the-new-pairs)
+- [Step 5 Create the component in Figma](#step-5-create-the-component-in-figma)
+- [Step 6 Test it in all four modes](#step-6-test-it-in-all-four-modes)
+- [Step 7 Decide on component tokens](#step-7-decide-on-component-tokens)
+- [Step 8 Write it in code](#step-8-write-it-in-code)
+- [Check your component](#check-your-component)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- Your Figma file with the system finished in the [final exercise](/final-exercise/exercise-final): collections, modes, and text styles.
+- Your table of color pairs and your decision log, from the [module 7 exercise](/accessibility/exercise-accessibility).
+- If you are going to do step 8: your project with the two CSS layers from the final exercise.
+
+## Step 1 Choose a control
+
+Choose in your design a control that has **at least two variants and can be pressed**: a button is the clearest case. If your design has several, choose the one that repeats most.
+
+A control that is pressed has the four interaction states (`default`, `hover`, `active`, and `focus`). If you choose one that isn't pressed, such as a callout, the exercise works just as well with the variants as columns, but you won't practice the states.
+
+## Step 2 Write its parts and its props
+
+Make two lists:
+
+1. **The parts** that have a token: background, border, text, icon, focus ring, radius, padding.
+2. **The properties**, with the name they will have in Figma and in code, and their values. For example, `variant` with `primary` and `secondary`, and `state` with the four states, which exists only in Figma.
+
+Use the table in [The same name on both sides](/components/components-and-tokens#the-same-name-on-both-sides) to decide which type of Figma property each one is.
+
+## Step 3 Write the anatomy table
+
+Write one table per variant, with one row per part and one column per state, as in [The Button table](/components/anatomy-table#the-button-table). In each cell, a semantic token of your system.
+
+If a cell has no token, don't make one up in the component. Note it apart: it is a gap in the system, and it is decided like any new token, with its name, its alias, and its contrast.
+
+Also add, below the table, the HTML element of the control (`<button>` if it performs an action, `<a>` if it takes you to another page) and where its accessible name comes from ([Component accessibility](/components/component-accessibility#the-right-element)).
+
+## Step 4 Check the new pairs
+
+Each text or icon cell forms a pair with the background of its column. Look for each pair in your module 7 table of pairs:
+
+- **If it is there**, you already know its contrast in each mode.
+- **If it isn't there**, calculate it in each mode and add it to the table, with 4.5:1 for text and 3:1 for an icon that identifies the control.
+
+Also check the focus ring against the background around the control, and that no variant is told apart only by color.
+
+## Step 5 Create the component in Figma
+
+With the table in front of you, create the component set and apply to each part of each variant the variable of its cell ([The component in Figma](/components/components-in-figma#a-variable-in-every-part)):
+
+- Fills, strokes, and texts with color variables.
+- Radius, stroke width, padding, and auto layout gap with number variables.
+- Text with its text style.
+- The `focus` variant with the ring of your two tokens. If the frame already has a border, draw the ring on a separate layer ([One stroke per frame](/components/components-in-figma#one-stroke-per-frame)).
+- If the control is recognized by its background, a border with your thinnest width token and, as its color, the same variable as the background of each state: it isn't visible, and it doesn't leave a hard-coded value. In code it can be transparent ([A border for forced colors](/components/component-accessibility#a-border-for-forced-colors)).
+
+Don't choose a mode in the main component. In the component description, note the HTML element and the accessible name from step 3.
+
+## Step 6 Test it in all four modes
+
+Do the test from [Test it in all four modes](/components/components-in-figma#test-it-in-all-four-modes): four frames with your mode combinations and, in each one, an instance of each variant and each state.
+
+In each frame, look for what doesn't change when it should and review *Selection colors* with all the instances selected. If you find a hard-coded value, fix it in the main component and repeat the test.
+
+## Step 7 Decide on component tokens
+
+Go through your table and apply to each cell the two criteria of [The component layer](/relations/component-tokens#when-it-is-justified):
+
+1. Does the component depart from the semantic token?
+2. Does it have to be able to change separately, for a foreseeable reason?
+
+Write the result in your decision log, also if the answer is that none is needed. For example:
+
+| Decision | Reason | Alternative | Date |
+|---|---|---|---|
+| The button uses the semantic tokens, without component tokens | No cell departs from a semantic token or has to change separately | `button/primary/background/default` if a brand needs another main button | 2026-10-06 |
+
+If you create a component token, name it with your convention, add it to your system, and note the version change: a new token is a MINOR change ([Version the system](/final-exercise/version-the-system)).
+
+## Step 8 Write it in code
+
+This step is optional. Write the React component with a variants object, one entry per variant and the complete classes of its table ([From variant to class](/components/variants-to-classes#complete-classes)).
+
+<InCode title="A button with its variants object">
+
+A starting point with DesignToken101's classes. Replace them with those of your layer 2, cell by cell:
+
+```tsx filename="Button.tsx"
+import type { ReactNode } from 'react';
+
+type ButtonProps = {
+  variant?: 'primary' | 'secondary';
+  href?: string;
+  children: ReactNode;
+};
+
+// One entry per variant, with the complete classes of its anatomy table.
+const VARIANTS = {
+  primary:
+    'border-(length:--t101-border-width-100) border-transparent bg-accent-strong-default text-on-accent hover:bg-accent-strong-hover active:bg-accent-strong-active',
+  secondary:
+    'border-(length:--t101-border-width-100) border-neutral-strong text-neutral-default hover:bg-neutral-hover active:bg-neutral-active',
+};
+
+export function Button({ variant = 'primary', href, children }: ButtonProps) {
+  // Common classes: shape, padding, text style, and focus ring.
+  const classes = `inline-flex items-center rounded-control px-400 py-200 type-label-default focus-ring ${VARIANTS[variant]}`;
+
+  // With href it goes to another page: it is a link. Without href it performs an action: it is a button.
+  return href ? (
+    <a href={href} className={classes}>
+      {children}
+    </a>
+  ) : (
+    <button type="button" className={classes}>
+      {children}
+    </button>
+  );
+}
+```
+
+`type-label-default` and `focus-ring` are DesignToken101's own utilities: the first applies the text style ([Text styles in code](/figma-to-code/text-styles-in-code)) and the second, the focus ring ([Focus](/accessibility/focus#the-designtoken101-ring)). Write your own with your tokens, or use their properties directly.
+
+When you finish, search for square brackets in your component with the search from [Square brackets](/components/variants-to-classes#square-brackets). None should appear.
+
+</InCode>
+
+## Check your component
+
+Your component is ready if you can answer yes to these questions:
+
+- Is each cell of the anatomy table a semantic token, or a component token with its decision written down?
+- Does each text or icon pair have its contrast checked in each mode?
+- Does each part of each variant have its variable or text style in Figma, the spaces too?
+- Do the instances change correctly in all four modes, with no mode chosen in the main component?
+- Are the Figma properties named like the props, and does the description say the element and the accessible name?
+- If you did step 8, does the React component have the complete classes and no value in square brackets?
+
+<Takeaways>
+
+## Key takeaways
+
+- You have a component that consumes your token system, with its anatomy table as the contract between Figma and the code.
+- You have checked it in all four modes and completed your table of pairs with the missing ones.
+- Your decision log says whether the component needs its own tokens and why.
+
+</Takeaways>

@@ -1,0 +1,135 @@
+---
+title: From variant to class
+meta_title: "From the anatomy table to Tailwind CSS classes"
+description: "How the anatomy table turns into Tailwind CSS classes: an object with a string of complete classes per variant, with no classes that contradict each other and with a search for hard-coded values in square brackets."
+nav_title: From variant to class
+lastReviewed: 2026-10-06
+---
+
+In code, the anatomy table turns into Tailwind CSS classes: one per cell. In this lesson you will see why each variant is written with its complete classes, what your system's Tailwind theme guarantees and what it doesn't, and how to search for the hard-coded values that slip into a component. It is the most technical lesson of the module: if you work only in Figma, you can read the first three sections and move on to the next lesson.
+
+**On this page**
+
+- [One cell, one class](#one-cell-one-class)
+- [Complete classes](#complete-classes)
+- [What the theme guarantees](#what-the-theme-guarantees)
+- [Square brackets](#square-brackets)
+- [Classes that don't contradict each other](#classes-that-dont-contradict-each-other)
+- [Key takeaways](#key-takeaways)
+
+## One cell, one class
+
+Each cell of the anatomy table is a semantic token, and each token has a class in layer 2 of [the Tailwind CSS theme](/figma-to-code/tailwind-theme). The translation is direct:
+
+| Table cell | Class |
+|---|---|
+| `default` background: `background/accent/strong/default` | `bg-accent-strong-default` |
+| `hover` background: `background/accent/strong/hover` | `hover:bg-accent-strong-hover` |
+| `active` background: `background/accent/strong/active` | `active:bg-accent-strong-active` |
+| Text: `text/on-accent` | `text-on-accent` |
+| Radius: `radius/control` | `rounded-control` |
+
+The token's property decides the class prefix (`bg-`, `text-`, `border-`), and the state decides the Tailwind variant (`hover:`, `active:`), as you saw in [States](/components/component-states#in-code-the-browser).
+
+## Complete classes
+
+Tailwind CSS reads your files as text, without running them, and generates CSS for each class name it finds in full. That is why its documentation asks you not to build class names from a prop, but to map each prop value to complete, static class names ([Tailwind CSS: Detecting classes in source files](https://tailwindcss.com/docs/detecting-classes-in-source-files#dynamic-class-names)).
+
+With your system's tokens, this is the difference:
+
+```tsx
+// No: Tailwind doesn't find bg-accent-strong-default in the text
+const classes = `bg-${tone}-strong-default`;
+
+// Yes: each variant has its complete classes
+const VARIANTS = {
+  primary: 'bg-accent-strong-default text-on-accent',
+  secondary: 'border-neutral-strong text-neutral-default',
+};
+```
+
+The variants object is the anatomy table written in code: one entry per variant column, with the classes of all its rows and states.
+
+<InCode title="The Button variants object">
+
+DesignToken101's `Button` follows the same pattern. The classes common to both variants (shape, padding, text style, and focus ring) go apart, and each variant adds its own:
+
+```tsx filename="src/components/Button.tsx (excerpt)"
+const VARIANTS = {
+  primary:
+    'border-(length:--t101-border-width-100) border-transparent bg-accent-strong-default text-on-accent hover:bg-accent-strong-hover active:bg-accent-strong-active',
+  secondary:
+    'border-(length:--t101-border-width-100) border-neutral-strong text-neutral-default hover:bg-neutral-hover active:bg-neutral-active',
+};
+```
+
+`border-(length:--t101-border-width-100)` is the way of using the border width token, which has no class of its own in Tailwind ([What is not exposed](/figma-to-code/tailwind-theme#what-is-not-exposed)). `border-transparent` is one of the keywords of the next section: the `primary` border isn't visible, and is there for forced colors ([A border for forced colors](/components/component-accessibility#a-border-for-forced-colors)).
+
+Other libraries do the same with a dependency. shadcn/ui, for example, uses the `cva` library, with a `variants` object and a `defaultVariants` one ([shadcn/ui: Button](https://ui.shadcn.com/docs/components/button)). You don't need it to understand the pattern: a JavaScript object is enough.
+
+</InCode>
+
+## What the theme guarantees
+
+DesignToken101's Tailwind theme starts with `--*: initial`, which removes the default theme: **color, space, radius, and size classes come from the tokens** ([The second layer](/figma-to-code/tailwind-theme#the-second-layer)). If someone writes `bg-red-500` in a component, Tailwind generates no CSS for that class, and the error shows on screen.
+
+A few classes are left that don't come from the theme, because Tailwind CSS has them as fixed values: CSS keywords, such as `border-transparent`, `bg-transparent`, or `border-current` (checked with Tailwind CSS 4.3.3 and this website's theme, 2026-10-06). They aren't hard-coded values: they write no color and no measurement.
+
+That guarantee has a limit. Tailwind CSS accepts **arbitrary values** in square brackets, such as `p-[13px]` or `bg-[#316ff6]`, for one-off values outside the theme ([Tailwind CSS: Using arbitrary values](https://tailwindcss.com/docs/styling-with-utility-classes#using-arbitrary-values)). An arbitrary value doesn't go through the theme, so `--*: initial` doesn't stop it: it generates its CSS with the value typed by hand.
+
+## Square brackets
+
+A component that complies with the tokens has no color, space, radius, or size in square brackets. That doesn't mean it has no square brackets: there are values that aren't part of the design, but of how the page works. In DesignToken101, a search across all the website's code (2026-10-06) finds these:
+
+| Class | Where | Why it isn't a token |
+|---|---|---|
+| `h-[1lh]` | The marks in "Key takeaways" | Height of one line of text, to align the mark with the first line |
+| `grid-rows-[0fr]`, `grid-rows-[1fr]` | "In code" blocks and side menu sections | Closed and open: the technique that animates the collapse |
+| `transition-[grid-template-rows,visibility]` | The same ones | Which properties are animated; the duration and the curve are tokens |
+| `max-h-[calc(100dvh-var(--site-header-height))]` | The fixed desktop side menu | The screen height minus that of the header, which the code measures because it changes with the width |
+
+None is a value that Figma could have as a variable. And each one is in plain sight: if a `p-[13px]` appears tomorrow, the search finds it.
+
+<Callout variant="recommendation">
+
+Search for square brackets in your components every time you change them, and write down the exceptions with their reason, as in the table. An exception without a written reason is a hard-coded value you haven't found yet.
+
+</Callout>
+
+<InCode title="Search for arbitrary values">
+
+With `grep`, from your project folder, search for the classes with a hyphen followed by square brackets:
+
+```bash
+grep -rnoE '[a-z0-9-]+-\[[^]]+\]' src
+```
+
+`-r` searches all subfolders, `-n` gives the line number, `-o` shows the class and not the whole line, and `-E` turns on the expression. The search doesn't find variants in square brackets, such as `[@media(…)]:`, because they don't have a hyphen in front: they are conditions, not values.
+
+Tested with DesignToken101's code and with a made-up file containing `p-[13px]` and `bg-[#316ff6]` (2026-10-06): it finds the classes in the table and the two made-up ones.
+
+In DesignToken101, `npm run check:tokens` does this search and something more on each check. It fails if it finds a class in square brackets that isn't on the list of exceptions in the table. It also finds **arbitrary properties**, such as `[color:#f00]`, which write a value by hand and which this `grep` doesn't see. And it requires that the variable syntax in parentheses, such as `border-(length:--t101-border-width-100)`, point to a `--t101-*` token that exists, with one exception: `top-(--site-header-height)`, the measured height of the header, which isn't a token.
+
+</InCode>
+
+## Classes that don't contradict each other
+
+If an element has two classes that change the same property, the one that appears later in the style sheet wins, not the one you wrote later. Tailwind CSS addresses this with a recommendation for components: expose specific props to customize the style, instead of letting whoever uses the component add classes from outside ([Tailwind CSS: Managing style conflicts](https://tailwindcss.com/docs/styling-with-utility-classes#managing-style-conflicts)).
+
+With tokens, the recommendation has one more reason: a component that accepts classes from outside also accepts colors and spaces that aren't in its anatomy table. If a `Button` needs another look, the way out is a new variant, with its column in the table and its contrast checked.
+
+<Takeaways>
+
+## Key takeaways
+
+- Each variant is written with its complete classes in an object: it is the anatomy table in code.
+- A theme without default values prevents classes that don't come from your tokens, but not arbitrary values in square brackets.
+- A square bracket search, with its exceptions written down, finds the hard-coded values that slip into a component.
+
+</Takeaways>
+
+## Sources
+
+- [Tailwind CSS: Detecting classes in source files](https://tailwindcss.com/docs/detecting-classes-in-source-files#dynamic-class-names)
+- [Tailwind CSS: Styling with utility classes](https://tailwindcss.com/docs/styling-with-utility-classes)
+- [shadcn/ui: Button](https://ui.shadcn.com/docs/components/button)

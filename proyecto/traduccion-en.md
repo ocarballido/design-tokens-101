@@ -19,7 +19,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `06-figma-to-code` | 8 | 13.200 | Hecho (2026-12-29, en dos tandas) |
 | `07-accessibility` | 9 | 11.900 | Hecho (2026-12-29, en dos tandas) |
 | `08-final-exercise` | 4 | 7.900 | Hecho (2026-12-29) |
-| `09-components` | 8 | 9.800 | Pendiente |
+| `09-components` | 8 | 9.800 | Hecho (2026-12-29) |
 | `10-conclusions` | 2 | 2.600 | Pendiente |
 | `98-tools` | 2 | 500 | Pendiente. Con las claves que faltan en `messages/en.json` |
 | `99-resources` | 2 | 1.900 | Pendiente |
@@ -215,6 +215,8 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `07-accessibility/08`, "DesignToken101 con colores forzados" | **Parece un error:** dice que el botón principal no tiene borde y que hoy no se usa en ninguna página. Tiene un borde transparente (V42) y se usa en la portada y en las dos herramientas. Traducido literal. |
 | `08-final-exercise/02`, "La API pública de un sistema de tokens" | **Desfasado:** la API pública de DesignToken101 son solo los nombres (S36); desde 1.3.0 incluye también componentes, props y reglas (D78). Ya estaba en `estado.md`. Traducido literal. |
 | `08-final-exercise/02`, "Qué cambio es qué" | **Parece un error:** dice que DesignToken101 no ha borrado ni renombrado ningún token publicado, pero `radius/nested` pasó a `radius/group` (D66, excepción a S36). Traducido literal. |
+| `09-components/02`, "La tabla de Button" | **Parece un error:** "Fíjate en tres cosas" y siguen cuatro viñetas. Traducido literal. |
+| `09-components/07`, "Code Connect" | **Desfasado:** dice que DesignToken101 no usa Code Connect, pero el piloto lo usa con plantillas `.figma.ts` publicadas (D68 a D71). Traducido literal. |
 
 ## Títulos de módulo y grupos del menú
 
