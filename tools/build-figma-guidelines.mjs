@@ -1,4 +1,4 @@
-// Junta docs/ en los archivos de guidelines que se suben a TokensDS (Library → Manage guidelines…),
+// Junta docs/ en los archivos de guidelines que se suben a TokensDS (Assets → Library → Guidelines, o por MCP),
 // fase 4 de la guía de ds4agents, paso 8; script de
 // https://ds4agents.com/documentation/one-source-many-channels, adaptado. Grupos: fundamentos,
 // componentes, patrones y reglas (rules.md incluye anti-patterns.md, que antes se subía suelto, V61).

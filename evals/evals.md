@@ -86,5 +86,6 @@ Primera tanda. Detalle en `evals/puntuacion-tanda-1.md` ("Hallazgos de la tanda"
 - Cuatro de nueve no leyeron `docs/inventory.md`: `build-ui` no cambia, porque ninguno lo necesitó. Se vigila en la próxima tanda; si se vuelve a saltar sin consecuencias, el paso se quita.
 - Ningún agente pudo ver su página en el navegador: se acepta. Los intentos no arrancan servidores y la revisión visual es de Oscar.
 - Las nueve notas son 3: la próxima tanda, con la próxima versión MINOR, convierte estas nueve tareas en regresión, añade tareas más difíciles sacadas de fallos reales y hace E08 con un marco nuevo.
+- **Línea de base (V73, 2026-12-29):** la próxima tanda repite cada tarea sin la capa de agente (sin `AGENTS.md`, `CLAUDE.md`, skills, reglas ni `docs/`) para saber cuánto aporta la documentación. Con las nueve notas en 3 y sin comparación, esta tanda no lo dice.
 - `review-ui` con tres o más filas de valores literales o de voz y tono: 1 (ver Rúbrica).
 - Sin corregir, porque las pruebas están cerradas (V65): las lecturas con `cat` o `sed` que el lanzador no cuenta. Se corrigen si se lanza otra tanda.

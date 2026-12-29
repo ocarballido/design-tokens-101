@@ -1,6 +1,20 @@
 # Notas de /design-sync (Claude Design)
 
-Primera sincronización: 2026-10-23, proyecto "DesignToken101" (https://claude.ai/design/p/ac9cc2fa-08a7-44ac-870d-c3fc6cabb398), en la web independiente claude.ai/design, que cierra el 14 de diciembre de 2026. **Movido a Claude el 2026-11-01 (D76):** desde entonces `/design-sync` sube a ese proyecto de claude.ai/design y no llega a Claude. Para que un cambio llegue: subirlo con `/design-sync` y, en Artifacts de Claude, menú de Claude Design ("…"), "Move again"; si lo marca "already moved" o no lo actualiza, borrar el sistema en Claude y volver a moverlo. Antes del 14 de diciembre; después de esa fecha, solo pidiéndoselo a Claude.
+Primera sincronización: 2026-10-23, en la web independiente claude.ai/design (proyecto ac9cc2fa-08a7-44ac-870d-c3fc6cabb398), que cerró el 14 de diciembre de 2026. **Movido a Claude el 2026-11-01 (D76).**
+
+**Cómo llega ahora un cambio a Claude (V71):** `/design-sync` publica directamente en Claude, en un artifact de tipo Design System ([Claude Code: Sync a design system from your repository](https://code.claude.com/docs/en/artifacts#sync-a-design-system-from-your-repository)). **Todavía no se ha ejecutado con este flujo.** La primera vez:
+
+1. Actualizar Claude Code a la 2.1.349 o posterior (`claude update`): es la primera sin los comandos de la web independiente, como `/design-login`. El mínimo para publicar es la 2.1.334, o la 2.1.329 con los *feature flags* activos.
+2. Copiar el enlace de DesignToken101 en Claude, desde Settings → Design systems.
+3. Abrir el artifact y elegir **Duplicate** en el menú del título: la sincronización sustituye y borra archivos, y no se puede deshacer.
+4. Ejecutar `/design-sync` en una sesión local y, cuando pregunte dónde sincronizar, responder con el enlace. Oscar revisa la lista de archivos y confirma.
+5. Hacer commit de `.design-sync/artifact.json`, donde queda el enlace para las siguientes veces.
+
+Desde entonces, la página del artifact es de solo lectura: se cambia el código y se repite `/design-sync`.
+
+**No borrar el sistema en Claude para volver a moverlo.** Estas notas lo proponían hasta el 2026-12-29. Se pierden el enlace, los comentarios y los cambios hechos en Claude, y puede que no se pueda mover otra vez ([Claude Help: Move from standalone Claude Design to Claude](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)).
+
+Lo que sigue se escribió con el flujo anterior. El paquete (`pilot/`, `previews/`, `conventions.md`, `config.json`) sigue valiendo; `projectId`, `_ds_sync.json`, `DesignSync get_file` y los avisos del panel de la izquierda son de la web cerrada, y hay que comprobar en la primera sincronización qué usa el flujo nuevo.
 
 ## Alcance
 
@@ -21,7 +35,7 @@ Primera sincronización: 2026-10-23, proyecto "DesignToken101" (https://claude.a
 - `DesignToken101Provider` (`pilot/provider.tsx`) envuelve con `NextIntlClientProvider` y `messages/es.json`: sin él, Callout y CodeBlock fallan.
 - `Heading2`, `UnorderedList` y el proveedor se exportan en el paquete pero no son tarjetas (`componentSrcMap` con `null`).
 - `dtsPropsFor` de Button y TextField: el extractor dejaba `LucideIcon` y `CSSProperties` sin definir y perdía las props nativas de `<button>` e `<input>`. Si cambian sus props en `src/components`, hay que actualizar estas dos entradas a mano.
-- Pasos de una resincronización: `node .design-sync/pilot/build.mjs`, después `resync.mjs` con `--entry .design-sync/.cache/dist/index.js --node-modules ./node_modules --remote .design-sync/.cache/remote-sync.json`. Sin Playwright, la etapa `validate` falla con `[RENDER_SKIPPED]`; la ejecución final va con `--no-render-check` solo si lo que cambia no afecta al aspecto (el 2026-11-01 se comprobó generando el CSS con el `build.mjs` anterior y comparándolo) o si Oscar revisa las vistas previas.
+- Pasos de una resincronización con el flujo anterior, sin comprobar con el nuevo: `node .design-sync/pilot/build.mjs`, después `resync.mjs` con `--entry .design-sync/.cache/dist/index.js --node-modules ./node_modules --remote .design-sync/.cache/remote-sync.json`. Sin Playwright, la etapa `validate` falla con `[RENDER_SKIPPED]`; la ejecución final va con `--no-render-check` solo si lo que cambia no afecta al aspecto (el 2026-11-01 se comprobó generando el CSS con el `build.mjs` anterior y comparándolo) o si Oscar revisa las vistas previas.
 
 ## Verificación
 
