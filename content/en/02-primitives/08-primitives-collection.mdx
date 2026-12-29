@@ -1,0 +1,152 @@
+---
+title: The complete collection
+meta_title: "The primitives collection in Figma"
+description: A review of the DesignToken101 Primitives collection in Figma. What is published and what is hidden, which scope each scale has, what the export keeps, and which primitives live in code.
+nav_title: The complete collection
+lastReviewed: 2026-10-04
+---
+
+You now have all the scales. In this lesson you see them together, as they are in the `Primitives` collection in Figma, with the criterion that decides what is published and which properties each one applies to. You also go through the primitives that aren't in Figma and how to check that the collection is complete.
+
+**On this page**
+
+- [The collection at a glance](#the-collection-at-a-glance)
+- [What is published and what is hidden](#what-is-published-and-what-is-hidden)
+- [What the scope is for](#what-the-scope-is-for)
+- [What the export keeps](#what-the-export-keeps)
+- [Primitives that live in code](#primitives-that-live-in-code)
+- [Review your collection](#review-your-collection)
+- [Key takeaways](#key-takeaways)
+
+## The collection at a glance
+
+The `Primitives` collection, with one mode, `Value`. 97 variables:
+
+| Variables | Type | How many | Scope | When publishing |
+|---|---|---|---|---|
+| `color/*` (scales, `white`, and `black`) | Color | 57 | None | Hidden |
+| `space/*` | Number | 13 | *Gap* and *Padding* (`GAP`) | Visible |
+| `radius/*` | Number | 9 | *Corner radius* | Visible |
+| `border-width/*` | Number | 2 | *Stroke* | Visible |
+| `font-family/*` | String | 2 | *Font family* | Hidden |
+| `font-size/*` | Number | 10 | *Font size* | Hidden |
+| `font-weight/*` | Number | 4 | *Font weight* | Hidden |
+
+All of them have a Web code syntax in the `var(--t101-…)` format, including the hidden ones. You saw why in [A single source of truth](/fundamentals/source-of-truth#how-we-keep-a-single-name).
+
+## What is published and what is hidden
+
+When you publish a file as a library, you can hide specific variables with *Hide from publishing* ([Figma: Hide styles, components, and variables when publishing](https://help.figma.com/hc/en-us/articles/360039238193)).
+
+<Callout variant="recommendation">
+
+The DesignToken101 criterion: **what designers apply directly is published; what is used through another layer is hidden.**
+
+- **Visible:** spacing, radius, and border width. There are no semantic tokens for spacing or width, so the primitives are applied. (Components use the semantic radius tokens, but a design may need another radius from the scale).
+- **Hidden:** color and typography. Color is applied with its semantic tokens, which change with Light and Dark. Typography is applied with text styles.
+
+</Callout>
+
+That way, whoever uses the library doesn't see 57 loose colors in the picker, but the semantic tokens with their purpose in the name.
+
+Hiding a primitive doesn't stop semantic tokens from pointing to it. Figma's course suggests exactly this: hide the primitives from publishing so that they aren't applied directly, and apply the semantic tokens that point to them ([Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)).
+
+## What the scope is for
+
+The scope limits the properties a variable can be applied to ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)). A variable with the *Corner radius* scope is offered when you choose a corner radius, and not for padding or font size.
+
+- **Scales with one use** have that scope: spacing, radius, width, and each typography property.
+- **Color primitives have no scope at all**, so they aren't offered for any property. Their only purpose is to be the target of aliases.
+
+<Callout variant="warning">
+
+A scope doesn't prevent everything. The spacing one, for example, covers both gap and padding: you can't limit a variable to one of the two ([Spacing](/primitives/spacing#negative-spacing)).
+
+</Callout>
+
+## What the export keeps
+
+When you export the collection, each variable carries Figma's own data in `$extensions`. These appear in this website's export:
+
+| Data | What it stores | Example |
+|---|---|---|
+| `com.figma.variableId` | The variable's internal identifier | `VariableID:13:66` |
+| `com.figma.scopes` | The scopes, with the names from the plugin API. If the variable has no scope, the data doesn't appear | `["GAP"]` |
+| `com.figma.hiddenFromPublishing` | `true` if it is hidden. If it is visible, the data doesn't appear | `true` |
+| `com.figma.codeSyntax` | The code syntax for each platform | `{ "WEB": "var(--t101-space-400)" }` |
+
+The file also carries the mode name at its root: `"com.figma.modeName": "Value"`. DTCG lets each tool store its data in `$extensions` ([Format Module: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)).
+
+You will see what this website does with that data when it generates the CSS in [the From Figma to code module](/figma-to-code/what-figma-exports#what-each-piece-of-data-is-for).
+
+## Primitives that live in code
+
+Three groups of primitives aren't in Figma. We explain them when we cover each scale; here they are together:
+
+| Tokens | Why they aren't in Figma | Where it is explained |
+|---|---|---|
+| `line-height/tight`, `snug`, `normal` | Figma reads a line height variable as pixels, not as a multiplier | [Typography](/primitives/typography#line-height-and-letter-spacing) |
+| `space/negative/100` … `600` | In Figma they would be applied to gap or padding, and in CSS neither accepts negative values | [Spacing](/primitives/spacing#negative-spacing) |
+| `duration/200` and `easing/standard` | Figma has Timing and Easing variables, but they apply to Figma Motion animations, and this website doesn't design animations in Figma | [Simple types](/fundamentals/simple-types#duration-and-easing-curve) |
+
+The motion values: `duration/200` = 200 ms and `easing/standard` = `cubic-bezier(0.2, 0, 0, 1)`, the curve for all the animations in the interface. When the person asks for reduced motion (`prefers-reduced-motion`), the website doesn't animate; you will see this in the Accessibility module ([Motion and transparency](/accessibility/motion-and-transparency#prefers-reduced-motion)).
+
+<Callout variant="recommendation">
+
+If these tokens move to Figma one day, they are moved, not copied: a token can't have two sources of truth ([A single source of truth](/fundamentals/source-of-truth)).
+
+</Callout>
+
+## Review your collection
+
+Before moving on to the [Relations module](/relations/what-is-an-alias), check your `Primitives` collection:
+
+- It has a single mode.
+- Each variable has the full path: category, palette (if there is one), and step.
+- No palette name is a role (`brand`, `danger`, `primary`).
+- Each scale that isn't a color scale has its scope, and colors have none.
+- Colors and typography are hidden from publishing; spacing, radius, and width are visible.
+- All of them have a Web code syntax.
+- You haven't created line height or negative spacing variables.
+
+<InCode title="Code-only primitives in DTCG">
+
+The code-only primitives are written by hand in a DTCG file in the repository, next to the Figma export, and are generated as CSS like the rest:
+
+```json filename="tokens/code-only.tokens.json"
+{
+  "duration": {
+    "200": {
+      "$type": "duration",
+      "$value": { "value": 200, "unit": "ms" }
+    }
+  },
+  "easing": {
+    "standard": {
+      "$type": "cubicBezier",
+      "$value": [0.2, 0, 0, 1]
+    }
+  }
+}
+```
+
+The example is abridged: in the real file each token has a `$description` that explains why it lives in code.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Primitives go in a collection with a single mode.
+- What is applied directly is published (spacing, radius, border) and what is used through another layer is hidden (color and typography).
+- Each variable has its scope and its code syntax, and some primitives live in code.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Hide styles, components, and variables when publishing](https://help.figma.com/hc/en-us/articles/360039238193)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)
+- [Design Tokens Format Module 2025.10: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)

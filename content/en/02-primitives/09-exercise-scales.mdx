@@ -1,0 +1,111 @@
+---
+title: "Exercise: your primitives"
+meta_title: "Exercise: create your primitive tokens"
+description: Turn the module 1 inventory into primitive scales, create them in Figma, and note which primitive each element uses. It is the starting point for your semantic tokens.
+nav_title: Exercise
+lastReviewed: 2026-10-08
+---
+
+In this exercise you turn the module 1 inventory into your primitives collection, applying what you have seen in the module: scales, color space, scopes, and visibility. At the end you will note which primitive each element in your design uses. That list is the starting point for the [Relations module](/relations/what-is-an-alias).
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Spacing, radius, and border](#step-1-spacing-radius-and-border)
+- [Step 2 Typography](#step-2-typography)
+- [Step 3 Color](#step-3-color)
+- [Step 4 Create the collection in Figma](#step-4-create-the-collection-in-figma)
+- [Step 5 Note which primitive each element uses](#step-5-note-which-primitive-each-element-uses)
+- [Check your primitives](#check-your-primitives)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- The inventory from the [module 1 exercise](/fundamentals/exercise-inventory), with each value, its type, how many times it appears, and where.
+- Your brand's main color.
+- A Figma file with the sRGB color profile.
+- Optional: Python 3, if you want to generate the color scales with the repository script.
+- Between 60 and 120 minutes.
+
+## Step 1 Spacing, radius, and border
+
+1. Choose the spacing base: 4 px, like DesignToken101, or 8 px if your team already works that way ([Spacing](/primitives/spacing#where-the-4-px-base-comes-from)).
+2. Move each spacing value in the inventory to the closest step. Near duplicates merge; values between two steps force you to decide ([Fit your inventory to the scale](/primitives/spacing#fit-your-inventory-to-the-scale)).
+3. Do the same with radii and border widths. If you use pills or circles, add a `full` radius ([Radius and border width](/primitives/radius-and-border)).
+
+Name each step with its proportional number: with a base of 4, `space/400` = 16 px.
+
+## Step 2 Typography
+
+1. Note the families (usually one or two).
+2. Sort the sizes from smallest to largest and number them: `font-size/01`, `02`… Merge near duplicates.
+3. Note the weights you use, with their CSS number: `font-weight/400`, `600`…
+4. Note the line heights as multipliers (150% = 1.5). They will go in code, not in Figma ([Typography](/primitives/typography#line-height-and-letter-spacing)).
+
+## Step 3 Color
+
+1. Convert your brand color to oklch and generate its eleven-step scale with the method in [Color scales](/primitives/color-scales#the-method). Without installing anything, type your color into [Generate scales](/tools/color-scales). With the script, change `ACCENT_HEX` in `tools/scales.py` and, if your brand isn't green, choose in `REFERENCE` the curve of a similar hue. In both cases, read the warnings.
+2. Generate the neutrals with your brand's hue. Choose the tint: 0.5 like DesignToken101, or 0 for a pure gray.
+3. If your design has info, success, warning, or error messages, generate their scales by hue ([Status scales](/primitives/status-colors)). If your brand already is one of those hues, reuse its scale, as DesignToken101 does with `emerald`.
+4. Name each palette after its hue, not its role.
+5. Review the contrast in the tables: which step takes white text and which is the lightest gray that works for text on white.
+
+<Callout variant="note">
+
+If you don't use the tool or the script, you can apply the method by hand with an oklch converter. What matters is that the L of each step follows a reference curve and that the brand color stays exactly at its step.
+
+</Callout>
+
+## Step 4 Create the collection in Figma
+
+Create the `Primitives` collection with one mode and add the variables from steps 1 to 3. For each scale, apply the scope and visibility from [The complete collection](/primitives/primitives-collection#the-collection-at-a-glance), and add the Web code syntax. If you generated the color with the tool, start by importing its file ([Import into Figma](/tools/color-scales#import-into-figma)).
+
+Don't create variables for line heights or negative spacing: note them separately as code-only tokens.
+
+## Step 5 Note which primitive each element uses
+
+Go back to the "Where it appears" column in your inventory. For each use, note the primitive that corresponds to it:
+
+| Where it appears | Original value | Primitive |
+|---|---|---|
+| Main button background | `#33CC99` | `color/emerald/500` |
+| Secondary text | `#6B7570` | `color/neutral/500` |
+| Page background | `#FFFFFF` | `color/white` |
+| Card padding | 15 px | `space/400` |
+
+Notice that several different uses can point to the same primitive, and that each use has a name that describes its function: "main button background", "secondary text". Those uses will be your **semantic tokens** in the Relations module.
+
+## Check your primitives
+
+Your primitives are ready if you can answer yes to these questions:
+
+- Does every value in the inventory have a step in a scale, or have you consciously decided to remove it?
+- Are the spacing, radius, and width numbers proportional to their values?
+- Does your brand color appear exactly in its scale?
+- Is no palette named after its role?
+- Does the `Primitives` collection have a single mode, scopes and visibility according to each scale, and a code syntax on every variable?
+- Do you have a list of uses with the primitive that corresponds to each one?
+
+<Callout variant="recommendation">
+
+Keep the list from step 5. In the [Relations module exercise](/relations/exercise-aliases) you will turn it into semantic tokens, as aliases of the primitives you noted.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- You have your primitive scales created in Figma, with scope, visibility, and code syntax.
+- Your brand color is exactly in its scale.
+- You have the list of uses in your design with the primitive for each one: the starting point for the semantic tokens.
+
+</Takeaways>
+
+## Sources
+
+The ones from the module's lessons. In particular:
+
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Manage color profiles in design files](https://help.figma.com/hc/en-us/articles/360039825114-Manage-color-profiles-in-design-files)
+- [Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)

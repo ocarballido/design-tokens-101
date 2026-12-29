@@ -1,0 +1,218 @@
+---
+title: Color space
+meta_title: "The color space of the scales: oklch and sRGB"
+description: Why DesignToken101 builds its color scales in oklch and stores them in sRGB, what happens with out-of-gamut colors, what limits Figma has, and how to reproduce the conversions with the repository script.
+nav_title: Color space
+lastReviewed: 2026-10-08
+---
+
+The DesignToken101 colors weren't chosen one by one in Figma's color picker. They were generated from a single brand color, with a method that works in one color space (oklch) and stores the result in another (sRGB). In this lesson you will see how it was done, what each space means, why we keep them separate, what limits Figma has, and how to reproduce the conversions with the repository script.
+
+**On this page**
+
+- [How the DesignToken101 colors were created](#how-the-designtoken101-colors-were-created)
+- [Color space and gamut](#color-space-and-gamut)
+- [Why build in oklch](#why-build-in-oklch)
+- [Why store in sRGB](#why-store-in-srgb)
+- [Out-of-gamut colors](#out-of-gamut-colors)
+- [Figma's limits](#figmas-limits)
+- [Contrast is measured on what is stored](#contrast-is-measured-on-what-is-stored)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## How the DesignToken101 colors were created
+
+<Flow caption="How the DesignToken101 colors were created, from the brand color to the CSS.">
+  <FlowStep title="Choose the brand color" meta="A single color: #33CC99" />
+  <FlowStep title="Generate the scales" meta="Script, in oklch: 11 steps per scale" />
+  <FlowStep title="Fit to sRGB" meta="The script reduces chroma if it doesn't fit" />
+  <FlowStep title="Copy the hex codes to Figma" meta="Variables in the Primitives collection" />
+  <FlowStep title="Design with semantic tokens" meta="Aliases of those primitives" />
+  <FlowStep title="Export and generate the CSS" meta="The same hex, without conversion" />
+</Flow>
+
+1. **Choose the brand color.** It is the starting decision: `#33CC99`, in HSL 160°, 60%, 50%. The other aesthetic decisions (how much tint the grays have, how much chroma the status scales have) are parameters of the method.
+2. **Generate the scales.** The `tools/scales.py` script converts the brand color to oklch and calculates eleven steps for the accent, eleven for the neutrals, and eleven for each status color. You will see how it calculates each step in [Color scales](/primitives/color-scales#the-method). For your color and its neutrals, the [Generate scales](/tools/color-scales) tool does the same in the browser.
+3. **Fit to sRGB.** If a calculated step doesn't exist in sRGB, the script converts it to the closest one that does. The result is one hex code per step.
+4. **Copy the hex codes to Figma.** Each hex code goes into a Color variable in the `Primitives` collection: `color/emerald/500` = `#33CC99`. Figma doesn't generate scales; it receives the values already calculated.
+5. **Design with semantic tokens.** When designing, nobody applies a hex code or a primitive: you apply semantic tokens such as `color/text/neutral/default`, which point to the primitives. You will see them in the [Relations module](/relations/layers).
+6. **Export and generate the CSS.** The Figma export takes the same hex codes to the code, without conversions. You will see it in [the From Figma to code module](/figma-to-code/css-variables#the-values).
+
+**And contrast.** Contrast wasn't used to generate the scales. It is calculated **afterward**, on each hex code, to find out which steps work for text, for borders, or for backgrounds. Those figures are what decide which step each semantic token points to: for example, that link text in Light uses `emerald/700` and not the brand color, which doesn't reach 4.5:1 on white.
+
+<Callout variant="note">
+
+If you don't want to use a script, you can do steps 2 and 3 with a color picker that works in oklch and shows the sRGB limits, such as [oklch.com](https://oklch.com/), by Evil Martians. It is slower and less exact, but the method is the same.
+
+</Callout>
+
+The following sections explain why the process is like this.
+
+## Color space and gamut
+
+A **color space** is an organized way of describing colors with coordinates, usually three. Each space has a **gamut**: the set of colors it can represent ([MDN: Color space](https://developer.mozilla.org/en-US/docs/Glossary/Color_space)).
+
+Three spaces appear in this course:
+
+| Space | What it is | Coordinates |
+|---|---|---|
+| **sRGB** | The standard space of the web and the most compatible one. Its gamut is narrower than that of Display P3 | Red, green, and blue, from 0 to 1 (or a hex code such as `#33CC99`) |
+| **Display P3** | A wider-gamut space, typical of today's wide-gamut screens: more intense greens and reds than sRGB | Red, green, and blue, from 0 to 1 |
+| **oklch** | A way of describing color according to how we perceive it, based on Oklab | Lightness (L), chroma (C), and hue (H) |
+
+The first two definitions come from MDN (same source). Oklab is a model published by Björn Ottosson in 2020 so that changes in lightness, chroma, and hue are perceived as independent of each other ([Ottosson: A perceptual color space for image processing](https://bottosson.github.io/posts/oklab/)). oklch is its polar form.
+
+<Callout variant="note">
+
+oklch doesn't have a limited gamut of its own like sRGB: its chroma has no theoretical maximum, although in practice it doesn't go above 0.5 ([MDN: oklch()](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch)). That is why with oklch you can write colors that no sRGB screen can show.
+
+</Callout>
+
+**To understand oklch better.** It is a hard concept to grasp by reading alone. These resources show it visually:
+
+- Video: [Thinking on ways to solve color palettes](https://web.dev/shows/gui-challenges/6aCsAMgwnjE), by Adam Argyle (Chrome for Developers, 2023, about 24 minutes, in English). It compares HSL with LCH and builds palettes in oklch.
+- Tool: [oklch.com](https://oklch.com/), by Evil Martians. Move L, C, and H and you will see where the sRGB gamut ends.
+- Article: [OKLCH, explained for designers](https://uxdesign.cc/oklch-explained-for-designers-dc6af4433611), by Samuel Wong (UX Collective, 2025, in English). It is a blog, not official documentation.
+
+## Why build in oklch
+
+In oklch, L represents lightness as we perceive it ([MDN: oklch()](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch)). In HSL, one of the models in Figma's color picker, lightness is a calculation on the RGB channels, not a measure of what we see.
+
+An example shows it. It isn't a test for choosing colors, but a comparison calculated with the script: three colors with the same lightness in HSL, 50%.
+
+| Color in HSL | Hex | L in oklch | Contrast with white |
+|---|---|---|---|
+| `hsl(60 100% 50%)`, yellow | `#FFFF00` | 0.968 | 1.07:1 |
+| `hsl(120 100% 50%)`, green | `#00FF00` | 0.866 | 1.37:1 |
+| `hsl(240 100% 50%)`, blue | `#0000FF` | 0.452 | 8.59:1 |
+
+For HSL all three are "equally light". To the eye, and for contrast, they are nothing alike. oklch does reflect the difference.
+
+For a scale, that matters for two reasons:
+
+- **Even steps.** If you set the L of each step, the visual jump between two steps is similar in any hue.
+- **Comparable lightness.** Two steps with very different L look very different in lightness. WCAG contrast, however, is calculated with a different formula, so you always have to calculate the figure (you will see it below).
+
+<Callout variant="recommendation">
+
+DesignToken101 builds its scales in oklch: it decides the L and the chroma of each step and keeps the hue. It is the same thing Tailwind CSS does, whose default palette has been defined in oklch since version 4 ([Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)).
+
+</Callout>
+
+## Why store in sRGB
+
+What the sources say:
+
+- Figma's import of variables in DTCG format accepts color in sRGB and HSL ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+- New Figma files use the sRGB color profile. You can change it to Display P3 on any plan; when you convert the profile, the values of color variables don't change ([Figma: Manage color profiles](https://help.figma.com/hc/en-us/articles/360039825114-Manage-color-profiles-in-design-files)).
+- The DTCG Color Module supports fourteen color spaces, among them `srgb`, `display-p3`, and `oklch`, and an optional fallback `hex` ([Color Module 2025.10](https://www.designtokens.org/tr/2025.10/color/#supported-color-spaces)).
+- When exporting this website's variables, Figma writes each color with `"colorSpace": "srgb"` and its `hex` (verified in the export).
+
+<Callout variant="recommendation">
+
+DesignToken101 stores colors in sRGB. The sRGB values are the source of truth in Figma, the file works with the sRGB profile, and the CSS writes the same value in hexadecimal, without conversions. That way, the color you see in Figma is the one that gets exported and the one that reaches the website.
+
+</Callout>
+
+**Why not Display P3.** It would give more intense greens on screens that support it. We ruled it out because Figma's DTCG import doesn't accept it and because it adds a layer of complexity to the course. It is our own decision; it is not a rule.
+
+## Out-of-gamut colors
+
+Building in oklch and storing in sRGB has a consequence: some combinations of L, C, and H don't fit in sRGB. You have to move them to a color that does fit.
+
+Tailwind CSS's own palette shows it. Since version 4 it takes advantage of the wider gamut of modern screens to make colors more intense ([Tailwind CSS v4.0](https://tailwindcss.com/blog/tailwindcss-v4)). With the repository script we verified that Tailwind's `green-500`, `green-600`, and `green-700` fall outside sRGB: `green-500` has a chroma of 0.219, and in sRGB its maximum at that L and that hue is 0.201.
+
+The DesignToken101 method for moving a color into sRGB:
+
+- **L and H are kept.** The color stays just as light and of the same hue.
+- **Chroma is reduced** until the color fits.
+
+The W3C CSS Color 4 module follows the same idea: its gamut mapping algorithm works in OKLCh and reduces chroma ([CSS Color 4: Gamut mapping](https://www.w3.org/TR/css-color-4/#gamut-mapping)). It is a Candidate Recommendation Draft, not a final Recommendation.
+
+<Callout variant="note">
+
+In the DesignToken101 scales the adjustment never comes into play: after multiplying Tailwind's chroma by 0.66 (you will see this in [Color scales](/primitives/color-scales)), every step fits in sRGB. The adjustment is in the method so that it works with any brand color.
+
+</Callout>
+
+## Figma's limits
+
+- **The color picker accepts oklch.** The picker's CSS color model accepts `oklch()`, `oklab()`, and `color(display-p3 …)`, and Figma stores the value in the color space you wrote it in, without converting it ([Figma: Color models](https://help.figma.com/hc/en-us/articles/360043042113)).
+- **The DTCG import doesn't accept oklch.** It accepts sRGB and HSL ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+- **Figma doesn't generate scales.** You can write a color, but the method (L per step, chroma, gamut adjustment) is something you or a script have to apply.
+
+<Callout variant="recommendation">
+
+In DesignToken101 we write into Figma the sRGB hex code that the script gives, not the oklch value. It is the space that Figma's DTCG import accepts and that of the file's color profile, so what Figma stores is what reaches the CSS.
+
+</Callout>
+
+## Contrast is measured on what is stored
+
+WCAG 2.2 calculates contrast from the relative luminance of each color in sRGB, and asks you not to round: 4.499:1 doesn't meet the 4.5:1 minimum ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)).
+
+<Callout variant="recommendation">
+
+In DesignToken101, contrast is always calculated on the stored hex code, not on the oklch L or on the value before rounding to hex. L is for building the scale; the figure that counts for accessibility is the WCAG one on the final color.
+
+</Callout>
+
+## In Figma
+
+1. Check that the file uses the sRGB color profile ([Figma: Manage color profiles](https://help.figma.com/hc/en-us/articles/360039825114-Manage-color-profiles-in-design-files)). It is the default.
+2. When you create a Color variable, type its value in hex, the one the script gives. You don't need to change the picker's color model.
+
+You will create the color variables in [Color scales](/primitives/color-scales).
+
+<InCode title="Reproduce the conversions with tools/scales.py">
+
+The repository script has no dependencies: it works with Python 3. From the root of the repository, open Python and load its functions:
+
+```python
+import sys; sys.path.insert(0, "tools")
+import scales as s
+
+# From hex to oklch: L, C, H
+s.rgb_to_oklch(*s.hex_to_rgb("#33CC99"))
+# → (0.755, 0.145, 165.4), rounded
+
+# From oklch to sRGB, with gamut adjustment: returns the color and the chroma used
+rgb, chroma = s.oklch_to_rgb_gamut(0.723, 0.219, 149.6)
+s.hexs(rgb), chroma
+# → ('#00C65A', 0.201): chroma 0.219 didn't fit and is reduced to 0.201
+
+# WCAG contrast between two stored colors
+s.contrast(s.hex_to_rgb("#1A7D5C"), [1, 1, 1])
+# → 5.082…
+```
+
+The conversion formulas are Ottosson's. `oklch_to_rgb_gamut` finds the maximum chroma that fits in sRGB with the L and hue you give it.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- The scales are built in oklch, because its L represents lightness as we perceive it.
+- Colors are stored in sRGB, which is what Figma imports and exports without conversions.
+- Contrast is measured on the stored hex code, not on the values it was calculated with.
+
+</Takeaways>
+
+## Sources
+
+- [MDN: Color space](https://developer.mozilla.org/en-US/docs/Glossary/Color_space)
+- [MDN: oklch()](https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/oklch)
+- [Björn Ottosson: A perceptual color space for image processing](https://bottosson.github.io/posts/oklab/) (blog by the author of Oklab)
+- [Design Tokens Color Module 2025.10](https://www.designtokens.org/tr/2025.10/color/)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma: Manage color profiles in design files](https://help.figma.com/hc/en-us/articles/360039825114-Manage-color-profiles-in-design-files)
+- [Figma: Color models in Figma Design](https://help.figma.com/hc/en-us/articles/360043042113)
+- [oklch.com](https://oklch.com/) (tool by Evil Martians)
+- Adam Argyle, [Thinking on ways to solve color palettes](https://web.dev/shows/gui-challenges/6aCsAMgwnjE) (video, Chrome for Developers, 2023)
+- Samuel Wong, [OKLCH, explained for designers](https://uxdesign.cc/oklch-explained-for-designers-dc6af4433611) (blog, UX Collective, 2025)
+- [CSS Color Module Level 4: Gamut mapping](https://www.w3.org/TR/css-color-4/#gamut-mapping)
+- [Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)
+- [Tailwind CSS v4.0](https://tailwindcss.com/blog/tailwindcss-v4) (official blog)
+- [WCAG 2.2: Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)

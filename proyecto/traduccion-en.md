@@ -12,7 +12,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 |---|---|---|---|
 | `00-start-here` | 7 | 6.400 | Hecho (2026-12-29) |
 | `01-fundamentals` | 5 | 6.500 | Hecho (2026-12-29) |
-| `02-primitives` | 9 | 13.000 | Pendiente (dos tandas: 01 a 05 y 06 a 09) |
+| `02-primitives` | 9 | 13.000 | Hecho (2026-12-29, en dos tandas) |
 | `03-relations` | 10 | 11.800 | Pendiente (dos tandas: 01 a 05 y 06 a 10) |
 | `04-naming` | 7 | 9.100 | Pendiente |
 | `05-modes` | 7 | 8.500 | Pendiente |
@@ -194,6 +194,9 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `00-start-here/04`, "Lo que hemos decidido" | "Cuando escribimos esta página por primera vez, estas cuestiones estaban abiertas" se ha conservado, aunque en inglés no hubo versión anterior. |
 | `01-fundamentals/02`, "Cómo se corresponden" | "Las filas en negrita son decisiones del sistema": en la tabla, la negrita está en celdas de la columna "En DesignToken101", no en filas enteras. Traducido literal ("The rows in bold"). |
 | `01-fundamentals/04`, "Lo que te llevas" | Los tokens que Figma no puede guardar "viven en la especificación", y la nota de "Los tokens que viven en código" dice que se escriben en un archivo DTCG propio. Traducido literal. |
+| `02-primitives/03`, "La escala de radio" (nota) | "Usan dos tokens semánticos" (`radius/control` y `radius/container`): desde D66 hay un tercero, `radius/group`, para CodeTabs y ThemeToggle. Traducido literal. |
+| `02-primitives/06`, "La escala de neutros" | "Tailwind CSS tiene dos escalas grises: `neutral` y `gray`": su paleta tiene más (por ejemplo, `slate`, `zinc` y `stone`). Parece un error; quizá quiera decir "las dos que usa el método". Traducido literal. |
+| `02-primitives/08`, "Los primitivos que viven en código" | "Tres grupos de primitivos no están en Figma" (interlineado, espaciado negativo y movimiento): no están los breakpoints (S38), `duration/2000` ni `opacity/inactive`. Traducido literal. |
 
 ## Títulos de módulo y grupos del menú
 

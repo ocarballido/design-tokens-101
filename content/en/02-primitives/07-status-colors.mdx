@@ -1,0 +1,174 @@
+---
+title: Status scales
+meta_title: "Status color scales"
+description: The color scales for info, success, warning, and error. Why they are named after their hue and not their role, how they are harmonized with the accent, and why there is no green scale.
+nav_title: Status scales
+lastReviewed: 2026-10-09
+---
+
+An interface needs colors to notify: an informative message, a success, a warning, an error. In this lesson you will see how DesignToken101 builds those scales with the same method as the accent, why they are named after their hue, and why there is no green scale.
+
+**On this page**
+
+- [Scales by hue, not by role](#scales-by-hue-not-by-role)
+- [How they are built](#how-they-are-built)
+- [Why there is no green scale](#why-there-is-no-green-scale)
+- [The three scales](#the-three-scales)
+- [White and black](#white-and-black)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## Scales by hue, not by role
+
+The status primitives are pure scales, named after their hue. The role (info, success, warning, error) comes from the semantic token that points to them:
+
+| Semantic role | Primitive scale |
+|---|---|
+| `info` | `blue` |
+| `success` | `emerald` (the accent one) |
+| `warning` | `amber` |
+| `danger` | `red` |
+
+For example, the text of an error message in Light is `color/text/danger/default`, which points to `color/red/700`. You will see how those aliases are created in the [Relations module](/relations/what-is-an-alias).
+
+<Callout variant="recommendation">
+
+Separating hue and role lets you change your mind without renaming anything. If tomorrow `warning` had to be orange, you would create the `orange` scale and change the `warning` aliases. No primitive would be called `warning` with a color that doesn't fit it.
+
+</Callout>
+
+## How they are built
+
+The three scales follow the accent method ([Color scales](/primitives/color-scales#the-method)), with two differences:
+
+- **The reference is the Tailwind CSS scale of the same hue:** `red`, `amber`, and `blue` from Tailwind CSS v4 ([Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)). There is no brand color to place, so L, C, and also H are taken from each step. Tailwind's hue varies a little from one step to another: in `red`, from 17.4 at `50` to 27.5 at `700`.
+- **The chroma is multiplied by 0.66**, the same reduction the accent has compared with its reference. That way the status scales have the same intensity as the brand and don't compete with it.
+
+After that, as with the accent: fit to sRGB by reducing the chroma (none of the 33 steps needs it) and contrast calculated on the hex code.
+
+<Callout variant="recommendation">
+
+The 0.66 factor is an aesthetic decision of DesignToken101. With Tailwind's original chroma, the status colors would be more intense than the brand color, and 16 of the 33 steps wouldn't fit in sRGB (verified with the script), because Tailwind's palette takes advantage of the wider gamut of today's screens ([Tailwind CSS v4.0](https://tailwindcss.com/blog/tailwindcss-v4)).
+
+</Callout>
+
+## Why there is no green scale
+
+The DesignToken101 accent is already green: hue 165.4. A `green` scale for success would be almost identical to `emerald`. That is why `success` uses `emerald`.
+
+The consequence: success and the accent share a color. Color isn't enough to tell a success message from a brand element, and it shouldn't be. WCAG 2.2 criterion 1.4.1 Use of Color (level A) says that color can't be the only visual means of conveying information or distinguishing an element ([Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)).
+
+<Callout variant="recommendation">
+
+In DesignToken101, status messages always have an icon and text in addition to color. A warning `Callout`, for example, has its icon and its label, "Warning". That meets 1.4.1, and the fact that `success` shares its color with the accent causes no confusion.
+
+</Callout>
+
+## The three scales
+
+Each scale, first shown visually and then with its values. The contrast with white is calculated with the WCAG 2.2 formula on the hex code.
+
+### red
+
+<ColorScale palette="red" caption="Red scale: the one for the danger role." />
+
+| Step | oklch | Hex | Contrast with white |
+|---|---|---|---|
+| 50 | 0.971 0.009 17.4 | `#FBF3F3` | 1.09 |
+| 100 | 0.936 0.021 17.7 | `#F8E5E5` | 1.21 |
+| 200 | 0.885 0.041 18.3 | `#F3CFCF` | 1.43 |
+| 300 | 0.808 0.075 19.6 | `#EDADAD` | 1.88 |
+| 400 | 0.704 0.126 22.2 | `#E37E7B` | 2.79 |
+| 500 | 0.637 0.156 25.3 | `#DA5E58` | 3.67 |
+| 600 | 0.577 0.162 27.3 | `#C74A41` | 4.68 |
+| 700 | 0.505 0.141 27.5 | `#A63D35` | 6.29 |
+| 800 | 0.444 0.117 26.9 | `#89342E` | 8.09 |
+| 900 | 0.396 0.093 25.7 | `#702F2B` | 9.86 |
+| 950 | 0.258 0.061 26.0 | `#3C1613` | 15.95 |
+
+### amber
+
+<ColorScale palette="amber" caption="Amber scale: the one for the warning role." />
+
+| Step | oklch | Hex | Contrast with white |
+|---|---|---|---|
+| 50 | 0.987 0.015 95.3 | `#FEFBF0` | 1.04 |
+| 100 | 0.962 0.039 95.6 | `#FAF3D6` | 1.11 |
+| 200 | 0.924 0.079 95.7 | `#F6E6AA` | 1.25 |
+| 300 | 0.879 0.112 91.6 | `#F2D57E` | 1.44 |
+| 400 | 0.828 0.125 84.4 | `#ECC060` | 1.71 |
+| 500 | 0.769 0.124 70.1 | `#E6A554` | 2.13 |
+| 600 | 0.666 0.118 58.3 | `#C98044` | 3.16 |
+| 700 | 0.555 0.108 49.0 | `#A55E35` | 4.94 |
+| 800 | 0.473 0.090 46.2 | `#854A2D` | 6.97 |
+| 900 | 0.414 0.074 45.9 | `#6C3E27` | 8.91 |
+| 950 | 0.279 0.051 45.6 | `#3D2012` | 14.85 |
+
+### blue
+
+<ColorScale palette="blue" caption="Blue scale: the one for the info role." />
+
+| Step | oklch | Hex | Contrast with white |
+|---|---|---|---|
+| 50 | 0.970 0.009 254.6 | `#F1F6FB` | 1.09 |
+| 100 | 0.932 0.021 255.6 | `#DFEAF7` | 1.22 |
+| 200 | 0.882 0.039 254.1 | `#C7DAF2` | 1.42 |
+| 300 | 0.809 0.069 251.8 | `#A0C4ED` | 1.81 |
+| 400 | 0.707 0.109 254.6 | `#71A3E3` | 2.61 |
+| 500 | 0.623 0.141 259.8 | `#5286DB` | 3.63 |
+| 600 | 0.546 0.162 262.9 | `#3B6ACD` | 5.09 |
+| 700 | 0.488 0.160 264.4 | `#3058B9` | 6.52 |
+| 800 | 0.424 0.131 265.6 | `#2B4895` | 8.52 |
+| 900 | 0.379 0.096 265.5 | `#293F75` | 10.18 |
+| 950 | 0.282 0.060 267.9 | `#1D2747` | 14.65 |
+
+Look at `amber`: up to `600` it doesn't reach 3:1 with white. Yellows are very light in all their middle steps, as you saw with HSL in [Color space](/primitives/color-space#why-build-in-oklch). That is why warning text in Light uses `amber/700`.
+
+## White and black
+
+Two more primitives, on their own, outside the scales:
+
+| Token | Value | Why it exists |
+|---|---|---|
+| `color/white` | `#FFFFFF` | Page background in Light. No step of `neutral` is pure white: `neutral/50` is `#F9FAFA` |
+| `color/black` | `#000000` | Reserved for shadows and layers over the content. DesignToken101 has no shadows in its first version |
+
+## In Figma
+
+As in [Color scales](/primitives/color-scales#in-figma): one Color variable per step (`color/red/50` … `color/blue/950`), plus `color/white` and `color/black`. Without a scope, hidden from publishing, and with their Web code syntax, for example `var(--t101-color-red-700)`.
+
+<InCode title="Generate the status scales with tools/scales.py">
+
+`python3 tools/scales.py` also prints the three status scales. From Python you can try another chroma factor:
+
+```python
+import sys; sys.path.insert(0, "tools")
+import scales as s
+
+status = s.status_scales(0.66)   # the DesignToken101 factor
+status["red"][7]["hex"]          # step 700 → '#A63D35'
+
+intense = s.status_scales(1.0)   # original Tailwind chroma, fitted to sRGB
+```
+
+To add another hue (for example, `orange`), copy into `TW_STATUS` its L, C, and H values from the Tailwind CSS CSS.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Status colors are scales by hue (`red`, `amber`, `blue`); the role comes from the semantic token.
+- They are generated with the same method and the same intensity as the brand.
+- Color never goes alone: status messages also have an icon and text.
+
+</Takeaways>
+
+## Sources
+
+- [Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)
+- [Tailwind CSS: theme.css (source code, v4.3.3)](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.3/packages/tailwindcss/theme.css)
+- [Tailwind CSS v4.0](https://tailwindcss.com/blog/tailwindcss-v4) (official blog)
+- [WCAG 2.2: Understanding 1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+- [WCAG 2.2: Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
