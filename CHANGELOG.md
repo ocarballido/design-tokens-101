@@ -17,6 +17,17 @@ Los valores de los tokens no forman parte de la API.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-29
+
+No cambia ningún token: quien usa el sistema no tiene que cambiar nada (V78).
+
+### Added
+- LanguageSwitcher, con LanguageOption: selector de español e inglés, en la cabecera y en el panel de navegación móvil. La opción actual lleva un borde `border/accent/strong`, además del color (V74, V75).
+
+### Changed
+- SiteHeader incluye LanguageSwitcher delante de ThemeToggle. No cambia ninguna prop.
+- `docs/patterns/lesson-page.md`: rutas de los archivos con el segmento de idioma (`src/app/[locale]/`, V74).
+
 ## [1.3.1] - 2026-11-19
 
 No cambia ningún token, componente ni prop: quien usa el sistema no tiene que cambiar nada (V70).

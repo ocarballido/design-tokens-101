@@ -334,6 +334,7 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | V75 | `LanguageSwitcher` vuelve a la cabecera y al panel móvil: la opción actual lleva, además del color, un borde de `border-width/100` en `border/accent/strong` (cumple 1.4.1; V26 sigue solo para `ThemeToggle`). | Cerrada | 2026-12-29 |
 | V76 | `tools/figma-to-dtcg.mjs`, un solo script en dos idiomas: comentarios en inglés, mensajes en español por defecto y en inglés con `--lang en`; la web lo descarga en el idioma de la página; los demás scripts siguen en español. | Cerrada | 2026-12-29 |
 | V77 | GitHub Actions ejecuta `npm test`, `check:translation`, `build` y `check:content` en cada pull request y en `main` (`ci.yml`), además de `docs:check`. | Cerrada | 2026-12-29 |
+| V78 | Sistema 1.4.0 (MINOR): `LanguageOption` y `LanguageSwitcher` vuelven a TokensDS, en la cabecera y en el panel móvil, sin tokens nuevos. | Cerrada | 2026-12-29 |
 
 ## Abiertas
 
