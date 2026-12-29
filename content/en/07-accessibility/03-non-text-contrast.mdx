@@ -1,0 +1,135 @@
+---
+title: Non-text contrast
+meta_title: "Non-text contrast in color tokens"
+description: "What criterion 1.4.11 (AA) asks of borders, icons, state marks, and the focus ring, what is exempt, and why a non-text pair is checked against every background where it appears."
+nav_title: Non-text contrast
+lastReviewed: 2026-10-07
+---
+
+Not everything that identifies a control is text. Sometimes it is a border, an icon, or a mark, and the state it is in is indicated by a stroke or a ring. All of that has a contrast minimum too, lower than that of text. In this lesson you will see what needs it, what doesn't, and against which backgrounds it is checked.
+
+**On this page**
+
+- [What 1.4.11 asks for](#what-1411-asks-for)
+- [What doesn't need 3:1](#what-doesnt-need-31)
+- [The DesignToken101 non-text pairs](#the-designtoken101-non-text-pairs)
+- [Against every background](#against-every-background)
+- [A background that depends on what is underneath](#a-background-that-depends-on-what-is-underneath)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## What 1.4.11 asks for
+
+Criterion 1.4.11 Non-text Contrast (AA) asks for a ratio of 3:1 against adjacent colors for two things ([Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)):
+
+- **User interface components:** what is needed to identify a control and its state.
+- **Graphical objects:** the parts of a graphic needed to understand the content.
+
+The ratio is calculated with the same formula as for text ([Text contrast](/accessibility/text-contrast#the-formula)). What changes is the threshold and the question: not "can it be read?", but "can you see that it is there, and in what state?".
+
+In DesignToken101 it affects these tokens:
+
+| Token | What for |
+|---|---|
+| `color/border/focus` | The focus ring |
+| `color/border/accent/strong` | The mark of the current lesson in the sidebar (selected) |
+| `color/border/neutral/strong` | The border of a control recognized by its border |
+| The text tokens, when they color an icon | The icons that identify a control (icons use text tokens) |
+
+## What doesn't need 3:1
+
+The 1.4.11 guide is precise about what is left out (same source):
+
+- **The border of a control that already has visible text or an icon.** If the control's content identifies it, a border marking its area isn't needed. That is why the background of the main button (`background/accent/strong/default`) can stay at 2.05:1 against the white page: what identifies the button is its text, which contrasts 9.63:1 with that background.
+- **Hover.** The treatment added on hover isn't what makes it possible to identify the state. You saw this in [States](/relations/states#what-wcag-asks-of-each-state).
+- **Inactive components**, such as a control disabled in HTML.
+
+<Callout variant="recommendation">
+
+Some borders don't identify any control or convey information. In DesignToken101, the border of the recommendation `Callout` (`border/accent/default`) is **decorative**: the `Callout` isn't a control, and its label and icon tell it apart. That is why we don't check it against 3:1 (1.35:1 in Light). If a border of yours were the only way of seeing where a control is, such as that of a text field, it would need it.
+
+</Callout>
+
+## The DesignToken101 non-text pairs
+
+`tools/semantic.py` (checked on 2026-10-05):
+
+| Element | Foreground | Background | Light | Dark |
+|---|---|---|---|---|
+| Focus ring | `border/focus` | `background/neutral/default` | 3.33 | 10.92 |
+| Focus ring | `border/focus` | `background/neutral/subtle` | 3.19 | 9.83 |
+| Current lesson mark | `border/accent/strong` | `background/accent/subtle` | 3.18 | 8.30 |
+| Border that identifies a control | `border/neutral/strong` | `background/neutral/default` | 4.70 | 4.20 |
+| Icon and marks of "Key takeaways" | `text/accent/default` | `background/accent/subtle` | 4.85 | 8.30 |
+| Menu button icon, worst case | `text/neutral/subtle` | `background/neutral/translucent` | 7.10 | 6.11 |
+
+All of them reach 3:1. The last row is that of the translucent header: its background is white at 96% in Light and `neutral/950` at 90% in Dark, so the script calculates it mixed with black and with white, the worst possible case ([Backgrounds with transparency](/accessibility/text-contrast#backgrounds-with-transparency)).
+
+Notice the margin in Light: the ring and the selected mark stay between 3.18 and 3.33. It is the same effect as with text: in Light, the accent is closer to the threshold.
+
+## Against every background
+
+"Adjacent colors" are those that touch the element. The focus ring appears on every control reached with the keyboard, and each control sits on a background. So the pair isn't "the ring and the page": it is **the ring and every background where there is a control**.
+
+These are the DesignToken101 backgrounds where there are controls, with the contrast of the ring on each one (`tools/semantic.py`, 2026-10-06):
+
+| Background next to the ring | Where | Light | Dark |
+|---|---|---|---|
+| `background/neutral/default` | The page | 3.33 | 10.92 |
+| `background/neutral/subtle` | `InCode` and code blocks | 3.19 | 9.83 |
+| `background/neutral/strong` | Theme selector group | 3.05 | 8.28 |
+| `background/info/subtle` | A link inside a note `Callout` | 3.06 | 8.09 |
+| `background/warning/subtle` | A link inside a warning `Callout` | 3.22 | 8.21 |
+| `background/accent/subtle` | A link inside a recommendation `Callout` | 3.18 | 8.30 |
+| `background/neutral/translucent`, worst case | The logo and the menu button, in the header | 3.06 | 8.72 |
+
+All of them reach 3:1, but in Light the tightest one stays at 3.05. If tomorrow you changed the alias of `border/focus` or of one of those light backgrounds, the ring could stop being visible in a place nobody looks at when reviewing the page.
+
+<Callout variant="recommendation">
+
+For each non-text token, list **every background where it appears** and check each pair in each mode. In DesignToken101, the focus ring has seven possible backgrounds; in a system with saturated brand backgrounds or with images, it will have more. It is the same idea as with text: a color has no contrast, a pair does.
+
+</Callout>
+
+## A background that depends on what is underneath
+
+The last row of the table has a story. The DesignToken101 header is fixed and translucent: content passes underneath when you scroll. Its background, `background/neutral/translucent`, was white at 90% in Light. While preparing this module we measured the focus ring of the logo and of the menu button on that header while dark content passed underneath (headless Chrome 154, 2026-10-05, at 320 and 375 px). The worst case was **2.74:1**: it didn't reach 3:1. With black underneath, the calculation gave 2.67.
+
+It was a 1.4.11 failure that appeared in very few scroll positions and only on mobile, but it appeared. The fix is in the token, not in the component: raising the background's opacity **in the mode that failed**. This is the ratio of the ring (`#0EA075`) against white mixed with black, depending on the opacity (calculation with the WCAG 2.2 formula, mix rounded to 8 bits):
+
+| Opacity of white in Light | With black underneath |
+|---|---|
+| 90% | 2.67 |
+| 95% | 2.98 |
+| 96% | 3.06 |
+| 100% (opaque) | 3.33 |
+
+`translucent` moved to **96% in Light**. In Dark it stayed at 90%, because there the ring is light on a dark background and its worst case gives 8.72. Measured again on the website after the change, under the same conditions, the worst case is 3.08:1.
+
+Other ways out were ruled out: making the header opaque (it lost the translucent effect), a two-color ring (it changed the focus design across the whole website), and accepting the failure (it had a cheap fix).
+
+<Callout variant="recommendation">
+
+For each token with transparency, calculate the pair with the lightest and the darkest thing that can pass underneath, **in each mode**. If one mode fails, fix the token value in that mode. That is the advantage of transparency living in a token: the fix is in one place and reaches all the components that use it.
+
+</Callout>
+
+## In Figma
+
+The contrast checker in the color picker has a **Graphics** content type, which uses the non-text threshold ([Figma: Update fills using the color picker](https://help.figma.com/hc/en-us/articles/360041003774)). As with text, it checks the selected layer in the mode applied to it: use it while you design and leave the system check to your table of pairs.
+
+<Takeaways>
+
+## Key takeaways
+
+- What identifies a control or its state needs 3:1 against what surrounds it; hover and borders that identify nothing don't.
+- The focus ring and the selected mark are the non-text pairs that depend most on tokens.
+- A non-text token is checked against every background where it appears, not against the page background.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+- [Figma: Update fills using the color picker](https://help.figma.com/hc/en-us/articles/360041003774)
+- [DesignToken101 repository: tools/semantic.py](https://github.com/ocarballido/design-tokens-101/blob/main/tools/semantic.py)

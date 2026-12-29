@@ -1,0 +1,113 @@
+---
+title: Size and spacing
+meta_title: "Target size and spacing in WCAG"
+description: "What criteria 2.5.8 (AA), on target size, and 1.4.12 (AA), on text spacing, ask for, why the size of a control is a sum of tokens, and why heights have to be able to grow."
+nav_title: Size and spacing
+lastReviewed: 2026-10-07
+---
+
+Color isn't the only thing in tokens that affects accessibility. Spacing, icon sizes, and line heights decide how big a control is and whether a text fits in its box. In this lesson you will see two criteria that depend on those measurements: target size and text spacing.
+
+**On this page**
+
+- [The size of a target](#the-size-of-a-target)
+- [A size is a sum of tokens](#a-size-is-a-sum-of-tokens)
+- [Text spacing](#text-spacing)
+- [Heights that can grow](#heights-that-can-grow)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The size of a target
+
+A target is what you press: a button, a link, a menu row. Criterion 2.5.8 Target Size (Minimum) is **level AA** and asks that it measure at least **24 × 24 CSS px**, with five exceptions ([Understanding 2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)):
+
+- **Spacing.** A smaller target is fine if a circle 24 px in diameter, centered on it, doesn't touch another target or the circle of another small target.
+- **Equivalent.** Another control on the page, which does comply, does the same thing.
+- **Inline.** The target is inside a sentence, like a link in a paragraph, or its size is constrained by the line height of the text.
+- **User agent control.** The browser decides the size and the author hasn't changed it.
+- **Essential.** That presentation is essential or legally required.
+
+The measurement is in CSS pixels and doesn't depend on zoom: when the person enlarges the page, the size of each element in CSS pixels doesn't change (same source). There is a level AAA criterion, 2.5.5 Target Size (Enhanced), which asks for 44 × 44 px.
+
+## A size is a sum of tokens
+
+DesignToken101 doesn't have a minimum size token. The size of each control comes from adding up the tokens that make it up: the padding on each side and its content (an icon, or a line of text with its line height).
+
+| Control | Sum | Height |
+|---|---|---|
+| `IconButton` (menu button) | `space/200` + `space/600` icon + `space/200` = 8 + 24 + 8 | 40 px |
+| Theme selector option | `space/150` + `space/600` icon + `space/150` = 6 + 24 + 6 | 36 px |
+| Lesson row in the sidebar | `space/200` + one line of `label/default` + `space/200` | 35.6 px |
+
+All of them are over 24 px. Links in text fall under the "inline" exception.
+
+<Callout variant="recommendation">
+
+Don't create a minimum size token if no component needs it: the system grows with its use cases. Instead, check **the sum** of each control when you design it. That way, if one day you change `space/150` or the icon size, you know which controls to review.
+
+</Callout>
+
+## Text spacing
+
+Some people read better with more space between lines, letters, or words, and they impose it with a style sheet of their own, an extension, or a browser bookmarklet. Criterion 1.4.12 Text Spacing is **level AA** and asks that no content or functionality be lost when the person changes, all at once ([Understanding 1.4.12](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html)):
+
+| Property | Minimum value the person can impose |
+|---|---|
+| Line height | 1.5 times the font size |
+| Space after each paragraph | 2 times the font size |
+| Letter spacing | 0.12 times the font size |
+| Word spacing | 0.16 times the font size |
+
+**The criterion doesn't ask you to use those values.** It asks that your interface hold up when the person imposes them (same source). There are three typical failures: text cut off by the edge of its box, clipped words, and text that overlaps another element.
+
+In [Typography](/primitives/typography#line-height-and-letter-spacing) you saw that DesignToken101 reading text uses a line height of 1.5. It is a good reading decision, but it isn't what meets the criterion. What meets it is the next section.
+
+## Heights that can grow
+
+With more line height and more space between letters, text takes up more room. If the box that contains it has a fixed height, the text is cut off or spills out.
+
+That is why, in DesignToken101, **no component that carries text has a fixed height that clips it**. The height comes from the sum in the previous section: padding plus content. If the content grows, the box grows with it. The two panels that are as tall as the screen, the desktop sidebar and the mobile navigation panel, have their own scroll, so their content isn't lost either. It is one of the rules shared by all the interactive elements of the system.
+
+Tokens help meet that rule, but don't guarantee it: a component can use tokens and still fix its height. 1.4.12 is checked in the browser, by imposing the four values and going through the pages.
+
+<InCode title="Imposing the 1.4.12 values in the browser">
+
+Apply these rules with a user style sheet, an extension, or your browser's developer tools, and go through your pages at several widths. They are the four values of the criterion, with `!important` so that they win over the website's styles (tested in Chromium 141 on 2026-10-05):
+
+```css
+* {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+
+p {
+  margin-block-end: 2em !important;
+}
+```
+
+`em` is relative to the font size of each element, so `0.12em` is 0.12 times its size, as the criterion asks. Look for cut-off text, text overlapping another element, and controls that stop working.
+
+</InCode>
+
+## In Figma
+
+In Figma, a frame with auto layout and the *Hug contents* option is just big enough for its content plus the padding. If the text grows, the frame grows with it ([Figma: Guide to auto layout](https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout)). It is the equivalent of the flexible height in code.
+
+That is why a well-built component in Figma already gives you its size as a sum of tokens: the padding is a spacing variable and the content, an icon or a text style. Look at the height and width of the frame in the properties panel and check that they are over 24 px.
+
+<Takeaways>
+
+## Key takeaways
+
+- Targets measure at least 24 × 24 CSS px at level AA, and their size is the sum of their padding and content tokens.
+- 1.4.12 doesn't ask you for a specific line height: it asks that nothing break when the person increases the spacing.
+- No fixed heights on anything that carries text, in Figma with *Hug contents* and in code with padding and content.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+- [Understanding 1.4.12 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html)
+- [Figma: Guide to auto layout](https://help.figma.com/hc/en-us/articles/360040451373-Guide-to-auto-layout)

@@ -1,0 +1,123 @@
+---
+title: Motion and transparency
+meta_title: "Motion and transparency preferences"
+description: "What criterion 2.3.3 (AAA) asks of animations, how DesignToken101 responds to the prefers-reduced-motion and prefers-reduced-transparency preferences, and why a preference isn't a mode."
+nav_title: Motion and transparency
+lastReviewed: 2026-10-06
+---
+
+Some people ask their system to reduce animations or transparency, and the browser tells the website. The motion tokens and the translucent backgrounds of DesignToken101 have to respond to those preferences. In this lesson you will see what WCAG asks for, what the website does, and why a preference isn't designed as a Figma mode.
+
+**On this page**
+
+- [Motion and 2.3.3](#motion-and-233)
+- [prefers-reduced-motion](#prefers-reduced-motion)
+- [The token stays the same, what changes is whether it applies](#the-token-stays-the-same-what-changes-is-whether-it-applies)
+- [prefers-reduced-transparency](#prefers-reduced-transparency)
+- [An opaque fallback for each transparency](#an-opaque-fallback-for-each-transparency)
+- [How to test it](#how-to-test-it)
+- [Key takeaways](#key-takeaways)
+
+## Motion and 2.3.3
+
+Criterion 2.3.3 Animation from Interactions is **level AAA**: motion animation triggered by an interaction can be disabled, unless it is essential to the functionality or the information ([Understanding 2.3.3](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)).
+
+The guide spells out what motion is: whatever changes the position, size, or shape you perceive. Changes of color or opacity and blurring don't count, unless they change that perception. The reason is vestibular disorders: non-essential motion can cause dizziness, nausea, and headaches (same source).
+
+In DesignToken101 there are three animations, all three with the `duration/200` (200 ms) and `easing/standard` tokens:
+
+| Animation | What changes | Is it motion |
+|---|---|---|
+| Mobile navigation panel | Position: it slides in from the left | Yes |
+| Sidebar sections | Size: they open and close | Yes |
+| "In code" blocks (`InCode`) | Size: they open and close | Yes |
+
+The layer that darkens the page when the panel opens changes its opacity, so it isn't motion.
+
+## prefers-reduced-motion
+
+`prefers-reduced-motion` is the preference with which the browser reports that the person prefers an interface that removes, reduces, or replaces motion animations. It is turned on from the accessibility settings of Windows, macOS, iOS, Android, and GNOME, and has worked in all the major browsers since January 2020 ([MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)).
+
+Technique C39 makes it a sufficient way of meeting 2.3.3, in two ways: removing animations when the preference is `reduce`, or animating only when it is `no-preference` ([C39](https://www.w3.org/WAI/WCAG22/Techniques/css/C39)).
+
+DesignToken101 uses the second: **with no preference, the website animates; with `reduce`, it doesn't**. Checked on the website (headless Chrome 154, 2026-10-05): with `reduce`, the panel, the sidebar sections, and the "In code" blocks have no transition and reach their final state instantly, on opening and on closing. DesignToken101 meets 2.3.3, an AAA criterion: an extra on top of the AA goal.
+
+<InCode title="Animate only with no preference">
+
+In Tailwind CSS, the `motion-safe:` variant applies the class only inside `@media (prefers-reduced-motion: no-preference)` (checked by compiling with Tailwind CSS 4.3.3, 2026-10-06). This is how DesignToken101 animates its sections, with the two motion tokens:
+
+```tsx filename="src/components/Sidebar.tsx (excerpt)"
+'grid motion-safe:transition-[grid-template-rows,visibility] motion-safe:duration-(--t101-duration-200) motion-safe:ease-standard'
+```
+
+Without the preference, the transition lasts `duration/200`. With `reduce`, the class isn't applied and the change is immediate. The mobile panel does the same and, in addition, when the preference is `reduce`, it closes without waiting for an animation that isn't going to happen to finish.
+
+</InCode>
+
+## The token stays the same, what changes is whether it applies
+
+With `reduce`, `duration/200` is still 200 ms. What changes is that the rule that uses it isn't applied. It is an important difference from the modes you saw in [module 5](/modes/what-is-a-mode):
+
+- **A mode changes the value of the token.** In Dark, `color/text/neutral/default` points to another primitive.
+- **A preference like this one changes whether the token is used.** The duration token is the same; the animation either exists or doesn't.
+
+<Callout variant="recommendation">
+
+Don't create a "reduced motion" mode in Figma or a `duration/0` token. The duration is the same, and the decision to animate or not is made by CSS with the person's preference. In DesignToken101, besides, the motion tokens are code tokens, because this website doesn't design animations in Figma ([The complete collection](/primitives/primitives-collection)).
+
+</Callout>
+
+## prefers-reduced-transparency
+
+`prefers-reduced-transparency` reports that the person asked to reduce translucent effects. **It isn't a WCAG criterion.** MDN marks it as experimental and not available in all the major browsers ([MDN: prefers-reduced-transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency)). According to MDN's compatibility data (accessed on 2026-10-05), it works in Chrome and Edge from version 118, in Firefox from 113 if a preference is turned on, and **doesn't work in Safari** ([MDN: compatibility data](https://bcd.developer.mozilla.org/bcd/api/v0/current/css.at-rules.media.prefers-reduced-transparency.json)).
+
+In DesignToken101 it is used by the fixed header, whose background is translucent (`background/neutral/translucent`, with a `blur/300` blur behind). With `reduce`, the background becomes opaque. Checked on the website (headless Chrome 154, 2026-10-05): with the preference, the header background is opaque white in Light and opaque `neutral/950` in Dark; without it, it has the transparency of its token. In Safari, the header stays translucent even if the person asks otherwise, because the browser doesn't report the preference.
+
+## An opaque fallback for each transparency
+
+When the header stops being translucent, it doesn't make up a color: it uses `color/background/neutral/default`, the page background. It is a semantic token that already exists.
+
+<Callout variant="recommendation">
+
+For each token with transparency, decide **which opaque semantic token replaces it** when the person asks for less transparency. In DesignToken101, `background/neutral/translucent` is replaced by `background/neutral/default`. That way the preference doesn't need new tokens, and the contrast of the fallback is already checked: it is the page background.
+
+</Callout>
+
+Respecting this preference is an improvement, not a requirement, and it doesn't reach all browsers. That is why it can't be the only thing that ensures the contrast of what goes on a translucent background. In DesignToken101, the focus ring meets 3:1 on the header also without the preference, thanks to the adjustment of its opacity ([A background that depends on what is underneath](/accessibility/non-text-contrast#a-background-that-depends-on-what-is-underneath)).
+
+<InCode title="The opaque background with the preference">
+
+The header has both background classes. The second uses a Tailwind CSS arbitrary variant that compiles to `@media (prefers-reduced-transparency: reduce)` (checked with Tailwind CSS 4.3.3, 2026-10-06):
+
+```tsx filename="src/components/SiteHeader.tsx (excerpt)"
+className="sticky top-0 z-10 flex items-center justify-between gap-400 border-b-(length:--t101-border-width-100) border-neutral-default bg-neutral-translucent p-400 backdrop-blur-300 [@media(prefers-reduced-transparency:reduce)]:bg-neutral-default"
+```
+
+The classes that matter here are three: `bg-neutral-translucent` (the translucent background), `backdrop-blur-300` (the blur), and the last one, which changes the background to `bg-neutral-default` with the preference.
+
+</InCode>
+
+## How to test it
+
+You don't need to change your system settings. Chrome's developer tools emulate these preferences in the **Rendering** panel: `prefers-reduced-motion` and `prefers-reduced-transparency`, and also `prefers-color-scheme`, `prefers-contrast`, and `forced-colors` ([Chrome DevTools: Emulate CSS media features](https://developer.chrome.com/docs/devtools/rendering/emulate-css)).
+
+Test each animation in your interface with `reduce` and check that it reaches its final state without a transition. Test each translucent background with reduced transparency and check that it switches to its opaque fallback.
+
+<Takeaways>
+
+## Key takeaways
+
+- With `prefers-reduced-motion`, DesignToken101 doesn't animate, and so it meets 2.3.3, an AAA criterion.
+- A preference doesn't change the value of the token, only whether it applies: it isn't a Figma mode.
+- Each token with transparency has an opaque semantic token that replaces it when the person asks for less transparency.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 2.3.3 Animation from Interactions](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html)
+- [C39: Using the CSS prefers-reduced-motion query to prevent motion](https://www.w3.org/WAI/WCAG22/Techniques/css/C39)
+- [MDN: prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion)
+- [MDN: prefers-reduced-transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency)
+- [MDN: compatibility data for prefers-reduced-transparency](https://bcd.developer.mozilla.org/bcd/api/v0/current/css.at-rules.media.prefers-reduced-transparency.json)
+- [Chrome DevTools: Emulate CSS media features](https://developer.chrome.com/docs/devtools/rendering/emulate-css)

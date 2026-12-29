@@ -17,7 +17,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `04-naming` | 7 | 9.100 | Hecho (2026-12-29) |
 | `05-modes` | 7 | 8.500 | Hecho (2026-12-29) |
 | `06-figma-to-code` | 8 | 13.200 | Hecho (2026-12-29, en dos tandas) |
-| `07-accessibility` | 9 | 11.900 | Pendiente (dos tandas: 01 a 05 y 06 a 09) |
+| `07-accessibility` | 9 | 11.900 | Hecho (2026-12-29, en dos tandas) |
 | `08-final-exercise` | 4 | 7.900 | Pendiente |
 | `09-components` | 8 | 9.800 | Pendiente |
 | `10-conclusions` | 2 | 2.600 | Pendiente |
@@ -33,6 +33,7 @@ Anotado para entonces:
 - `ScaleGenerator` enlaza al ancla en español `#el-método` de `/primitives/color-scales`.
 - `tools/figma-to-dtcg.mjs` se descarga con comentarios y mensajes en español: plantear opciones a Oscar.
 - La lección "How this website was made" y el pie enlazan los issues de GitHub, y la plantilla de issue está en español (P25).
+- El selector de idioma vuelve a la cabecera: si marca la opción actual como `ThemeToggle` (V26), suma otro caso de 1.4.1, y "El color no basta" ("Un riesgo aceptado") y "Contraste de lo que no es texto" (fondos del anillo y contenido de la cabecera) hablan solo del tema. Plantear opciones a Oscar.
 
 ## Criterios
 
@@ -209,6 +210,8 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `06-figma-to-code/04`, `05` y `07`, cifras de la salida generada | **Parece un error:** no coinciden entre sí ni con la salida actual. `theme.css` tiene 92 variables en `05`, 94 en la salida de `07` y 2 + 87 = 89 en el párrafo siguiente; `:root` tiene 155 en la tabla de `04` y 162 en `07`. El 2026-12-29, `npm run check:tokens` da 163 en `:root`, 95 variables de tema y 65 archivos. Traducido literal. |
 | `06-figma-to-code/07`, "Qué vigila la comprobación" | "Son ocho grupos de reglas": la comprobación valida además las descripciones de los semánticos (D65), y la salida actual tiene una línea más. Traducido literal. |
 | `06-figma-to-code/05` a `07`, mensajes de los scripts internos | **Pendiente de la fase 2,** junto a `figma-to-dtcg.mjs`: la salida de `npm run check:tokens` y los mensajes citados de `check-tokens.mjs` y `terrazzo.config.mjs` están en español en el código; en la lección inglesa van traducidos. |
+| `07-accessibility/07`, "El movimiento y 2.3.3" | **Desfasado:** dice que hay tres animaciones, todas con `duration/200` y `easing/standard`, pero el resultado desactualizado de "Generar escalas" pulsa con `duration/2000` (C30). No es movimiento (cambia la opacidad), pero su riesgo aceptado (2.2.2 y 1.4.3) no sale en ninguna lección. Traducido literal. |
+| `07-accessibility/08`, "DesignToken101 con colores forzados" | **Parece un error:** dice que el botón principal no tiene borde y que hoy no se usa en ninguna página. Tiene un borde transparente (V42) y se usa en la portada y en las dos herramientas. Traducido literal. |
 
 ## Títulos de módulo y grupos del menú
 
