@@ -59,7 +59,7 @@ Fuera de la primera versión, salvo que Oscar decida otra cosa: el glosario y la
 **Estado:** fusionada en `main` el 2026-12-29 (pull request 1). Detalle en `historial.md`; glosario, anclas y registro de dudas en `proyecto/traduccion-en.md`.
 
 - **Oscar:** revisar `LanguageSwitcher` y los iconos de `ThemeOption` (V80) en TokensDS y publicar la librería con la nota "1.4.0 · Selector de idioma en la cabecera (V78)."
-- **Oscar:** `/design-sync` con la 1.4.0 (V71). La próxima tanda de evaluaciones estaba prevista con esta versión (V67, V73).
+- `/design-sync` con la 1.4.0: hecha (2026-12-29, V71). La próxima tanda de evaluaciones estaba prevista con esta versión (V67, V73).
 - **Sin probar:** Safari, Firefox y lector de pantalla.
 
 ## Contenido

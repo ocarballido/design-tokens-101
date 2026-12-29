@@ -35,7 +35,10 @@ await esbuild.build({
   jsx: 'automatic',
   tsconfig: join(root, 'tsconfig.json'),
   external: ['react', 'react-dom', 'react/jsx-runtime'],
-  alias: { 'next/link': join(root, '.design-sync/pilot/next-link.tsx') },
+  alias: {
+    'next/link': join(root, '.design-sync/pilot/next-link.tsx'),
+    '@/i18n/navigation': join(root, '.design-sync/pilot/next-link.tsx'),
+  },
   define: { 'process.env.NODE_ENV': '"production"' },
   logLevel: 'warning',
 });

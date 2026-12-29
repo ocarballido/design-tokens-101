@@ -1205,6 +1205,12 @@ Al cerrar un bloque de trabajo, cada sesión añade aquí el detalle (con fecha)
 - Comprobar con qué `$type` exporta Figma las variables Number de `font-weight/*` (D04) y qué `colorSpace` escribe en el color.
 - Los estilos de texto no se exportan en DTCG: la fuente es la tabla §8.
 
+### 2026-12-29: `/design-sync` con la 1.4.0 (V71)
+
+- Segunda sincronización con el flujo nuevo, en https://claude.ai/artifact/VNWmTKHtmvB8X63frv96j9: 6 archivos enviados, ninguno borrado, y 26 de 26 iguales al build en la comprobación final. Los cinco componentes no cambian de aspecto (verificados en la anterior) y se dibujan sin errores.
+- `Button` importa `Link` de `@/i18n/navigation` desde V74. El paquete lo sustituye por un `<a>`, como `next/link` (`.design-sync/pilot/build.mjs` y `next-link.tsx`); el componente de la web no cambia.
+- `conventions.md` validada contra el build: las 60 clases, las variables, los componentes y las guías que cita existen.
+
 ## Hallazgos que afectan a otros frentes
 
 - **2026-10-06: P17, publicación (sesión de contenido, para desarrollo y diseño).** La web no se despliega hasta tener el inglés y los módulos 9 y 10. **Para desarrollo:** Oscar dice que hoy el cambio de idioma da error sin la versión en inglés; V02 prevé mostrar el español con un aviso. Conviene reproducirlo y anotar qué pasa (no bloquea nada mientras no se publique). **Reproducido y corregido por la sesión de desarrollo (2026-10-06, V41):** V02 funciona; el "error" es un aviso de React en dev ("1 Issue") al cambiar de idioma, que no depende del inglés, y el cambio de idioma pierde el tema Dark guardado, también en el build. Causa, solución documentada por Next.js (aplicada, V41) y comprobación en Desarrollo → "P17: cambio de idioma reproducido". **Para diseño:** el archivo de referencia y el diseño de partida se publican en Community en el mismo bloque que la web (P16, D37 punto 5); el texto del lienzo está solo en español (D37 punto 6, D38), y con P17 la web saldrá también en inglés: **decidido con P19: el texto del lienzo sigue en español**, sin versión en inglés.
