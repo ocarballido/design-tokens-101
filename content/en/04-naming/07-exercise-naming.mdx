@@ -1,0 +1,156 @@
+---
+title: "Exercise: name your map and create the collections"
+description: Write your naming convention, name each function on your alias map, create the semantic collections in Figma, with alias, scope, description, and code syntax, and create your text styles. It ends by preparing the modes for module 5.
+nav_title: Exercise
+lastReviewed: 2026-10-06
+---
+
+In this exercise you turn your alias map from module 3 into Figma variables. First you write your convention and name each function; then you create the semantic collections with everything each variable needs, and the text styles, the semantic layer of typography. When you finish, your system finally has its two layers in Figma: primitives and semantic tokens.
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Write your convention](#step-1-write-your-convention)
+- [Step 2 Name each function](#step-2-name-each-function)
+- [Step 3 Name the states](#step-3-name-the-states)
+- [Step 4 Review the list of names](#step-4-review-the-list-of-names)
+- [Step 5 Create the collections](#step-5-create-the-collections)
+- [Step 6 Create your text styles](#step-6-create-your-text-styles)
+- [Step 7 Try them in your design](#step-7-try-them-in-your-design)
+- [Step 8 Prepare the modes](#step-8-prepare-the-modes)
+- [Check your collections](#check-your-collections)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- Your alias map from the [module 3 exercise](/relations/exercise-aliases), with each function described in words and its primitive in each mode.
+- Your Figma file with the `Primitives` collection from module 2.
+- The text combinations you grouped in the [module 1 inventory](/fundamentals/exercise-inventory#step-5-group-the-composites).
+- A spreadsheet or a table in any editor.
+- Between 60 and 120 minutes.
+
+## Step 1 Write your convention
+
+Before naming anything, write down in a short document the rules you are going to follow:
+
+- **The order of the levels.** For example, the DesignToken101 one: category / property / role / emphasis / state.
+- **The vocabulary of each level:** which words you use for properties, roles, emphases, and states. Use the ones your design needs, no more.
+- **Where the state goes** when a token needs one ([Where the state goes](/naming/states-in-names#where-the-state-goes)).
+- **How each level is written:** lowercase, whole words, and hyphens within a level.
+- **The CSS prefix**, the namespace each variable will carry in code. DesignToken101 uses `--t101-`. Choose a short one that belongs to your system.
+
+If you follow the course to the letter, copy the convention from [The DesignToken101 convention](/naming/naming-convention). If you change it, note the reason for each change.
+
+## Step 2 Name each function
+
+Add a "Token" column to your map and write the name of each function from its property, role, and emphasis columns:
+
+| Function | Property | Role | Emphasis | Token |
+|---|---|---|---|---|
+| Page background | Background | Neutral | Normal | `color/background/neutral/default` |
+| Background of cards and code blocks | Background | Neutral | Softer | `color/background/neutral/subtle` |
+| Link text | Text | Accent | Normal | `color/text/accent/default` |
+| Main button background | Background | Accent | Stronger | `color/background/accent/strong/default` |
+| Text on the main button | Text | On the accent | Not applicable | `color/text/on-accent` |
+
+Do the same with the size tokens (radii and layout measurements) and with the exceptions you marked in module 3.
+
+If your map has component tokens, name them component / variant / property / state ([Component tokens](/naming/naming-convention#component-tokens)).
+
+## Step 3 Name the states
+
+For each state row on your map (hover, active, selected, focus), apply the two rules in [States in the name](/naming/states-in-names):
+
+- If the token has the default emphasis, the state takes its place: `color/text/accent/hover`.
+- If it has another emphasis, the state goes at its own level, and the resting token takes `/default`: `color/background/accent/strong/hover`.
+
+## Step 4 Review the list of names
+
+Sort the "Token" column alphabetically and review it with these questions:
+
+- Is any name the beginning of another, followed by `/`? For example, `…/strong` and `…/strong/hover`. If so, the first would be both a token and a group: add `/default` to it. When you sort the list, they end up one below the other.
+- Do all levels use words from your vocabulary?
+- Are there uppercase letters, spaces, dots, curly braces, or a `$` at the start of a level?
+- Is there any level that distinguishes nothing? If all the tokens of a role have the same emphasis, consider whether that level is needed.
+
+## Step 5 Create the collections
+
+In your Figma file, create the two semantic collections, each with one mode ([Create the variables in Figma](/naming/create-variables)):
+
+| Collection | Mode | What goes inside |
+|---|---|---|
+| `Semantic color` | Light | The color tokens from your table |
+| `Semantic size` | `Value` | The semantic radii and layout measurements |
+
+For each row of your table, create a variable with:
+
+1. The name from the "Token" column.
+2. The alias to the primitive in the Light column (or the only column, if your design has a single theme). Exceptions take their direct value.
+3. A description with the function. For exceptions, add the reason: "Direct value: a Figma alias can't change the opacity".
+4. The scope of its property.
+5. The Web code syntax, with your prefix: `var(--t101-color-text-accent-default)`.
+6. Visible when publishing.
+
+Don't create the Dark mode or the `Layout` collection yet: they come in the next module.
+
+## Step 6 Create your text styles
+
+Text styles are the semantic layer of typography ([Text styles as a layer](/relations/text-styles)). Start from the text combinations in your inventory: each combination that repeats is a style.
+
+1. **Name it by its role**, not by its size: `heading/1`, `body/default`, `label/default`. Use the roles your design needs, no more.
+2. **Bind its properties to your primitives**, as in [Text styles as a layer](/relations/text-styles#in-figma): family, size, and weight with their variables; line height, as a percentage and without a variable. Size points to its `font-size/*` primitive for now: you will change it to the `Layout` collection in the next module.
+3. **If your design makes part of a paragraph bold**, create a style for that emphasized text, such as `body/strong` ([Text without a style is a hard-coded value](/relations/text-styles#text-without-a-style-is-a-hard-coded-value)).
+
+If you want the DesignToken101 ones, create the ten styles in [The ten styles](/relations/text-styles#the-ten-styles).
+
+## Step 7 Try them in your design
+
+Choose a screen from your design and replace its hard-coded values with the semantic variables and the text styles: the background, the texts, the borders, and a button or two.
+
+While you do it, look at the variable picker. When you choose the color of a text, you should see the `color/text/*` tokens and not the background or border ones. If a token shows up where it shouldn't, check its scope. If you can't find the token you need, a function may be missing from your map: add it with its name and its alias.
+
+## Step 8 Prepare the modes
+
+The Modes and themes module adds modes to your collections ([module 5 exercise](/modes/exercise-modes)). Prepare your map for that moment:
+
+- **Theme.** Check that each color row has its primitive in the Dark column, with the contrast checked. If your design isn't going to have a dark theme, note it: the module will still be useful for the next axis.
+- **Screen width.** Review your design's text styles on desktop and mobile. Note which sizes change from one to the other, and which `font-size/*` primitive each one points to at each width.
+- **What doesn't change.** Mark the collections and tokens that have the same value in every case. In DesignToken101, `Semantic size` doesn't change with the theme or the width.
+
+## Check your collections
+
+Your collections are ready if you can answer yes to these questions:
+
+- Do you have your convention written down, with order, vocabulary, state rule, and CSS prefix?
+- Does each row on your map have its variable, with the name from the table?
+- Is it true that no name is both a token and a group?
+- Is each semantic token an alias of a primitive, except for the exceptions with their reason in the description?
+- Does each variable have a description, the scope of its property, and a code syntax that matches its name?
+- Does each repeated text combination have its style, named by its role and with family, size, and weight bound to variables?
+- When you apply the variables to a screen, does each picker show only the tokens for its property?
+- Does your map have the Dark column and the desktop and mobile text sizes noted?
+
+<Callout variant="recommendation">
+
+Keep the convention where whoever works with the system will find it: on a page of the Figma file or in the system documentation. Whoever adds a token a year from now will have to follow it, and is more likely to do so if they find it.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- You have your naming convention written down, with its order, its vocabulary, and its state rule.
+- You have the semantic collections in Figma, with each variable named, with its alias, scope, and code syntax, and your text styles.
+- Your map is ready for adding the modes in the Modes and themes module.
+
+</Takeaways>
+
+## Sources
+
+Those in the module's lessons. In particular:
+
+- [Design Tokens Format Module 2025.10: Group structure](https://www.designtokens.org/TR/2025.10/format/#group-structure)
+- [Design Tokens Format Module 2025.10: Character restrictions](https://www.designtokens.org/TR/2025.10/format/#character-restrictions)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)

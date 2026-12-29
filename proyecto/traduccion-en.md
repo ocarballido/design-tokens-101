@@ -14,7 +14,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `01-fundamentals` | 5 | 6.500 | Hecho (2026-12-29) |
 | `02-primitives` | 9 | 13.000 | Hecho (2026-12-29, en dos tandas) |
 | `03-relations` | 10 | 11.800 | Hecho (2026-12-29, en dos tandas) |
-| `04-naming` | 7 | 9.100 | Pendiente |
+| `04-naming` | 7 | 9.100 | Hecho (2026-12-29) |
 | `05-modes` | 7 | 8.500 | Pendiente |
 | `06-figma-to-code` | 8 | 13.200 | Pendiente (dos tandas: 01 a 04 y 05 a 08) |
 | `07-accessibility` | 9 | 11.900 | Pendiente (dos tandas: 01 a 05 y 06 a 09) |
@@ -202,6 +202,7 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `03-relations/04`, "Por qué no hay disabled" | "No hay formularios ni botones que dependan de una condición": las herramientas tienen formularios, y la descarga de "Generar escalas" se bloquea con el resultado desactualizado (C27), aunque sin `disabled`. La primera frase (ningún control se desactiva) sigue siendo cierta. Traducido literal. |
 | `03-relations/07`, "Un alias no cambia la opacidad" | "DesignToken101 no tiene tokens de opacidad": existe `opacity/inactive`, solo de código (C27). Probablemente quiere decir "en Figma". Traducido literal. |
 | `03-relations/09`, "Las colecciones de un vistazo" | "Un tamaño de texto por estilo" con 9 variables, pero hay diez estilos: `body/strong` no tiene la suya (usa la de `body/default`). Traducido literal. |
+| `04-naming/03`, "El vocabulario" | Dice que cada nivel admite una lista cerrada, y en la de categorías no están las de los tokens solo de código (`opacity`, `duration`, `breakpoint` y la curva de movimiento). Traducido literal. |
 
 ## Títulos de módulo y grupos del menú
 
