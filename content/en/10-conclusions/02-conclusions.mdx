@@ -1,0 +1,102 @@
+---
+title: Conclusions
+meta_title: "Conclusions of the design tokens course"
+description: "The ideas that run through all of DesignToken101 and how to maintain your token system after the course: adding, changing, and retiring tokens without losing what the system guarantees."
+nav_title: Conclusions
+lastReviewed: 2026-10-08
+---
+
+Each module dealt with one topic, but a few ideas have appeared in all of them. They are the ones worth remembering when the course is far behind and your system has to grow. This page gathers them and ends with what you need to maintain it.
+
+**On this page**
+
+- [One name, from Figma to code](#one-name-from-figma-to-code)
+- [Each token in a single place](#each-token-in-a-single-place)
+- [Function first, then the value](#function-first-then-the-value)
+- [As big as the problem it solves](#as-big-as-the-problem-it-solves)
+- [Nothing counts as good until it is checked](#nothing-counts-as-good-until-it-is-checked)
+- [Tools have limits](#tools-have-limits)
+- [Every decision, with its reason](#every-decision-with-its-reason)
+- [After the course](#after-the-course)
+- [Key takeaways](#key-takeaways)
+
+## One name, from Figma to code
+
+A token is a design decision with a name. That name is what makes it shared: the Figma variable, the DTCG token, the CSS variable, and the Tailwind CSS class are the same decision written in different formats ([What is a token](/fundamentals/what-is-a-token)).
+
+That is why the course has taken so much care with names. The convention is written before creating the variables ([The DesignToken101 convention](/naming/naming-convention)), the name is chosen so that it works in all three formats ([One name in Figma, DTCG, and CSS](/naming/name-constraints)), and the code syntax of each variable is the exact name of its CSS variable. That way, whoever implements finds in the CSS the same variable they see in Dev Mode ([From design to code](/components/design-to-code)).
+
+## Each token in a single place
+
+Each token has a single source. In DesignToken101 it is the Figma variables, except for the tokens Figma can't store the way they are needed, which live in a code file written by hand and documented ([A single source of truth](/fundamentals/source-of-truth), [Code-only tokens](/figma-to-code/code-only-tokens)).
+
+Everything else is generated from that source: the normalized DTCG, the CSS variables, and the Tailwind CSS theme. A generated file isn't edited by hand; you change the source and generate it again ([Check and update](/figma-to-code/check-and-update)).
+
+## Function first, then the value
+
+A primitive says which value it is; a semantic token, what it is used for ([What is a primitive](/primitives/what-is-a-primitive)). The separation has consequences throughout the course:
+
+- When designing you apply the semantic tokens, so a value change is made in one alias and reaches the whole design ([The layers](/relations/layers)).
+- Modes change the primitive each semantic token points to, not the name you apply ([Semantic color tokens](/relations/semantic-color)).
+- Components consume semantic tokens, and a component token is added when a component has to depart from them ([The component layer](/relations/component-tokens)).
+
+## As big as the problem it solves
+
+Tokens are created for the use cases that exist, not for those that might come ([What is DesignToken101](/start-here/what-is-designtoken101)). The course has applied it several times: a new scale step is added when a value repeats ([Spacing](/primitives/spacing)), there are no disabled tokens because nothing is disabled ([States](/relations/states)), and DesignToken101 has no component tokens because no component needs them.
+
+A small system isn't an incomplete system: it is one in which every token has a use or a written reason ([The final check](/final-exercise/final-check)).
+
+## Nothing counts as good until it is checked
+
+The course has checked every value that matters:
+
+- Contrast, pair by pair and mode by mode, on the stored hex ([Text contrast](/accessibility/text-contrast)).
+- That the modes change what they have to change, screen by screen ([Modes exercise](/modes/exercise-modes)).
+- That what is generated matches Figma and the specification, with an automatic check ([Check and update](/figma-to-code/check-and-update)).
+- That no hard-coded value slips into a component ([From variant to class](/components/variants-to-classes)).
+
+An automatic check watches what can be written as a rule, but it doesn't see the design: contrast and the use of each token are still reviewed separately.
+
+## Tools have limits
+
+Figma, DTCG, and Tailwind CSS fit together, but not completely, and the course has said so in each case:
+
+- Figma exports almost DTCG: the aliases to another collection come out resolved and the export needs to be normalized ([Completing the export](/figma-to-code/normalize-the-export)).
+- Figma reads a line height variable as pixels, so line height lives in code ([Simple types](/fundamentals/simple-types)).
+- Text styles aren't exported, and in code their source is the specification ([Text styles in code](/figma-to-code/text-styles-in-code)).
+- The per-property namespaces of the Tailwind CSS theme work, but they aren't documented ([The Tailwind CSS theme](/figma-to-code/tailwind-theme)).
+
+A known and written limit can be watched. One that nobody has noted shows up as an error that is hard to explain.
+
+## Every decision, with its reason
+
+A token system is a set of decisions. The description of each token says what it is for, and the decision log says why the system is like this: what was chosen, which alternatives were ruled out, and why ([Document the system](/final-exercise/document-the-system)). It also keeps the risks you accepted in the accessibility review ([Accessibility exercise](/accessibility/exercise-accessibility)). When the drawing, the specification, and the code don't match, you decide which one rules, record it, and update the others ([From design to code](/components/design-to-code)).
+
+## After the course
+
+Your system is at version 1.0.0. From here on, each change follows the same method:
+
+1. **A new case.** Check whether an existing token solves it. If not, add the token with its name according to the convention, its description, and, if it is a color, its contrast checked in each mode.
+2. **A value that changes.** Change the alias or the value at the source, generate the code again, and check the affected pairs.
+3. **A surplus token.** Mark it as deprecated and delete it in the next major version, when nothing uses it ([Version the system](/final-exercise/version-the-system)).
+4. **In all cases.** Record the decision, publish the corresponding version (PATCH, MINOR, or MAJOR), and update the changelog.
+
+<Callout variant="recommendation">
+
+Go back to the [final check](/final-exercise/final-check) every time you publish a major version. It is the one that finds the unused tokens and the values without a token that pile up over time.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- A token is a decision with a name, and that name travels through Figma, DTCG, CSS, and Tailwind CSS without changing.
+- Each token has a source, a function, and a written reason, and the system grows when a use case appears, not before.
+- What matters is checked, the limits of the tools are noted, and every change is recorded and versioned.
+
+</Takeaways>
+
+## Sources
+
+This page gathers the ideas of the course: the sources of each statement are in the linked lesson and in [Sources consulted](/resources/sources).

@@ -20,7 +20,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `07-accessibility` | 9 | 11.900 | Hecho (2026-12-29, en dos tandas) |
 | `08-final-exercise` | 4 | 7.900 | Hecho (2026-12-29) |
 | `09-components` | 8 | 9.800 | Hecho (2026-12-29) |
-| `10-conclusions` | 2 | 2.600 | Pendiente |
+| `10-conclusions` | 2 | 2.600 | Hecho (2026-12-29) |
 | `98-tools` | 2 | 500 | Pendiente. Con las claves que faltan en `messages/en.json` |
 | `99-resources` | 2 | 1.900 | Pendiente |
 
