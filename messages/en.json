@@ -68,6 +68,10 @@
     "privacyQuestion": "What data do we collect?",
     "privacyLink": "Read the privacy policy"
   },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "The address doesn't exist or has changed. Find the page in the menu or go back to the <home>home page</home>."
+  },
   "Privacy": {
     "title": "Privacy",
     "description": "What we measure about your visits, how we do it without cookies, and what rights you have."

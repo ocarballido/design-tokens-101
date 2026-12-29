@@ -30,13 +30,13 @@ Lee bajo demanda, cuando el trabajo lo pida:
 
 ## Estructura del repositorio
 
-- `content/{locale}/NN-seccion/NN-pagina.mdx`: lecciones (C6). La web se publica solo en español (P24); la parte técnica de idiomas sigue en el código, sin uso.
+- `content/{locale}/NN-seccion/NN-pagina.mdx`: lecciones (C6). El español es la fuente (P29): un cambio en `content/es/` incluye, en el mismo commit, su traducción en `content/en/`, con el glosario y las anclas de `proyecto/traduccion-en.md`, y `npm run check:translation`.
 - `proyecto/`: documentos del proyecto, compartidos entre sesiones (decisiones, estado, historial, especificación).
 - `docs/`: documentación del sistema que propone la guía de ds4agents (P28). ds4agents lo copia literalmente, salvo `inventory.md` y `content/voice-and-tone.md`, a su `docs/sistema/libreria/` (D72): un cambio en `docs/`, fuera de esos dos archivos, incluye avisar a Oscar, en la misma tarea, de que hay que copiarlo a ds4agents.
-- `tools/`: scripts de escalas y contraste (`python3 tools/scales.py`, `python3 tools/semantic.py`) y comprobación del contenido compilado (`npm run build && npm run check:content`).
+- `tools/`: scripts de escalas y contraste (`python3 tools/scales.py`, `python3 tools/semantic.py`) y comprobación del contenido compilado (`npm run build && npm run check:content`) y de la traducción (`npm run check:translation`). GitHub las ejecuta en cada pull request (V77).
 - `tools/scales.mjs`, `tools/figma-to-dtcg.mjs` y `tools/zip.mjs`: la lógica de las herramientas de la web (T22 a T24), en módulos sin dependencias que usan la web y los scripts. `tests/`: sus pruebas (`npm test`, con `node:test`); `tests/fixtures/scales-cases.json` se regenera con `python3 tests/fixtures/scales-cases.py` si cambia el método de `scales.py`.
-- `src/`: la aplicación Next.js. `app/[section]/[lesson]/page.tsx` carga las lecciones (sin segmento de idioma, V45); `lib/content.ts` lee `content/`; `components/`, los componentes; `i18n/`, next-intl; `mdx-components.tsx`, los componentes del MDX.
-- `messages/{locale}.json`: textos de la interfaz (next-intl).
+- `src/`: la aplicación Next.js. `app/[locale]/[section]/[lesson]/page.tsx` carga las lecciones (español sin prefijo en la URL e inglés en `/en`, V74; `proxy.ts` y `i18n/routing.ts`); los enlaces internos usan `Link` de `i18n/navigation`, no el de Next.js; `lib/content.ts` lee `content/`; `components/`, los componentes; `i18n/`, next-intl; `mdx-components.tsx`, los componentes del MDX.
+- `messages/{locale}.json`: textos de la interfaz (next-intl), con las mismas claves en los dos idiomas.
 - `tokens/figma/`: exportación de Figma, sin editar (C10). `tokens/dtcg/`: DTCG normalizado (generado). `tokens/code-only.tokens.json`: tokens solo de código, iguales en todos los modos (desde el 2026-10-04 no hay tokens de código por tema: `overlay` y `translucent` salen de Figma, V31). `tokens/tokens101.resolver.json`: une los modos (V08).
 - `src/styles/tokens.css` y `src/styles/theme.css`: capas 1 y 2 de tokens, **generadas**. No se editan a mano: `npm run tokens` y después `npm run check:tokens` (V12).
 

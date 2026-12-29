@@ -13,7 +13,9 @@
 //      lo que se publica, venga de donde venga (V44).
 //   7. CodePreview (V60): `preview` solo en bloques markdown o md. En otro lenguaje,
 //      tools/rehype-code-meta.mjs no lo aplica; aquí se avisa, para que no se pierda sin decirlo.
-// Solo español y sin prefijo de idioma en la URL (P24, V45): las páginas son /{seccion}/{leccion}.
+//   8. Idiomas (V74): cada página lleva lang en <html>, su URL canónica, hreflang de todos los idiomas y
+//      el selector con el idioma actual marcado; un enlace interno no cambia de idioma.
+// Español sin prefijo en la URL e inglés con /en (V74). La estructura sale de content/es (P29).
 // Uso: npm run build && npm run check:content
 
 import fs from 'node:fs';
@@ -24,7 +26,9 @@ import { PREVIEW_LANGUAGES, hasPreview } from './rehype-code-meta.mjs';
 const ROOT = process.cwd();
 const HTML_DIR = path.join(ROOT, '.next/server/app');
 const CONTENT_DIR = path.join(ROOT, 'content/es');
-const LOCALE = 'es';
+const SITE_URL = 'https://designtokens101.com';
+const PREFIXES = { es: '', en: '/en' };
+const LOCALES = Object.keys(PREFIXES);
 const STATIC_DIR = path.join(ROOT, '.next/static');
 
 if (!fs.existsSync(HTML_DIR)) {
@@ -39,22 +43,22 @@ const decodeEntities = (s) =>
 // Orden esperado: carpetas y archivos ordenados por su prefijo de dos cifras, sin el prefijo.
 const byPrefix = (names) =>
   names.filter((n) => /^\d{2}-/.test(n)).sort((a, b) => Number(a.slice(0, 2)) - Number(b.slice(0, 2)));
-const expected = byPrefix(fs.readdirSync(CONTENT_DIR)).flatMap((section) =>
+const paths = byPrefix(fs.readdirSync(CONTENT_DIR)).flatMap((section) =>
   byPrefix(fs.readdirSync(path.join(CONTENT_DIR, section)).filter((f) => f.endsWith('.mdx'))).map(
     (file) => `/${section.slice(3)}/${file.slice(3, -'.mdx'.length)}`,
   ),
 );
 
 // Separadores de meta.json raíz.
-const groupLabels = () => {
-  const file = path.join(ROOT, 'content', LOCALE, 'meta.json');
+const groupLabels = (locale) => {
+  const file = path.join(ROOT, 'content', locale, 'meta.json');
   return JSON.parse(fs.readFileSync(file, 'utf8')).pages.map((p) => /^---(.+)---$/.exec(p)?.[1].trim()).filter(Boolean);
 };
 
 // C19, V40: número de cada sección en el orden de meta.json, sacado del prefijo de su carpeta
 // ("-" = sin número: prefijo de 90 o más, secciones de referencia).
-const sectionNumbers = () => {
-  const file = path.join(ROOT, 'content', LOCALE, 'meta.json');
+const sectionNumbers = (locale) => {
+  const file = path.join(ROOT, 'content', locale, 'meta.json');
   return JSON.parse(fs.readFileSync(file, 'utf8'))
     .pages.filter((p) => !/^---(.+)---$/.test(p))
     .map((p) => (Number(p.slice(0, 2)) >= 90 ? '-' : String(Number(p.slice(0, 2)))));
@@ -63,12 +67,12 @@ const sectionNumbers = () => {
 let anchorCount = 0;
 let accentedCount = 0;
 
-{
+for (const locale of LOCALES) {
+  const expected = paths.map((href) => `${PREFIXES[locale]}${href}`);
   const pages = new Set(expected);
 
-  for (const href of expected) {
-    const file = path.join(HTML_DIR, `${href.slice(1)}.html`);
-    const page = href;
+  for (const [index, page] of expected.entries()) {
+    const file = path.join(HTML_DIR, locale, `${paths[index].slice(1)}.html`);
     if (!fs.existsSync(file)) {
       errors.push(`${page}: no se generó la página`);
       continue;
@@ -101,7 +105,7 @@ let accentedCount = 0;
       // 4. Grupos
       const groups = [...nav[1].matchAll(/<div role="group" aria-labelledby="([^"]+)"[^>]*>\s*<p id="([^"]+)"[^>]*>([^<]*)<\/p>/g)];
       const labels = groups.map((m) => decodeEntities(m[3]));
-      if (labels.join() !== groupLabels().join()) {
+      if (labels.join() !== groupLabels(locale).join()) {
         errors.push(`${page}: grupos del sidebar inesperados: ${labels.join(', ') || 'ninguno'}`);
       }
       if (groups.some((m) => m[1] !== m[2])) errors.push(`${page}: un grupo del sidebar no apunta a su etiqueta`);
@@ -109,15 +113,29 @@ let accentedCount = 0;
       const numbers = [...nav[1].matchAll(/<button[^>]*aria-expanded[^>]*>([\s\S]*?)<\/button>/g)].map(
         (m) => /<span[^>]*data-section-number[^>]*>([^<]*)<\/span>/.exec(m[1])?.[1] ?? '-',
       );
-      if (numbers.join() !== sectionNumbers().join()) {
-        errors.push(`${page}: números de sección inesperados: ${numbers.join(', ')} (se esperaba ${sectionNumbers().join(', ')})`);
+      if (numbers.join() !== sectionNumbers(locale).join()) {
+        errors.push(`${page}: números de sección inesperados: ${numbers.join(', ')} (se esperaba ${sectionNumbers(locale).join(', ')})`);
       }
     }
 
     // 3. Enlaces internos del contenido
     const article = /<article[\s\S]*<\/article>/.exec(html)?.[0] ?? '';
     for (const [, target] of article.matchAll(/href="(\/[^"#]*)(?:#[^"]*)?"/g)) {
-      if (!pages.has(target)) errors.push(`${page}: enlace interno roto ${target}`);
+      if (!pages.has(target)) errors.push(`${page}: enlace interno roto o en otro idioma ${target}`);
+    }
+
+    // 8. Idiomas (V74)
+    if (!new RegExp(`<html[^>]*\\slang="${locale}"`).test(html)) errors.push(`${page}: <html> sin lang="${locale}"`);
+    if (!html.includes(`<link rel="canonical" href="${SITE_URL}${page}"/>`)) errors.push(`${page}: URL canónica inesperada`);
+    for (const [language, prefix] of [...Object.entries(PREFIXES), ['x-default', PREFIXES.es]]) {
+      const link = `<link rel="alternate" hrefLang="${language}" href="${SITE_URL}${prefix}${paths[index]}"/>`;
+      if (!html.includes(link)) errors.push(`${page}: falta el hreflang ${language}`);
+    }
+    const header = /<header[\s\S]*?<\/header>/.exec(html)?.[0] ?? '';
+    for (const other of LOCALES) {
+      const link = [...header.matchAll(/<a [^>]*>/g)].map((m) => m[0]).find((tag) => tag.includes(` lang="${other}"`));
+      if (!link?.includes(`href="${PREFIXES[other]}${paths[index]}"`)) errors.push(`${page}: el selector no lleva a la misma página en ${other}`);
+      else if (link.includes('aria-current="true"') !== (other === locale)) errors.push(`${page}: idioma actual mal marcado en el selector`);
     }
   }
 }
@@ -165,13 +183,15 @@ for (const file of mdxFiles) {
     });
 }
 
-console.log(`Páginas: ${expected.length} (${LOCALE}, sin prefijo de idioma)`);
+console.log(`Páginas: ${paths.length} por idioma (${LOCALES.join(', ')})`);
 console.log(`CSS generado: ${cssFiles.length} archivo(s) · ${cssArbitrary.size} clases con corchetes (${[...cssArbitrary].filter((c) => c in ARBITRARY_ALLOWED).length} excepciones)`);
 console.log(`Bloques con preview (CodePreview): ${previewCount}`);
 console.log(`Anclas comprobadas: ${anchorCount} (${accentedCount} con tildes u otros caracteres no ASCII)`);
-console.log(`Grupos del sidebar (es): ${groupLabels().join(', ')}`);
-console.log(`Números de sección (es, "-" sin número): ${sectionNumbers().join(', ')}`);
-console.log(`Orden esperado del sidebar:\n  ${expected.join('\n  ')}`);
+for (const locale of LOCALES) {
+  console.log(`Grupos del sidebar (${locale}): ${groupLabels(locale).join(', ')}`);
+  console.log(`Números de sección (${locale}, "-" sin número): ${sectionNumbers(locale).join(', ')}`);
+}
+console.log(`Orden esperado del sidebar:\n  ${paths.join('\n  ')}`);
 
 if (errors.length) {
   console.error(`\n${errors.length} error(es):\n- ${errors.join('\n- ')}`);

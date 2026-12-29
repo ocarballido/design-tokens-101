@@ -99,6 +99,29 @@ test('el script descargable con las decisiones del usuario resuelve lo mismo', a
   assert.deepEqual(mod.SCOPE_TYPES, map);
 });
 
+test('el script descargado en inglés: mensajes, nota y clave sin scopes en inglés', async () => {
+  const source = fs.readFileSync(path.join(root, 'tools/figma-to-dtcg.mjs'), 'utf8');
+  const map = { ...SCOPE_TYPES, number: { ...SCOPE_TYPES.number, '(sin scopes)': 'number' } };
+  const written = withScopeTypes(source, map, 'en');
+  const block = /\/\/ <scope-types>[\s\S]*?\/\/ <\/scope-types>/.exec(written)[0];
+  assert.match(block, /For each Figma type/);
+  assert.match(block, /'\(no scopes\)': 'number'/);
+  assert.doesNotMatch(block, /sin scopes|[áéíóúñ]/);
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'dt101-')), 'figma-to-dtcg.mjs');
+  fs.writeFileSync(tmp, written);
+  const mod = await import(pathToFileURL(tmp).href);
+  assert.equal(mod.LANG, 'en');
+  const { count, unresolved } = mod.normalize(file({ n: token('number', 2, []), s: token('string', 'x', []) }));
+  assert.equal(count.number, 1); // '(no scopes)' decide igual que '(sin scopes)'
+  assert.match(mod.problems({ unresolved, missingRefs: [] }), /^Tokens without a decided DTCG type:\n- string without scopes: 1 token \(s\)/);
+  assert.match(mod.summary(count), /^tokens\/dtcg: 1 files/);
+});
+
+test('en español, la descarga del repositorio no cambia nada', () => {
+  const source = fs.readFileSync(path.join(root, 'tools/figma-to-dtcg.mjs'), 'utf8');
+  assert.equal(withScopeTypes(source, SCOPE_TYPES, 'es'), source);
+});
+
 test('una variable en varios modos cuenta una vez en las decisiones', () => {
   const file = (mode) => ({
     path: `Prueba/${mode}.tokens.json`,

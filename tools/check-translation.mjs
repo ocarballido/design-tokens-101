@@ -92,8 +92,8 @@ const info = (text) =>
     /^[\w./-]+\.\w+(?: |$)/.test(name) ? `filename=${(FILES[name] ?? name).replace(/ y /g, ' and ').replace(/ \(([^)]+)\)$/, (m, notes) => ` (${notes.split(', ').map((note) => NOTES[note] ?? note).join(', ')})`)}` : 'filename=texto',
   );
 const listItems = (text) => all(text, /^\s*(?:[-*]|\d+\.) /gm).map((item) => item.trim());
-// En español el signo % va separado (150 %) y en inglés no.
-const inlineCode = (text) => all(text, /`([^`\n]+)`/g).map((code) => code.replace(/(\d) %/g, '$1%'));
+// En español el signo % va separado (150 %) y en inglés no. --lang en solo está en inglés (V76).
+const inlineCode = (text) => all(text, /`([^`\n]+)`/g).map((code) => code.replace(/(\d) %/g, '$1%').replace(/ ?--lang en$/, '')).filter(Boolean);
 const numbers = (text) => all(text.replace(URLS, '').replace(/(\d)[.,](?=\d{3}\b)/g, '$1'), /\d+(?:[.,]\d+)*/g).map((n) => n.replace(',', '.'));
 const SPANISH = /[áéíóúüñÁÉÍÓÚÑ¿¡«»]|(?<![\w/.#-])(?:el|la|los|las|un|una|del|al|que|con|para|por|se|es|en|de|si|sin|cuando|como|más|página|módulo|lección|sí)(?![\w/-]|\.\w)/i;
 const SPANISH_Y = /(?<![\w/.#-])y(?![\w/-]|\.\w)/; // en minúscula: "use Y" es inglés
@@ -173,7 +173,7 @@ for (const chapter of chapters) {
     same('negritas', all(es.text, /\*\*[^*]+\*\*/g).map(() => '**'), all(en.text, /\*\*[^*]+\*\*/g).map(() => '**'), page, warnings);
 
     source.split('\n').forEach((line, i) => {
-      const clean = line.replace(URLS, '').replace(/Cubic Bézier|'\(sin scopes\)'/g, ''); // término en inglés con tilde y texto literal del script (fase 2)
+      const clean = line.replace(URLS, '').replace(/Cubic Bézier|--lang en/g, ''); // término en inglés con tilde y opción del script (V76)
       if (SPANISH.test(clean) || SPANISH_Y.test(clean)) errors.push(`${page}:${i + 1}: posible resto en español: ${line.trim()}`);
       if (line.includes('—')) errors.push(`${page}:${i + 1}: guion largo`);
     });

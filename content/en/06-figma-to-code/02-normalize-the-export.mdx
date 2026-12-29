@@ -152,7 +152,7 @@ export const SCOPE_TYPES = {
 // The type decided for these scopes, or null if there is no decision.
 export function typeFor(type, scopes, map = SCOPE_TYPES) {
   const byScope = map[type] ?? {};
-  const key = scopeKey(scopes); // 'GAP', 'FONT_STYLE+GAP' or '(sin scopes)'
+  const key = scopeKey(scopes); // 'GAP', 'FONT_STYLE+GAP' or '(no scopes)'
   if (key in byScope) return byScope[key];
   const types = [...new Set(scopes.map((scope) => byScope[scope]).filter(Boolean))];
   return types.length === 1 && !scopes.includes('ALL_SCOPES') ? types[0] : null;
@@ -163,10 +163,10 @@ With the type decided, each token gets the changes from this lesson: the unit on
 
 In addition, the script removes the `$extensions` at the root of each file (the mode name) and keeps that of each token. The Format Module asks tools to preserve the extensions they don't know ([Format Module: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)).
 
-To run it, from the project root:
+To run it, from the project root (`--lang en` gives the messages in English; without it, the script in the repository writes them in Spanish):
 
 ```bash
-node tools/figma-to-dtcg.mjs
+node tools/figma-to-dtcg.mjs --lang en
 ```
 
 With the DesignToken101 export it writes 6 files and this summary (checked on 2026-10-08 with Node.js 22.22.0; the project uses Node.js 24):

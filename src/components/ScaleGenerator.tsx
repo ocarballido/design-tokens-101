@@ -1,7 +1,7 @@
 'use client';
 
 import { Download, Link as LinkIcon } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   STEPS,
@@ -67,14 +67,14 @@ import { download } from '@/lib/download';
 //   los eligió) y el botón secundario copia el enlace de los ajustes generados.
 
 const LESSON = '/primitives/color-scales';
-const METHOD = `${LESSON}#el-método`;
+// V74: el ancla sale del encabezado de la lección en cada idioma (proyecto/traduccion-en.md).
+const METHOD = { es: `${LESSON}#el-método`, en: `${LESSON}#the-method` };
 const CURVES = Object.keys(TW_CURVES);
 // Escala fija del eje de ChromaChart: el mayor C de las 17 curvas (§5.8).
 const MAX_CHROMA = Math.max(...Object.values(TW_CURVES).flatMap((curve) => curve.map(([, c]) => c)));
 const COPIED_MS = 2000;
 const WHITE = [1, 1, 1];
 
-const decimal = (value: number) => String(value).replace('.', ',');
 const exportId = (scale: string, step: number) => `export-${scale}-${step}`;
 
 type Field = 'color' | 'name';
@@ -82,6 +82,7 @@ type Field = 'color' | 'name';
 export function ScaleGenerator() {
   const t = useTranslations('ToolScales');
   const format = useFormatter();
+  const locale = useLocale();
 
   const [text, setText] = useState({ color: DEFAULTS.color, name: '' });
   // Último color válido del campo: de él salen las propuestas mientras el campo no es válido.
@@ -370,7 +371,7 @@ export function ScaleGenerator() {
                 className="h-600 min-w-0 flex-1 cursor-pointer range-tint"
               />
               <output htmlFor="scale-tint" className="min-w-1200 type-body-default text-neutral-default tabular-nums">
-                {decimal(tint)}
+                {format.number(tint)}
               </output>
             </div>
           </div>
@@ -393,7 +394,7 @@ export function ScaleGenerator() {
               highlight={chartInput.anchorStep}
               highlightLabel={t('yourColor')}
               highlightColor={chartInput.hex}
-              caption={t.rich('chartCaption', { curve, link: (chunks) => <TextLink href={METHOD}>{chunks}</TextLink> })}
+              caption={t.rich('chartCaption', { curve, link: (chunks) => <TextLink href={METHOD[locale]}>{chunks}</TextLink> })}
             />
           </div>
           <div className="flex flex-col">
@@ -431,7 +432,7 @@ export function ScaleGenerator() {
                 {t('result')}
               </Heading2>
               <p className="type-body-small text-neutral-subtle">
-                {t.rich('resultSummary', { code: () => <Code>{result.color}</Code>, tint: decimal(result.tint), curve: result.curve })}
+                {t.rich('resultSummary', { code: () => <Code>{result.color}</Code>, tint: format.number(result.tint), curve: result.curve })}
               </p>
             </div>
             {/* C30: pulsa todo lo que hay debajo del resumen; el título y el resumen no (el aviso está en Entrada, V54). */}

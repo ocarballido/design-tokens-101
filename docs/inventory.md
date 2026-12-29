@@ -43,7 +43,7 @@ Las descripciones de Figma ya dicen qué propiedades son solo de Figma (`state`,
 
 | Patrón | Figma | Código | Diferencia |
 |---|---|---|---|
-| Página de la guía | Marcos "Lesson · Desktop/Mobile · Light/Dark" y "Menu open" en Templates (35:843, 35:1479, 52:487, 52:688, 55:699, 55:833) | `src/app/[section]/[lesson]/page.tsx` con LessonHeader, Prose, Takeaways y PageNav | Nombre ("Lesson") y contenido de ejemplo de designtokens101 ("DesignToken101 es un curso…") |
+| Página de la guía | Marcos "Lesson · Desktop/Mobile · Light/Dark" y "Menu open" en Templates (35:843, 35:1479, 52:487, 52:688, 55:699, 55:833) | `src/app/[locale]/[section]/[lesson]/page.tsx` con LessonHeader, Prose, Takeaways y PageNav | Nombre ("Lesson") y contenido de ejemplo de designtokens101 ("DesignToken101 es un curso…") |
 | Lista de comprobación | No existe en Templates (comprobado el 2026-10-21, ver nota) | Páginas `NN-checklist.mdx` de ds4agents, sin componente propio | Solo en código |
 
 Nota: comprobado con la API de plugins (solo lectura) el 2026-10-21. Templates (35:842) tiene 24 marcos de primer nivel: Lesson (6), Home (4) con sus dos imágenes isométricas, `Flow: methodology`, Generate scales (5), Normalize export (5) y "Frame 2" (147:6028, 1200 × 630, solo una imagen: parece la de compartir, sin nombre propio). Ningún nodo con "check", "comprob" o "lista" en el nombre salvo los iconos `li:check` y las casillas de las tablas de Generate scales.

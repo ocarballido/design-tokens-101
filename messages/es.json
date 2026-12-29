@@ -68,6 +68,10 @@
     "privacyQuestion": "¿Qué datos recogemos?",
     "privacyLink": "Lee la política de privacidad"
   },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "text": "La dirección no existe o ha cambiado. Busca la página en el menú o vuelve al <home>inicio</home>."
+  },
   "Privacy": {
     "title": "Privacidad",
     "description": "Qué medimos de tus visitas, cómo lo hacemos sin cookies y qué derechos tienes."

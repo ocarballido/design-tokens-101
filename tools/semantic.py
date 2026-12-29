@@ -63,6 +63,9 @@ P=[
  ('color/border/focus','color/background/neutral/subtle',3,'1.4.11','',None),
  # Anillo de foco frente a los demás fondos donde hay controles (investigacion-modulo-7.md §5)
  ('color/border/focus','color/background/neutral/strong',3,'1.4.11','selectores de idioma y tema (§4.4, §4.5)',(3.05,8.28)),
+ # V75: borde de la opción actual de LanguageSwitcher (§4.4)
+ ('color/border/accent/strong','color/background/neutral/strong',3,'1.4.11','opción actual de LanguageSwitcher frente al grupo (§4.4)',(3.05,8.28)),
+ ('color/border/accent/strong','color/background/neutral/default',3,'1.4.11','opción actual de LanguageSwitcher frente al recuadro (§4.4)',(3.33,10.92)),
  ('color/border/focus','color/background/info/subtle',3,'1.4.11','enlace dentro de un Callout note',(3.06,8.09)),
  ('color/border/focus','color/background/warning/subtle',3,'1.4.11','enlace dentro de un Callout warning',(3.22,8.21)),
  ('color/border/focus','color/background/accent/subtle',3,'1.4.11','enlace dentro de un Callout recommendation',(3.18,8.30)),

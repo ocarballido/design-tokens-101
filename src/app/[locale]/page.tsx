@@ -1,8 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Button } from '@/components/Button';
-import { LOCALE } from '@/i18n/request';
 import { getLessons, lessonHref } from '@/lib/content';
 import { pageMetadata } from '@/lib/metadata';
 
@@ -12,12 +11,12 @@ import { pageMetadata } from '@/lib/metadata';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Home');
-  return pageMetadata({ title: t('metaTitle'), description: t('metaDescription'), path: '/' });
+  return pageMetadata({ title: t('metaTitle'), description: t('metaDescription'), path: '/', locale: await getLocale() });
 }
 
 export default async function Home() {
   const t = await getTranslations('Home');
-  const [first] = getLessons(LOCALE);
+  const [first] = getLessons(await getLocale());
 
   return (
     // V48: centrada en vertical en main (my-auto en la columna flex del layout).

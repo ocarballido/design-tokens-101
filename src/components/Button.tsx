@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 
 // Anatomía: proyecto/componentes-v1.md §2.2. Con `href` es un enlace; sin él, un <button> (D15).

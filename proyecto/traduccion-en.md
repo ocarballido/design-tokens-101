@@ -26,15 +26,16 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 
 ## Publicación (fase 2)
 
-Pendiente, al terminar los módulos: rutas `/en`, selector de idioma, privacidad, 404, metadatos, sitemap y comprobaciones. Mientras tanto, la web sigue solo en español y nada de `content/en/` se publica.
+Hecha en la rama `feat/en` el 2026-12-29 (V74 a V77): rutas `/en`, selector de idioma, privacidad, 404, metadatos, sitemap, script en dos idiomas y comprobaciones.
 
-Anotado para entonces:
+- Un cambio en una lección en español incluye, en el mismo commit, el de su traducción y, si cambia un encabezado, la tabla de anclas de este documento.
+- Un cambio en `privacy.es.mdx` se traduce en `privacy.en.mdx` (`src/app/[locale]/privacy/`). `check:translation` no compara esas dos páginas.
+- "Figma files" en inglés tiene una frase más que en español: el texto del lienzo y las descripciones del archivo de Figma están en español (P19).
+- En inglés, los comandos que ejecutan `tools/figma-to-dtcg.mjs` llevan `--lang en` (V76).
 
-- `ScaleGenerator` enlaza al ancla en español `#el-método` de `/primitives/color-scales`.
-- `tools/figma-to-dtcg.mjs` se descarga con comentarios y mensajes en español: plantear opciones a Oscar.
-- La lección "How this website was made" y el pie enlazan los issues de GitHub, y la plantilla de issue está en español (P25).
-- "Document the system" enlaza `proyecto/decisiones.md`, que está en español: decidir si se avisa en el enlace.
-- El selector de idioma vuelve a la cabecera: si marca la opción actual como `ThemeToggle` (V26), suma otro caso de 1.4.1, y "El color no basta" ("Un riesgo aceptado") y "Contraste de lo que no es texto" (fondos del anillo y contenido de la cabecera) hablan solo del tema. Plantear opciones a Oscar.
+Sin decidir:
+
+- La plantilla de issue de GitHub está solo en español (P25), y la lección "How this website was made" y el pie en inglés llevan allí.
 
 ## Criterios
 
@@ -206,11 +207,11 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `03-relations/09`, "Las colecciones de un vistazo" | "Un tamaño de texto por estilo" con 9 variables, pero hay diez estilos: `body/strong` no tiene la suya (usa la de `body/default`). Traducido literal. |
 | `04-naming/03`, "El vocabulario" | Dice que cada nivel admite una lista cerrada, y en la de categorías no están las de los tokens solo de código (`opacity`, `duration`, `breakpoint` y la curva de movimiento). Traducido literal. |
 | `05-modes/04`, "Crear la colección Layout" | **Parece un error:** dice "aunque cinco valgan lo mismo en los dos modos", y en la tabla son seis (`heading/4`, `body/default`, `body/small`, `label/default`, `caption/default` y `code/default`). Traducido literal ("five"). |
-| `06-figma-to-code/02`, "Detenerse antes que adivinar" e "El script de normalización" | **Pendiente de la fase 2:** los dos bloques `txt` son la salida real de `tools/figma-to-dtcg.mjs`, que hoy está en español; en inglés van traducidos, así que solo serán exactos si el script pasa a tener mensajes en inglés. El comentario del bloque `js` conserva `'(sin scopes)'`, que es un texto literal del script. Revisar al decidir qué se hace con él. |
+| `06-figma-to-code/02`, "Detenerse antes que adivinar" e "El script de normalización" | **Resuelta (V76):** el script tiene mensajes en los dos idiomas; los dos bloques `txt` en inglés son la salida de `--lang en`, y la clave es `'(no scopes)'`. |
 | `06-figma-to-code/02` y `03`, textos dentro de bloques de código | Las `$description` y los comentarios que citan los bloques (`Texto principal`, `Solo código (D01)…`) están en español en los archivos reales y en el CSS generado. Traducidos en el texto inglés, como las descripciones de Figma. |
 | `06-figma-to-code/04`, `05` y `07`, cifras de la salida generada | **Parece un error:** no coinciden entre sí ni con la salida actual. `theme.css` tiene 92 variables en `05`, 94 en la salida de `07` y 2 + 87 = 89 en el párrafo siguiente; `:root` tiene 155 en la tabla de `04` y 162 en `07`. El 2026-12-29, `npm run check:tokens` da 163 en `:root`, 95 variables de tema y 65 archivos. Traducido literal. |
 | `06-figma-to-code/07`, "Qué vigila la comprobación" | "Son ocho grupos de reglas": la comprobación valida además las descripciones de los semánticos (D65), y la salida actual tiene una línea más. Traducido literal. |
-| `06-figma-to-code/05` a `07`, mensajes de los scripts internos | **Pendiente de la fase 2,** junto a `figma-to-dtcg.mjs`: la salida de `npm run check:tokens` y los mensajes citados de `check-tokens.mjs` y `terrazzo.config.mjs` están en español en el código; en la lección inglesa van traducidos. |
+| `06-figma-to-code/05` a `07`, mensajes de los scripts internos | **Decidida (V76):** los scripts internos siguen en español. La salida de `npm run check:tokens` y los mensajes citados de `check-tokens.mjs` y `terrazzo.config.mjs` están en español en el código; en la lección inglesa van traducidos. |
 | `07-accessibility/07`, "El movimiento y 2.3.3" | **Desfasado:** dice que hay tres animaciones, todas con `duration/200` y `easing/standard`, pero el resultado desactualizado de "Generar escalas" pulsa con `duration/2000` (C30). No es movimiento (cambia la opacidad), pero su riesgo aceptado (2.2.2 y 1.4.3) no sale en ninguna lección. Traducido literal. |
 | `07-accessibility/08`, "DesignToken101 con colores forzados" | **Parece un error:** dice que el botón principal no tiene borde y que hoy no se usa en ninguna página. Tiene un borde transparente (V42) y se usa en la portada y en las dos herramientas. Traducido literal. |
 | `08-final-exercise/02`, "La API pública de un sistema de tokens" | **Desfasado:** la API pública de DesignToken101 son solo los nombres (S36); desde 1.3.0 incluye también componentes, props y reglas (D78). Ya estaba en `estado.md`. La misma frase sale en `10-conclusions/01`. Traducido literal. |
