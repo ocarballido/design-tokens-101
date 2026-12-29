@@ -326,7 +326,7 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | V68 | CodePreview pasa a `stable`: texto `text/neutral/default` en `hover` y `active` de la pestaña no actual (D12, como `ThemeToggle`; 9,84:1 en Dark) en código y en TokensDS, y código en línea de la vista previa con `Code` (en Figma, sin fondo). | Cerrada | 2026-11-02 |
 | V69 | Vercel Web Analytics en el layout raíz (solo visitas, activado sin esperar a Vercel), página `/privacy` fuera de `content/` con los issues de GitHub como canal de contacto, y tercer párrafo en `SiteFooter` con el patrón de P25 (TokensDS, §4.8 y código; G42 de ds4agents). | Cerrada | 2026-11-19 |
 | V70 | Sistema 1.3.1 (PATCH) con V64, V68 y V69; TokensDS se publica con la nota "1.3.1". | Cerrada | 2026-11-19 |
-| V71 | `/design-sync` publica directamente en Claude: el repositorio es la única fuente y el sistema de Claude no se edita a mano. No se borra el sistema en Claude para volver a moverlo. Primera sincronización con el flujo nuevo, pendiente (precisa D76; G43 de ds4agents). | Cerrada | 2026-12-29 |
+| V71 | `/design-sync` publica directamente en Claude: el repositorio es la única fuente y el sistema de Claude no se edita a mano. No se borra el sistema en Claude para volver a moverlo. Primera sincronización con el flujo nuevo, hecha el 2026-12-29 (precisa D76; G43 de ds4agents). | Cerrada | 2026-12-29 |
 | V72 | Las guidelines de TokensDS se suben con el servidor MCP de Figma desde `npm run docs:figma`; Oscar revisa y publica la librería (G45 de ds4agents). | Cerrada | 2026-12-29 |
 | V73 | La próxima tanda de evaluaciones repite cada tarea sin la capa de agente, como línea de base (precisa D79 y V67; G46 de ds4agents). | Cerrada | 2026-12-29 |
 
