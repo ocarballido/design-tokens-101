@@ -1,0 +1,163 @@
+---
+title: Version the system
+meta_title: "Version a token system"
+description: "How a token system is numbered: what its public API is, which change is PATCH, MINOR, or MAJOR, when 1.0.0 arrives, how a token is deprecated, and what goes into the changelog. And what Figma offers for publishing a version."
+nav_title: Version the system
+lastReviewed: 2026-10-06
+---
+
+A token system keeps changing after you finish it: a new case appears, a contrast falls short, a name turns out too narrow. Whoever uses the system needs to know, before accepting a change, whether it is going to break anything. That is what a version number is for. In this lesson you will see how that number is decided and where it is written down.
+
+**On this page**
+
+- [Why a number](#why-a-number)
+- [The public API of a token system](#the-public-api-of-a-token-system)
+- [Which change is which](#which-change-is-which)
+- [Before and after 1.0.0](#before-and-after-100)
+- [Deprecate a token](#deprecate-a-token)
+- [The changelog](#the-changelog)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## Why a number
+
+What the source says: Figma's design systems course recommends that each version have its entry in a changelog, with what is new, what changes, and what is fixed, and a number with the Major.Minor.Patch pattern. It also recommends not publishing so often that whoever uses the system is overwhelmed, and giving them time to adopt the changes ([Figma: Lesson 4, Document and manage your system](https://help.figma.com/hc/en-us/articles/14552804059927-Lesson-4-Document-and-manage-your-system)).
+
+That pattern is the one of **Semantic Versioning** (SemVer), a public specification for numbering versions ([Semantic Versioning 2.0.0](https://semver.org/)). Each number tells something to whoever receives the change:
+
+- **MAJOR**: there are incompatible changes. You may have to touch your design or your code.
+- **MINOR**: there is something new, compatible with what you already use.
+- **PATCH**: there are compatible fixes.
+
+## The public API of a token system
+
+What the source says: SemVer requires declaring a **public API**, in the code itself or in the documentation. The number changes according to how that API changes ([Semantic Versioning 2.0.0](https://semver.org/)).
+
+SemVer was written for software, so it doesn't say what the API of a token system is. What DesignToken101 considers its public API (S36):
+
+- The **names of the published variables** in Figma: what the design has bound.
+- The **names of the CSS variables**: what the code uses in `var()`.
+- The **layer 2 classes**, if there is code: `bg-neutral-default`, `p-400`…
+
+The values aren't part of the API. Whoever uses `color/text/neutral/default` doesn't depend on it being `#101A15`, but on it being the main text. That is why the value can change without breaking anything, and the name can't.
+
+## Which change is which
+
+With that API, each type of change has its number:
+
+| Change | Number | Why | DesignToken101 example |
+|---|---|---|---|
+| Change a value or an alias, without changing names | PATCH | Whoever uses the token doesn't have to do anything | `translucent` from 90% to 96% in Light, so that the focus ring reaches 3:1 (S35) |
+| Add a token, a mode, or a text style | MINOR | What already existed stays the same | The hover and active tokens of controls (D12) |
+| Mark a token as deprecated | MINOR | It keeps working; it warns that it is going to disappear | DesignToken101 hasn't had any |
+| Delete or rename a published token | MAJOR | What used it stops working | DesignToken101 hasn't had any |
+
+What the source says about deleting and renaming:
+
+- **Delete.** When you delete a variable in Figma, the properties that used it are no longer connected to it ([Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)). In code, if a `var()` points to a variable that doesn't exist and has no fallback, the property is treated as if it were `unset`: the token's color or size disappears without raising an error ([MDN: var()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/var)).
+- **Rename.** In Figma, renaming a variable keeps the aliases and the bindings in the design, but the code syntax doesn't change by itself ([If you have to rename](/naming/create-variables#if-you-have-to-rename)). If you change the code syntax so that it follows the path, the name of the CSS variable changes, and the code that used the previous name breaks.
+
+A value change can affect someone too. If a PATCH lowers the contrast of a pair, the design keeps working, but it no longer complies. That is why, before publishing a value change, you repeat the contrast checks of the affected pair ([Text contrast](/accessibility/text-contrast#how-to-check-a-pair)).
+
+To decide the number of a change, ask yourself three questions in this order. The first yes decides:
+
+<Flow caption="Three questions to number a change in a token system.">
+  <FlowStep title="Does it delete or rename a published token?" meta="Yes: MAJOR" />
+  <FlowStep title="Does it add something or deprecate a token?" meta="Yes: MINOR" />
+  <FlowStep title="Does it change a value or an alias?" meta="Yes: PATCH" />
+</Flow>
+
+If the same version gathers several changes, the highest one rules: a new token and a fixed value make a MINOR.
+
+<Callout variant="note">
+
+Growing costs less than shrinking. Adding a token when a new case appears is a MINOR, which nobody has to adopt; removing one that was surplus is a MAJOR, which forces everyone to review their work. It is one more reason for the criterion in [A system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves): a token created just in case is a MAJOR waiting to happen.
+
+</Callout>
+
+## Before and after 1.0.0
+
+What the source says: version 0.y.z is for initial development, and in it anything may change at any time. 1.0.0 is the one that defines the public API; from then on, the number follows the rules above ([Semantic Versioning 2.0.0](https://semver.org/)).
+
+While you were building your system in modules 1 to 7, renaming or deleting was part of the work. When you finish the system in this module's exercise, you publish it as **1.0.0**: from that moment on, whoever uses it can trust that a name doesn't change without a MAJOR. DesignToken101 publishes its 1.0.0 when this module is finished (S36).
+
+## Deprecate a token
+
+When a token is going to disappear, it is best to warn before deleting it: that way whoever uses it has a whole version to change it.
+
+What the sources say:
+
+- **SemVer**: marking something as deprecated is a MINOR change. You have to update the documentation to warn and publish a MINOR with the warning. Before deleting it in a MAJOR, there should be at least one MINOR with the warning, so that whoever uses it can change in time ([Semantic Versioning 2.0.0](https://semver.org/)).
+- **DTCG** has the `$deprecated` property for tokens and groups. It can be `true`, a text with the explanation, or `false`. A deprecated group deprecates all its tokens, except those that say otherwise, and tools can warn when a deprecated token is used ([Format Module: Deprecated](https://www.designtokens.org/TR/2025.10/format/#deprecated)):
+
+```json filename="Example from the DTCG specification (abridged)"
+"Button focus": {
+  "$type": "color",
+  "$deprecated": "Please use the border style instead."
+}
+```
+
+- **Figma**: the help on variables doesn't describe any way of marking a variable as deprecated ([Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+- **Atlassian** does it in two steps in its changelog: in version 10.1.0, a MINOR, it marks `font.body.UNSAFE_small` as deprecated and says what to use instead; in 13.0.0, a MAJOR, it deletes it ([Atlassian: tokens changelog](https://atlassian.design/components/tokens/changelog)).
+
+<Callout variant="recommendation">
+
+Since Figma doesn't have the mark, write the warning in the variable's **description**, starting with it: "Deprecated since 1.3.0: use `color/text/neutral/subtle`". Publish that MINOR and delete the variable in the next MAJOR. If your system has code, the warning in the description reaches the export as `$description`; if you want DTCG's `$deprecated`, add it in the file you write by hand or in the normalization, not in the Figma export.
+
+</Callout>
+
+## The changelog
+
+The changelog says what each version brings. It is different from the [decision log](/final-exercise/document-the-system#the-decision-log): the latter explains why the system is like this; the former, what changed and when.
+
+Each entry has the number, the date, and the changes grouped by type:
+
+| Version | Date | Added | Changed | Deprecated | Removed |
+|---|---|---|---|---|---|
+| 1.1.0 (made-up example) | Its date | `color/border/neutral/hover` | None | None | None |
+| 1.0.0 | Finishing date | The complete system | Not applicable | Not applicable | Not applicable |
+
+In the changed, deprecated, and removed columns, also write **what whoever uses the system has to do**: "use `color/text/neutral/subtle` instead". It is the information people look for most in a changelog.
+
+<Callout variant="warning">
+
+The DTCG Resolver has a `version` field, but it isn't the version of your system: it is that of the specification, and it has to be `2025.10` ([Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)). Don't put your 1.0.0 there.
+
+</Callout>
+
+## In Figma
+
+What Figma offers for publishing a version, on the Professional plan:
+
+- **Publish the library.** It is available on all paid plans. When you publish changes, Figma asks for a description; whoever uses the library sees it when accepting the updates, and it also stays in the version history ([Figma: Publish a library](https://help.figma.com/hc/en-us/articles/360025508373-Publish-a-library)).
+- **Save a named version.** *Save to Version History* saves the state of the file with a title of up to 25 characters and a description. Library publications also stay in the history, and can be named. The Professional plan keeps the full history ([Figma: View a file's version history](https://help.figma.com/hc/en-us/articles/360038006754-View-a-file-s-version-history)).
+- **Branches.** Branches let you try out changes without touching the main file, but they belong to the Organization and Enterprise plans ([Figma: Guide to branching](https://help.figma.com/hc/en-us/articles/360063144053-Guide-to-branching)).
+
+<Callout variant="recommendation">
+
+Every time you publish a version, start the publication description with its number ("1.1.0: adds `color/border/neutral/hover`") and save a named version with the number as its title. That way Figma's history and your changelog say the same. Since there are no branches on Professional, also save a named version before starting a big change: if something goes wrong, you can go back to it.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- The public API of a token system is its names: changing a value is PATCH, adding is MINOR, and deleting or renaming is MAJOR.
+- A token that is going to disappear is marked as deprecated in a MINOR and deleted in the next MAJOR.
+- Each version has its entry in the changelog and its description when publishing the library in Figma.
+
+</Takeaways>
+
+## Sources
+
+- [Semantic Versioning 2.0.0](https://semver.org/)
+- [Design Tokens Format Module 2025.10: Deprecated](https://www.designtokens.org/TR/2025.10/format/#deprecated)
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)
+- [Figma: Lesson 4, Document and manage your system](https://help.figma.com/hc/en-us/articles/14552804059927-Lesson-4-Document-and-manage-your-system)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Publish a library](https://help.figma.com/hc/en-us/articles/360025508373-Publish-a-library)
+- [Figma: View a file's version history](https://help.figma.com/hc/en-us/articles/360038006754-View-a-file-s-version-history)
+- [Figma: Guide to branching](https://help.figma.com/hc/en-us/articles/360063144053-Guide-to-branching)
+- [MDN: var()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/var)
+- [Atlassian: tokens changelog](https://atlassian.design/components/tokens/changelog)

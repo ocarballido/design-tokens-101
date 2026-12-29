@@ -1,0 +1,151 @@
+---
+title: The final check
+meta_title: "Check a complete token system"
+description: "What you check when finishing a token system and can't see until you have all of it: that every token has a use, that every value in the design has a token, and that every token is in all the places it should be."
+nav_title: The final check
+lastReviewed: 2026-10-06
+---
+
+Each exercise in the course ended with its own check: the modes, the translation to code, accessibility. Those checks look at one part of the system. Before publishing it as version 1.0.0, there are three left that need the whole system. In this lesson you will see what they are and how they are done.
+
+**On this page**
+
+- [What you have already checked](#what-you-have-already-checked)
+- [Every token has a use](#every-token-has-a-use)
+- [Every value has a token](#every-value-has-a-token)
+- [Every token is in all its places](#every-token-is-in-all-its-places)
+- [What DTCG requires of a file](#what-dtcg-requires-of-a-file)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## What you have already checked
+
+The final check doesn't repeat these lists. If any was left half done, finish it first:
+
+| What | Where it was checked |
+|---|---|
+| The modes change what they have to change | [Module 5 exercise, step 6](/modes/exercise-modes#step-6-review-the-four-screens) |
+| Scopes, code syntax, and the translation to the two layers | [Module 6 exercise, check](/figma-to-code/exercise-figma-to-code#check-your-translation) |
+| What this website's code check watches | [Check and update](/figma-to-code/check-and-update#what-the-check-watches) |
+| Contrast, states, focus, sizes, and preferences | [Module 7 exercise, check](/accessibility/exercise-accessibility#check-your-review) |
+
+## Every token has a use
+
+This is the check of [A system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves). While you were building the system, some token you created just in case may have stayed, or one whose use disappeared when the design changed. Before 1.0.0, deleting it costs nothing; afterwards, it is a MAJOR change ([Version the system](/final-exercise/version-the-system#which-change-is-which)).
+
+What the source says about how to find them in Figma:
+
+- The help on variables doesn't describe any way of seeing where a variable is used or of selecting the layers that use it ([Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+- **Library analytics** measures the use of a library's variables, but it belongs to the Organization and Enterprise plans ([Figma: View and explore library analytics](https://help.figma.com/hc/en-us/articles/360039238353)).
+
+On the Professional plan, the check is done with your documentation. For each semantic token, look in your [module 3](/relations/exercise-aliases) alias map and in your screens for at least one place where it is used. The token's description tells you where to look.
+
+An unused token has two ways out:
+
+- **You delete it.** It is the normal thing.
+- **You keep it with a written reason**, in its description and in the decision log. DesignToken101 has one case: no component uses the error message tokens or the background and border of the success ones, and they are kept because the full set of messages will be used later (S31). Their description says so: "Not used yet (S31)".
+
+## Every value has a token
+
+This is the reverse check: that nothing in the design is outside the system. A color without a variable or a text without a style doesn't change with the modes, and doesn't reach the code with its name ([Text without a style is a hard-coded value](/relations/text-styles#text-without-a-style-is-a-hard-coded-value)).
+
+What the source says:
+
+- When you select several layers with different fills, the right panel shows **Selection colors**, with the solid colors and gradients of the fills and strokes of the selection ([Figma: View and adjust colors in a mixed selection](https://help.figma.com/hc/en-us/articles/360042553434)). It is the same tool as in the [module 1 inventory](/fundamentals/exercise-inventory#in-figma).
+- **Check designs** looks for values without a variable and suggests the missing variable, but it belongs to the Organization and Enterprise plans ([Figma: Check designs in Figma](https://help.figma.com/hc/en-us/articles/39592284074263-Check-designs-in-Figma)).
+
+On Professional, go through your screens with *Selection colors* and with the properties panels: colors, spaces, radii, borders, and texts. Do it in the four mode combinations of [module 5](/modes/exercise-modes#step-5-apply-the-modes-to-your-screens): a hard-coded value can go unnoticed in Light and show in Dark.
+
+## Every token is in all its places
+
+A token is more than a Figma variable. Depending on its type, it has to be in several places, and each one is created in a different step of the course:
+
+| Place | What it has to have | For which tokens |
+|---|---|---|
+| Figma variable | A name from your convention, a description (semantic tokens), scope, code syntax, and visibility | All those Figma stores |
+| Code-only tokens file | Name, DTCG type, value, and description | Those Figma doesn't store: line height, breakpoint, durations… |
+| Layer 1 (CSS variables) | A variable with the name in the code syntax, in each mode block where it changes | All of them |
+| Layer 2 (Tailwind CSS theme) | An entry in its namespace | Those used as a class |
+
+The last two rows belong to the code track. What the sources say about layer 2:
+
+- A token that is in `@theme` gives classes; one that is in `:root` doesn't ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme#why-theme-instead-of-root)).
+- shadcn/ui adds a new token in two steps: it defines it in `:root` and in `.dark`, and then exposes it to Tailwind CSS with `@theme inline` ([shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)).
+
+Not all tokens go to layer 2. Color primitives, for example, aren't exposed, so that nobody uses them instead of a semantic token ([What is not exposed](/figma-to-code/tailwind-theme#what-is-not-exposed)). What matters is that the absence is a decision, not an oversight.
+
+<Callout variant="recommendation">
+
+Do the check with a table: one row per token and one column per place. An empty cell has to have a reason ("color primitive: not exposed"). That way you see at a glance which tokens you still have to take somewhere.
+
+</Callout>
+
+<InCode title="Check the descriptions with Terrazzo">
+
+If you generate your code with Terrazzo, as in the [module 6 exercise](/figma-to-code/exercise-figma-to-code#step-4-write-layer-1), you can ask it to check that your semantic tokens have a description. Terrazzo has lint rules that are turned on in `lint.rules` of its configuration; the `core/descriptions` rule requires `$description` on every token, and accepts `ignore` to leave out the tokens that don't need it ([Terrazzo: Lint](https://terrazzo.app/docs/linting/)).
+
+Add the `lint` block to your `terrazzo.config.mjs` and list your primitive groups in `ignore`:
+
+```js filename="terrazzo.config.mjs (excerpt)"
+export default defineConfig({
+  tokens: ['./tokens/system.resolver.json'],
+  outDir: './css/',
+  lint: {
+    rules: {
+      'core/descriptions': ['error', { ignore: ['palette.**', 'spacing.**', 'corner.**'] }],
+    },
+  },
+  // plugins: same as before
+});
+```
+
+`npx tz build` runs the lint before generating the CSS, and `npx tz lint` runs the lint without generating anything ([Terrazzo: Getting started](https://terrazzo.app/docs/)). A description on a group doesn't count: the rule looks at each token.
+
+The DesignToken101 development session tested it on October 6, 2026, with Terrazzo 2.7.1, Node.js 24.11.1, and the made-up export from module 6: with the primitive groups in `ignore`, it passes without errors; when the description of a semantic token is removed, it detects it and ends with an error.
+
+<Callout variant="warning">
+
+With a Resolver, the lint checked only the default mode. In the test, a description missing only in Dark wasn't detected. Review the collections with modes by hand, or compare the descriptions of the two exported files.
+
+</Callout>
+
+Terrazzo also has a contrast rule, `a11y/min-contrast`, but in the same test it didn't look at anything but the default mode either: a pair that failed in Dark passed without an error. For contrast, stick with the pair-by-pair check of [module 7](/accessibility/exercise-accessibility#step-1-complete-the-text-table), in each mode.
+
+</InCode>
+
+## What DTCG requires of a file
+
+What the source says: DTCG asks tools to raise an error for certain files ([Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)):
+
+- A badly written reference or one that points to a token that doesn't exist ([Error conditions](https://www.designtokens.org/TR/2025.10/format/#error-conditions-0)).
+- Circular references: a token that, from alias to alias, ends up pointing to itself ([Circular references](https://www.designtokens.org/TR/2025.10/format/#circular-references); [Chains and circular references](/relations/what-is-an-alias#chains-and-circular-references)).
+- A token whose type can't be determined ([Type](https://www.designtokens.org/TR/2025.10/format/#type-0)).
+- An object that is both a token and a group ([Group structure](https://www.designtokens.org/TR/2025.10/format/#group-structure)).
+
+These errors show up when the files go through a tool, so they are part of the code track. If you generate your code with the normalization and Terrazzo, review the warnings they give and the resulting CSS, as in the [module 6 exercise](/figma-to-code/exercise-figma-to-code#step-4-write-layer-1). In Figma, the last case is the one that slips through most: Figma accepts `…/default` and `…/default/hover` at the same time, which isn't valid in DTCG ([Review the list of names](/naming/exercise-naming#step-4-review-the-list-of-names)).
+
+## In Figma
+
+For the use check, keep the Variables view and your alias map open at the same time, and go through one collection group by group. For the value check, work screen by screen: select all the layers of a screen and review *Selection colors* before moving on to the next one.
+
+<Takeaways>
+
+## Key takeaways
+
+- When you finish the system, you check what can only be seen with the whole system: that every token has a use or a written reason, and that every value in the design has a token.
+- Every token has to be in all its places, and an absence has to be a decision, not an oversight.
+- On Figma Professional these checks are manual and rely on your alias map and your documentation.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: View and explore library analytics](https://help.figma.com/hc/en-us/articles/360039238353)
+- [Figma: Check designs in Figma](https://help.figma.com/hc/en-us/articles/39592284074263-Check-designs-in-Figma)
+- [Figma: View and adjust colors in a mixed selection](https://help.figma.com/hc/en-us/articles/360042553434)
+- [Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)
+- [shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Terrazzo: Lint](https://terrazzo.app/docs/linting/)
+- [Terrazzo: Getting started](https://terrazzo.app/docs/)

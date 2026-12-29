@@ -18,7 +18,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `05-modes` | 7 | 8.500 | Hecho (2026-12-29) |
 | `06-figma-to-code` | 8 | 13.200 | Hecho (2026-12-29, en dos tandas) |
 | `07-accessibility` | 9 | 11.900 | Hecho (2026-12-29, en dos tandas) |
-| `08-final-exercise` | 4 | 7.900 | Pendiente |
+| `08-final-exercise` | 4 | 7.900 | Hecho (2026-12-29) |
 | `09-components` | 8 | 9.800 | Pendiente |
 | `10-conclusions` | 2 | 2.600 | Pendiente |
 | `98-tools` | 2 | 500 | Pendiente. Con las claves que faltan en `messages/en.json` |
@@ -33,6 +33,7 @@ Anotado para entonces:
 - `ScaleGenerator` enlaza al ancla en español `#el-método` de `/primitives/color-scales`.
 - `tools/figma-to-dtcg.mjs` se descarga con comentarios y mensajes en español: plantear opciones a Oscar.
 - La lección "How this website was made" y el pie enlazan los issues de GitHub, y la plantilla de issue está en español (P25).
+- "Document the system" enlaza `proyecto/decisiones.md`, que está en español: decidir si se avisa en el enlace.
 - El selector de idioma vuelve a la cabecera: si marca la opción actual como `ThemeToggle` (V26), suma otro caso de 1.4.1, y "El color no basta" ("Un riesgo aceptado") y "Contraste de lo que no es texto" (fondos del anillo y contenido de la cabecera) hablan solo del tema. Plantear opciones a Oscar.
 
 ## Criterios
@@ -212,6 +213,8 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `06-figma-to-code/05` a `07`, mensajes de los scripts internos | **Pendiente de la fase 2,** junto a `figma-to-dtcg.mjs`: la salida de `npm run check:tokens` y los mensajes citados de `check-tokens.mjs` y `terrazzo.config.mjs` están en español en el código; en la lección inglesa van traducidos. |
 | `07-accessibility/07`, "El movimiento y 2.3.3" | **Desfasado:** dice que hay tres animaciones, todas con `duration/200` y `easing/standard`, pero el resultado desactualizado de "Generar escalas" pulsa con `duration/2000` (C30). No es movimiento (cambia la opacidad), pero su riesgo aceptado (2.2.2 y 1.4.3) no sale en ninguna lección. Traducido literal. |
 | `07-accessibility/08`, "DesignToken101 con colores forzados" | **Parece un error:** dice que el botón principal no tiene borde y que hoy no se usa en ninguna página. Tiene un borde transparente (V42) y se usa en la portada y en las dos herramientas. Traducido literal. |
+| `08-final-exercise/02`, "La API pública de un sistema de tokens" | **Desfasado:** la API pública de DesignToken101 son solo los nombres (S36); desde 1.3.0 incluye también componentes, props y reglas (D78). Ya estaba en `estado.md`. Traducido literal. |
+| `08-final-exercise/02`, "Qué cambio es qué" | **Parece un error:** dice que DesignToken101 no ha borrado ni renombrado ningún token publicado, pero `radius/nested` pasó a `radius/group` (D66, excepción a S36). Traducido literal. |
 
 ## Títulos de módulo y grupos del menú
 
