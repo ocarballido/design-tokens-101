@@ -87,7 +87,7 @@ const tableRows = (text) => all(text, /^\s*\|.*$/gm).map((row) => `${row.replace
 const NOTES = { abreviado: 'abridged', extracto: 'excerpt', fragmento: 'excerpt', fragmentos: 'excerpts' };
 const info = (text) =>
   text.replace(/filename="([^"]*)"/, (_, name) =>
-    /^[\w./-]+\.\w+(?: |$)/.test(name) ? `filename=${name.replace(/ \((\w+)\)$/, (m, note) => ` (${NOTES[note] ?? note})`)}` : 'filename=texto',
+    /^[\w./-]+\.\w+(?: |$)/.test(name) ? `filename=${name.replace(/ y /g, ' and ').replace(/ \((\w+)\)$/, (m, note) => ` (${NOTES[note] ?? note})`)}` : 'filename=texto',
   );
 const listItems = (text) => all(text, /^\s*(?:[-*]|\d+\.) /gm).map((item) => item.trim());
 // En español el signo % va separado (150 %) y en inglés no.

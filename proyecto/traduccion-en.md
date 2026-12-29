@@ -13,7 +13,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `00-start-here` | 7 | 6.400 | Hecho (2026-12-29) |
 | `01-fundamentals` | 5 | 6.500 | Hecho (2026-12-29) |
 | `02-primitives` | 9 | 13.000 | Hecho (2026-12-29, en dos tandas) |
-| `03-relations` | 10 | 11.800 | Pendiente (dos tandas: 01 a 05 y 06 a 10) |
+| `03-relations` | 10 | 11.800 | Hecho (2026-12-29, en dos tandas) |
 | `04-naming` | 7 | 9.100 | Pendiente |
 | `05-modes` | 7 | 8.500 | Pendiente |
 | `06-figma-to-code` | 8 | 13.200 | Pendiente (dos tandas: 01 a 04 y 05 a 08) |
@@ -197,6 +197,11 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `02-primitives/03`, "La escala de radio" (nota) | "Usan dos tokens semánticos" (`radius/control` y `radius/container`): desde D66 hay un tercero, `radius/group`, para CodeTabs y ThemeToggle. Traducido literal. |
 | `02-primitives/06`, "La escala de neutros" | "Tailwind CSS tiene dos escalas grises: `neutral` y `gray`": su paleta tiene más (por ejemplo, `slate`, `zinc` y `stone`). Parece un error; quizá quiera decir "las dos que usa el método". Traducido literal. |
 | `02-primitives/08`, "Los primitivos que viven en código" | "Tres grupos de primitivos no están en Figma" (interlineado, espaciado negativo y movimiento): no están los breakpoints (S38), `duration/2000` ni `opacity/inactive`. Traducido literal. |
+| `03-relations/05`, "Dos radios con nombre" e introducción | Habla de dos radios semánticos, de "esos cuatro tokens" y de un radio primitivo en "el grupo de los selectores de la cabecera": desde D66 hay un tercero, `radius/group`, que es justo el de ese grupo, y ya solo queda el selector de tema (P24). Traducido literal. |
+| `03-relations/01` y `03`, descripciones de variables | Las lecciones citan descripciones de Figma ("Botón principal", "Enlaces y texto de acento"), que en los archivos están en español (P19). Traducidas en el texto inglés ("Main button", "Links and accent text"). |
+| `03-relations/04`, "Por qué no hay disabled" | "No hay formularios ni botones que dependan de una condición": las herramientas tienen formularios, y la descarga de "Generar escalas" se bloquea con el resultado desactualizado (C27), aunque sin `disabled`. La primera frase (ningún control se desactiva) sigue siendo cierta. Traducido literal. |
+| `03-relations/07`, "Un alias no cambia la opacidad" | "DesignToken101 no tiene tokens de opacidad": existe `opacity/inactive`, solo de código (C27). Probablemente quiere decir "en Figma". Traducido literal. |
+| `03-relations/09`, "Las colecciones de un vistazo" | "Un tamaño de texto por estilo" con 9 variables, pero hay diez estilos: `body/strong` no tiene la suya (usa la de `body/default`). Traducido literal. |
 
 ## Títulos de módulo y grupos del menú
 

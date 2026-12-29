@@ -1,0 +1,122 @@
+---
+title: States
+meta_title: "State tokens for controls"
+description: The semantic tokens for control states in DesignToken101 (hover, active, selected, and focus), what WCAG 2.2 asks of each one, why there is no disabled, and why two tokens can point to the same primitive.
+nav_title: States
+lastReviewed: 2026-10-07
+---
+
+A control changes its look when you hover over it, when you press it, when it has focus, or when it is the current option. Each of those changes is a color decision, and in DesignToken101 each decision is a semantic token. In this lesson you will see which state tokens the website has, what WCAG 2.2 asks of each state, and why there are no tokens for disabled controls.
+
+**On this page**
+
+- [A state is another token](#a-state-is-another-token)
+- [The DesignToken101 states](#the-designtoken101-states)
+- [What WCAG asks of each state](#what-wcag-asks-of-each-state)
+- [Text in hover and active](#text-in-hover-and-active)
+- [Why there is no disabled](#why-there-is-no-disabled)
+- [Same primitive, different meaning](#same-primitive-different-meaning)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## A state is another token
+
+The main button has three backgrounds: at rest, on hover, and when pressed. They are three tokens, each with its alias:
+
+| Token | Light | Dark |
+|---|---|---|
+| `color/background/accent/strong/default` | `emerald/500` | `emerald/500` |
+| `color/background/accent/strong/hover` | `emerald/400` | `emerald/400` |
+| `color/background/accent/strong/active` | `emerald/600` | `emerald/600` |
+
+The state goes in the token's name, not in the component. That way, whoever designs the button doesn't pick "a slightly lighter green": they apply `…/hover`, and the system decides which green it is. If the hover changes one day, it changes in every component that uses it.
+
+Hover is lighter and active is darker for a contrast reason. The button text is dark (`color/text/on-accent`, `neutral/950`). Lightening the background raises the contrast; darkening it lowers it. With `600` it stays at 5.93:1; with `700`, it would drop to 3.89:1, below the 4.5:1 that normal text requires.
+
+<Callout variant="note">
+
+Where the state goes inside the name (`…/strong/hover`, but `text/accent/hover`) is a naming rule. You will see it in [States in the name](/naming/states-in-names), in the Naming module.
+
+</Callout>
+
+## The DesignToken101 states
+
+| State | How it is handled | Tokens |
+|---|---|---|
+| Hover and active of neutral controls without a background (sidebar, "On this page", `InCode` header, `IconButton`) | A background appears | `color/background/neutral/hover` (`neutral/100` / `neutral/800`) and `color/background/neutral/active` (`neutral/200` / `neutral/700`) |
+| Text of those controls in hover and active | Switches to main text | `color/text/neutral/default` |
+| Hover of a link | The color changes, in addition to the underline | `color/text/accent/hover` (`emerald/800` / `emerald/300`) |
+| Selected or current (current lesson in the sidebar) | A mark with a shape of its own, not just color | `color/border/accent/strong` (`emerald/600` / `emerald/400`), with `background/accent/subtle` and `text/accent/default` |
+| Hover and active of the main button | The background changes | `color/background/accent/strong/{hover,active}` |
+| Focus | 2 px ring | `color/border/focus` (`emerald/600` / `emerald/400`) with `border-width/200` |
+
+The values are Light / Dark. There is no `action` or `interactive` category: what is interactive is expressed with the state at the end of the name. Figma's SDS does the same, with tokens such as `--sds-color-background-neutral-hover` ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+## What WCAG asks of each state
+
+The contrast thresholds for non-text are in criterion 1.4.11 Non-text Contrast (AA): 3:1 against adjacent colors. Its official guidance specifies which states need it ([Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)):
+
+- **Hover doesn't need 3:1.** The visual treatment added on hover isn't what makes it possible to identify the control, so it doesn't have to meet the threshold.
+- **The indicator of a state does.** If something marks a control as selected, that mark has to contrast 3:1 with what surrounds it. That is why the side mark of the current lesson uses `border/accent/strong`: 3.18:1 against the tinted background of the row in Light. The brand color wouldn't get there: 2.05:1 on white.
+- **Two colors of the same component don't need to contrast with each other** if they don't appear side by side. A button's resting background and hover background are never seen at the same time.
+- **Focus has to be visible.** `border/focus` meets 3:1 on the page backgrounds in both modes: 3.33:1 in Light and 10.92:1 in Dark.
+
+And, as in the whole system, color can't be the only means of conveying information (1.4.1, [Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)). The current lesson is distinguished by a stroke in addition to color, and a link by its underline.
+
+<Callout variant="note">
+
+The theme selector in the header doesn't have that mark: it is an accepted and recorded accessibility risk. We will study it in the Accessibility module as an example of a decision with a known cost ([An accepted risk](/accessibility/use-of-color#an-accepted-risk)).
+
+</Callout>
+
+## Text in hover and active
+
+Neutral controls sometimes use secondary text (`color/text/neutral/subtle`). On the active background in Dark, that text stays at 3.99:1, below 4.5:1.
+
+<Callout variant="recommendation">
+
+In DesignToken101, **in hover and active, the text of neutral controls switches to `color/text/neutral/default`**. With that rule, the pair that fails is never used. It is our own decision, made when checking the contrast of each state pair.
+
+</Callout>
+
+## Why there is no disabled
+
+No control on this website is ever disabled: there are no forms or buttons that depend on a condition. That is why DesignToken101 has no disabled tokens.
+
+The 1.4.11 guidance exempts from contrast the components that aren't available for interaction, such as a control disabled in HTML (same source). If one is needed someday, the plan is to add it as a **role**, not as a state of each role: `color/background/disabled/default`, `color/text/disabled/default`, and `color/border/disabled/default`. It is the SDS pattern, which has `--sds-color-background-disabled-default` and equivalents for text, border, and icon ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+**Loading is not a token.** A control that is loading needs a progress indicator and a text that announces it: that is component behavior, and it uses the tokens that already exist.
+
+## Same primitive, different meaning
+
+`color/background/neutral/hover` and `color/background/neutral/strong` point to the same primitives: `neutral/100` in Light and `neutral/800` in Dark. They could be a single token, but they mean different things: one is a state and the other a surface. Kept apart, you can change the hover without touching the surfaces.
+
+It is the rule from [Semantic color tokens](/relations/semantic-color#several-semantic-tokens-one-primitive): one token per function, even if the value matches.
+
+<Callout variant="note">
+
+In Light, `background/neutral/hover` (`neutral/100`) can barely be told apart from `background/neutral/subtle` (`neutral/50`): 1.04:1. WCAG doesn't require it, as you have seen. But if a control with hover sits on a `subtle` background, the change is hardly noticeable. If that happens to you, the fix is to change an alias (to `neutral/200`, for example) and check the text again.
+
+</Callout>
+
+## In Figma
+
+In Figma, states are component variants: a `state` property with the values `default`, `hover`, `focus`… Each variant applies the token for its state. In the DesignToken101 `SidebarItem`, for example, the `hover` variant applies `color/background/neutral/hover` to the background and `color/text/neutral/default` to the text.
+
+State tokens are created like any semantic token: a variable with one alias per mode, in the `Semantic color` collection.
+
+<Takeaways>
+
+## Key takeaways
+
+- Every state that changes a color is a token: hover, active, selected, and focus.
+- Hover doesn't need 3:1; the selected mark and focus do.
+- If nothing is ever disabled, there are no disabled tokens.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+- [Understanding 1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)

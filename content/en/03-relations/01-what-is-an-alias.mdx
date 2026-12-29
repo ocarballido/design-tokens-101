@@ -1,0 +1,176 @@
+---
+title: What is an alias
+meta_title: "What is a token alias"
+description: An alias is a token whose value is another token. How it is written in DTCG, which rules alias chains follow, why it pays to keep the reference, and how to create an alias in Figma.
+nav_title: What is an alias
+lastReviewed: 2026-10-08
+---
+
+In module 2 you created the primitives: the values that exist in your system. Now you are going to relate them. The tool for that is the **alias**, a token whose value isn't a value but another token. In this lesson you will see how an alias is written in DTCG, which rules it follows, and how to create it in Figma.
+
+**On this page**
+
+- [A token that points to another](#a-token-that-points-to-another)
+- [How it is written in DTCG](#how-it-is-written-in-dtcg)
+- [Chains and circular references](#chains-and-circular-references)
+- [Why keep the reference](#why-keep-the-reference)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## A token that points to another
+
+The main button in DesignToken101 has the brand color, `#33CC99`. On the website, that background isn't written as a hex code or as a primitive. It is written with a token that says what it is for, `color/background/accent/strong/default`, and that token points to the `color/emerald/500` primitive.
+
+| Token | Value |
+|---|---|
+| `color/emerald/500` | `#33CC99` (a direct value) |
+| `color/background/accent/strong/default` | `color/emerald/500` (an alias) |
+
+The DTCG specification uses "alias" and "reference" as synonyms: a token can take its value from another token ([Format Module: Aliases / References](https://www.designtokens.org/TR/2025.10/format/#aliases-references)). Figma calls them that too: applying a variable to another variable creates an alias, and it is what makes it possible to implement design tokens ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)).
+
+An alias gives you two things:
+
+- **One change, one place.** If several tokens point to `color/emerald/500` and you change that primitive, they all change. The Figma help center uses this very example to explain aliases ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+- **A named decision.** `color/background/accent/strong/default` says where the color is used. `#33CC99` and `color/emerald/500` don't say that.
+
+## How it is written in DTCG
+
+In a DTCG file, an alias is the full name of the target token in curly braces, with the levels separated by dots ([Format Module: Curly brace syntax](https://www.designtokens.org/TR/2025.10/format/#curly-brace-syntax-token-references)):
+
+```json filename="A primitive and an alias in DTCG"
+{
+  "color": {
+    "emerald": {
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2, 0.8, 0.6],
+          "hex": "#33CC99"
+        }
+      }
+    },
+    "background": {
+      "accent": {
+        "strong": {
+          "default": {
+            "$value": "{color.emerald.500}"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+What the specification says about this example:
+
+- **The alias points to a complete token.** The curly braces lead to a token's `$value`, not to a group or to a part of the value (same source). To point to a part, DTCG has another syntax, `$ref` with JSON Pointer ([Format Module: JSON Pointer syntax](https://www.designtokens.org/TR/2025.10/format/#json-pointer-syntax-required-support)). We don't use it in this course.
+- **The alias inherits the type.** The semantic token has no `$type`: if the value is a reference, the type is that of the token it points to ([Format Module: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)).
+- **Dots and curly braces are reserved.** A token or group name can't contain `.`, `{`, or `}`, or start with `$`, because those are the characters used by references ([Format Module: Character restrictions](https://www.designtokens.org/TR/2025.10/format/#character-restrictions)). You will come back to this in the Naming module ([One name in Figma, DTCG, and CSS](/naming/name-constraints#the-characters-each-format-allows)).
+
+In Figma, the same token is called `color/background/accent/strong/default`. Each `/` becomes a group level when exporting, and in the reference those levels are separated with dots.
+
+## Chains and circular references
+
+An alias can point to another alias. The tool follows the chain until it finds an explicit value ([Format Module: Chained references](https://www.designtokens.org/TR/2025.10/format/#chained-references)):
+
+```txt
+component token  →  semantic token  →  primitive  →  #33CC99
+```
+
+What the specification forbids is **circular references**: `a` pointing to `b` and `b` pointing to `a`, directly or through other tokens. A tool has to detect them and report the error ([Format Module: Circular references](https://www.designtokens.org/TR/2025.10/format/#circular-references)).
+
+The specification sets no limit on the length of a chain. Each hop, however, is one more step you have to follow to find out where a value comes from.
+
+<Callout variant="recommendation">
+
+In DesignToken101, a chain has **two hops at most**: component → semantic → primitive. It is our own limit, not one from DTCG or Figma. You will see why there are three layers and why DesignToken101 uses two in [The layers](/relations/layers).
+
+</Callout>
+
+## Why keep the reference
+
+DTCG asks tools to keep references and to resolve them only when they need the value. That way, a change in the target token reaches every token that points to it ([Format Module: Reference resolution](https://www.designtokens.org/TR/2025.10/format/#reference-resolution)).
+
+In CSS you can see the advantage. The website generates each alias as a variable that points to another:
+
+```css filename="src/styles/tokens.css (excerpt)"
+--t101-color-emerald-500: #3c9;
+--t101-color-background-accent-strong-default: var(--t101-color-emerald-500);
+```
+
+If the primitive changes, the semantic token follows it without regenerating anything else. If the reference had been lost along the way, the CSS would say `#3c9` in both places and you would have to change them one by one.
+
+<Callout variant="warning">
+
+When the alias points to **another collection**, the Figma export **doesn't keep it as a DTCG reference**: it writes the value already resolved and stores the target in a piece of its own data, `com.figma.aliasData`. That is the case of the semantic tokens, which point to `Primitives`. An alias within the same collection does come out as a reference. This website recovers the reference before generating the CSS. You saw it briefly in [How Figma, DTCG, and Tailwind fit together](/start-here/figma-dtcg-tailwind#2-what-figma-exports-is-almost-dtcg), and you will do it step by step in [the From Figma to code module](/figma-to-code/normalize-the-export#recover-the-aliases).
+
+</Callout>
+
+## In Figma
+
+A Figma alias is a variable whose value is another variable. To create it ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+1. Open the Variables view.
+2. Right-click the variable's value and choose *Create alias*.
+3. Choose the target variable. You can search for it by name.
+
+To remove the alias, hover over the value and click *Detach alias*. The variable gets a value of its own again.
+
+Two rules worth knowing:
+
+- **Same type.** A variable can only point to another of the same type: a color to a color; a number to a number (same source).
+- **Across collections.** The help center doesn't put it in these words; it describes choosing the target in the *Libraries* tab of the picker. In DesignToken101 every semantic token points to variables in another collection, `Primitives`, and the export records it (`"targetVariableSetName": "Primitives"`).
+
+When a collection has several modes, each mode can point to a different variable. In DesignToken101, the Light value and the Dark value of the same semantic token point to different primitives. You will see this in [Light and Dark](/modes/light-and-dark), in the Modes and themes module; in this module it is enough to know that the alias is decided mode by mode.
+
+<InCode title="The same alias in the Figma export and after normalizing">
+
+This is how Figma exports the main button token. The `$value` is the resolved color; the reference is in `$extensions`:
+
+```json filename="tokens/figma/semantic-color/Light.tokens.json (abridged)"
+"default": {
+  "$type": "color",
+  "$value": { "colorSpace": "srgb", "components": [0.2, 0.8, 0.6], "alpha": 1, "hex": "#33CC99" },
+  "$description": "Main button",
+  "$extensions": {
+    "com.figma.aliasData": {
+      "targetVariableName": "color/emerald/500",
+      "targetVariableSetName": "Primitives"
+    }
+  }
+}
+```
+
+And this is how it looks after this website's normalization step, with the DTCG reference in the `$value`:
+
+```json filename="tokens/dtcg/semantic-color/Light.tokens.json (abridged)"
+"default": {
+  "$type": "color",
+  "$value": "{color.emerald.500}",
+  "$description": "Main button"
+}
+```
+
+Look at the `$description`: it is the description you wrote on the Figma variable, and it reaches DTCG intact.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- An alias is a token whose value is another token.
+- In DTCG it is written with curly braces; in Figma, with *Create alias*, always between variables of the same type.
+- Keeping the reference makes a change reach every token that points to it.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Aliases / References](https://www.designtokens.org/TR/2025.10/format/#aliases-references)
+- [Design Tokens Format Module 2025.10: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)
+- [Design Tokens Format Module 2025.10: Character restrictions](https://www.designtokens.org/TR/2025.10/format/#character-restrictions)
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)

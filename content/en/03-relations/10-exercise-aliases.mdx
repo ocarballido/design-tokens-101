@@ -1,0 +1,119 @@
+---
+title: "Exercise: your alias map"
+meta_title: "Exercise: the alias map of your tokens"
+description: Turn the list of uses from module 2 into a map of semantic tokens, with their primitive in each mode, their states, their contrast, and their exceptions. It is the raw material for the Naming module.
+nav_title: Exercise
+lastReviewed: 2026-10-04
+---
+
+In this exercise you turn the list of uses from module 2 into your semantic layer, applying what you saw in the module: aliases, layers, states, and exceptions. You do it in a table, still without Figma: the token names come in the Naming module, and there you will create the variables with their final names.
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Group the uses by function](#step-1-group-the-uses-by-function)
+- [Step 2 Describe each function](#step-2-describe-each-function)
+- [Step 3 Choose the primitive for each mode](#step-3-choose-the-primitive-for-each-mode)
+- [Step 4 Add the states](#step-4-add-the-states)
+- [Step 5 Mark the exceptions](#step-5-mark-the-exceptions)
+- [Step 6 Decide on the component layer](#step-6-decide-on-the-component-layer)
+- [Check your map](#check-your-map)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- The list from [step 5 of the module 2 exercise](/primitives/exercise-scales#step-5-note-which-primitive-each-element-uses): each use in your design with its primitive.
+- Your `Primitives` collection and the contrast tables of your color scales.
+- A contrast checker that calculates the WCAG 2.2 formula.
+- A spreadsheet or a table in any editor.
+- Between 45 and 90 minutes.
+
+## Step 1 Group the uses by function
+
+Put together the uses that have the same function, even if they are on different elements: the background of cards and that of code blocks, for example. Each group will be a semantic token.
+
+Separate the uses that share a primitive but not a function. If link text and success message text use the same green, they are two groups ([Several semantic tokens, one primitive](/relations/semantic-color#several-semantic-tokens-one-primitive)).
+
+## Step 2 Describe each function
+
+For each group, note three things in words:
+
+- **Property:** background, text, border, radius, or size.
+- **Role:** neutral, accent, info, success, warning, or error. Use the roles your design has, no more.
+- **Emphasis:** normal, softer, or stronger.
+
+| Function | Property | Role | Emphasis |
+|---|---|---|---|
+| Page background | Background | Neutral | Normal |
+| Background of cards and code blocks | Background | Neutral | Softer |
+| Link text | Text | Accent | Normal |
+| Main button background | Background | Accent | Stronger |
+| Text on the main button | Text | On the accent | Not applicable |
+
+Don't write the token name yet. These three columns are what the Naming module will turn into names.
+
+## Step 3 Choose the primitive for each mode
+
+Add one column per mode. If your design has a single theme, fill in one; if it is going to have a dark mode, fill in both, even though the modes are created in the [Modes and themes module exercise](/modes/exercise-modes).
+
+| Function | Light | Dark | Contrast |
+|---|---|---|---|
+| Link text | `emerald/700` | `emerald/400` | 5.08 / 10.92 on the page background |
+
+For each text, check the contrast with the background it sits on, in each mode: 4.5:1 for normal text ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). If it falls short, change the step ([Contrast decides the step](/relations/semantic-color#contrast-decides-the-step)).
+
+## Step 4 Add the states
+
+Go through the controls in your design: buttons, links, menu items, tabs. For each state that changes a color (hover, active, selected, focus), add a row with its own primitive.
+
+- The "selected" mark and the focus ring need 3:1 against what surrounds them; hover doesn't ([What WCAG asks of each state](/relations/states#what-wcag-asks-of-each-state)).
+- If a state changes the background, check the text that goes on it too.
+- If no control in your design is ever disabled, don't add disabled.
+
+## Step 5 Mark the exceptions
+
+Look for the uses that can't point to a primitive: a width with no scale, a color with transparency. For each one, note the value and the reason in a separate column ([When a semantic token is not an alias](/relations/direct-values)).
+
+Before accepting an exception, ask yourself whether the value fits a scale you already have. An exception has to have a reason, not be a shortcut.
+
+## Step 6 Decide on the component layer
+
+For each component in your design, apply the two cases in [The component layer](/relations/component-tokens#when-it-is-justified): does it depart from the semantic tokens? Does it have to be able to change separately? If the answer to both is no, don't add component tokens. If it is yes, note the component, the property, and the semantic token it would point to.
+
+Most likely, as with DesignToken101, you won't need any.
+
+## Check your map
+
+Your map is ready if you can answer yes to these questions:
+
+- Does each use on the module 2 list belong to a function?
+- Does each function have its property, role, and emphasis described in words?
+- Does each function point to a primitive in each mode, or is it an exception with its reason?
+- Does each text meet 4.5:1 against its background in each mode, and each state or focus mark, 3:1?
+- Is it true that no function points to another function, and that no chain goes beyond two hops?
+- Have you decided, with a reason, whether you need component tokens?
+
+<Callout variant="recommendation">
+
+Keep the map. In the [Naming module](/naming/anatomy-of-a-name) you will turn the property, role, and emphasis columns into token names, and you will create the semantic collections in Figma with one alias per row.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- You have your alias map: each function with its property, its role, and its emphasis.
+- Each function points to a primitive in each mode, with its contrast checked.
+- You know which exceptions you have and whether you need component tokens.
+
+</Takeaways>
+
+## Sources
+
+Those in the module's lessons. In particular:
+
+- [Design Tokens Format Module 2025.10: Aliases / References](https://www.designtokens.org/TR/2025.10/format/#aliases-references)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+- [Understanding 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)

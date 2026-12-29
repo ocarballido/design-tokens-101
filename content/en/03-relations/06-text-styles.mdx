@@ -1,0 +1,117 @@
+---
+title: Text styles as a layer
+meta_title: "Text styles as a token layer"
+description: Why text styles are the semantic layer of typography in DesignToken101, how a style resolves to its primitives, and what happens to text left without a style.
+nav_title: Text styles
+lastReviewed: 2026-10-04
+---
+
+In module 1 you saw that a text style groups several typography decisions, and in module 2 you created the typography primitives, hidden from publishing. The piece that joins them is missing: in DesignToken101, **text styles are the semantic layer of typography**. In this lesson you will see which layer each part of a style belongs to, how it resolves to its primitives, and why no text should be left without a style.
+
+**On this page**
+
+- [The style is the semantic token](#the-style-is-the-semantic-token)
+- [The ten styles](#the-ten-styles)
+- [From a style to its primitives](#from-a-style-to-its-primitives)
+- [Text without a style is a hard-coded value](#text-without-a-style-is-a-hard-coded-value)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The style is the semantic token
+
+A semantic color token says what a color is used for. A text style does the same with typography: `heading/2` says that it is a section heading, not that it is 32 px tall with a weight of 600.
+
+| | Color | Typography |
+|---|---|---|
+| Primitives | `color/emerald/700` | `font-family/sans`, `font-size/06`, `font-weight/600` |
+| Semantic layer | `color/text/accent/default` | The `heading/2` text style |
+| What you apply to the design | The semantic token | The style |
+
+The difference is the form. Figma has no composite variables: to bring family, size, weight, and line height together in a single decision, it uses a style ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)). You saw this in [Composite types and styles](/fundamentals/composite-types). In DTCG, that decision would be a `typography` token with references to the primitives.
+
+## The ten styles
+
+They are named by their role, not by their size:
+
+| Style | Size (Desktop · Mobile) | Weight | Use |
+|---|---|---|---|
+| `heading/1` | 40 · 32 | 700 | Lesson title |
+| `heading/2` | 32 · 24 | 600 | Sections |
+| `heading/3` | 24 · 20 | 600 | Subsections |
+| `heading/4` | 20 · 20 | 600 | Minor headings |
+| `body/default` | 16 · 16 | 400 | Reading text |
+| `body/strong` | 16 · 16 | 600 | Emphasized text within reading text |
+| `body/small` | 14 · 14 | 400 | Secondary text, tables |
+| `label/default` | 14 · 14 | 500 | Sidebar, buttons, labels |
+| `caption/default` | 12 · 12 | 400 | Review dates, notes, chart captions |
+| `code/default` | 14 · 14 | 400 | Code blocks and inline code (JetBrains Mono) |
+
+All of them use Inter, except `code/default`. Sizes change between Desktop and Mobile: you will see this in [Create the Layout collection](/modes/create-modes#create-the-layout-collection), in the Modes and themes module.
+
+## From a style to its primitives
+
+Each property of the style resolves through a different path. This is `heading/1` on Desktop:
+
+| Property | What the style applies | Points to | Value |
+|---|---|---|---|
+| Family | `font-family/sans` (primitive) | Points to nothing | Inter |
+| Size | `font-size/heading/1` (semantic, Layout collection) | `font-size/07` | 40 px |
+| Weight | `font-weight/700` (primitive) | Points to nothing | 700 |
+| Line height | 120%, no variable | Not applicable | 120% |
+
+Three things to look at in the table:
+
+- **Size has its own semantic token.** `font-size/heading/1` exists because the title size changes with the screen width, and a semantic token can point to a different primitive in each mode. Family and weight don't change, so the style applies the primitive directly.
+- **The longest chain has two hops:** style → `font-size/heading/1` → `font-size/07`. It meets the limit in [The layers](/relations/layers#the-designtoken101-layers).
+- **Line height isn't a variable.** Figma reads a line height variable as pixels, so the style uses a percentage typed by hand and the token lives in code ([Typography](/primitives/typography#line-height-and-letter-spacing)).
+
+<Callout variant="recommendation">
+
+In DesignToken101, **a style applies a primitive directly when the property never changes, and a semantic token when it changes with a mode.** It is the same rule as in the whole module, applied property by property: the semantic layer exists where there is a decision that can change.
+
+</Callout>
+
+## Text without a style is a hard-coded value
+
+If a text in the design has its size and weight applied by hand, without a style, it is the equivalent of a hex code typed by hand: it works, but it doesn't respond to any change in the system.
+
+The most frequent case is bold. In Figma, making part of a paragraph bold detaches that fragment from its text style: it is left without a style, even if the rest of the paragraph has one. We checked this in the DesignToken101 file. That is why `body/strong` exists: emphasized text has its own style and stays connected to the system.
+
+<Callout variant="note">
+
+In code nothing changes: `<strong>` inherits the paragraph's size and line height and applies weight 600. `body/strong` exists so that the design in Figma has no loose fragments.
+
+</Callout>
+
+## In Figma
+
+Text styles aren't variables, so you can already create them with your typography primitives from module 2. In DesignToken101, each style binds its properties to variables ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)):
+
+1. Create the text style with its name, for example `heading/1`.
+2. For the family, apply the `font-family/sans` variable.
+3. For the size, apply `font-size/heading/1`, from the `Layout` collection. If you don't have that collection yet, apply the primitive (`font-size/07`) for now and change it in the Modes and themes module ([Bind the text styles](/modes/create-modes#bind-the-text-styles)): with the primitive, the style doesn't change on Mobile.
+4. For the weight, apply `font-weight/700`.
+5. For the line height, type 120%.
+
+The semantic text size tokens are in the `Layout` collection, with the Desktop and Mobile modes, and each one points to a `font-size/*` primitive. You will create them in the Modes and themes module ([Create the Layout collection](/modes/create-modes#create-the-layout-collection)), when you see how modes work.
+
+<Callout variant="warning">
+
+The Figma DTCG export includes variables, but not text styles. The combination that makes up each style needs its own source in code. In DesignToken101 it is the style table in the specification, and an automated check makes sure the CSS matches it ([Composite types and styles](/fundamentals/composite-types#what-is-not-exported)).
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- The text style is the semantic token of typography: it is named by its role.
+- Each property resolves through its own path; only size, which changes with the mode, has a semantic token of its own.
+- Text without a style is a hard-coded value: that is why `body/strong` exists.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)

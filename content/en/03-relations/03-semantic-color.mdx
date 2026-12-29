@@ -1,0 +1,190 @@
+---
+title: Semantic color tokens
+meta_title: "Semantic color tokens"
+description: How to go from the list of uses to semantic color tokens, the DesignToken101 ones with their primitive in Light and Dark, why several semantic tokens can point to the same primitive, and when to add a new one.
+nav_title: Semantic color
+lastReviewed: 2026-10-09
+---
+
+Color is the largest semantic layer in DesignToken101 and the one that best shows what aliases are for. In this lesson you will see how to go from a list of uses to semantic tokens, which ones this website has and which primitive each one points to, and what decides that primitive.
+
+**On this page**
+
+- [From use to token](#from-use-to-token)
+- [Background, text, and border](#background-text-and-border)
+- [Light and Dark, just enough](#light-and-dark-just-enough)
+- [The DesignToken101 semantic color tokens](#the-designtoken101-semantic-color-tokens)
+- [Contrast decides the step](#contrast-decides-the-step)
+- [Several semantic tokens, one primitive](#several-semantic-tokens-one-primitive)
+- [A new token when you need one](#a-new-token-when-you-need-one)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## From use to token
+
+In the [module 2 exercise](/primitives/exercise-scales#step-5-note-which-primitive-each-element-uses) you noted which primitive each element in your design uses. That list is the starting point. This is what a fragment of the DesignToken101 one would look like:
+
+| Where it appears | Primitive |
+|---|---|
+| Page background | `color/white` |
+| Code block background | `color/neutral/50` |
+| Card background | `color/neutral/50` |
+| Body text | `color/neutral/900` |
+| Link text | `color/emerald/700` |
+
+A semantic token doesn't name an element, but a **function**. Code blocks and cards share a function (a surface slightly different from the page background), so they share a token: `color/background/neutral/subtle`. If two uses have the same primitive **and** the same function, they are a single token. If they have the same primitive and different functions, they are two tokens: you will see this in [Several semantic tokens, one primitive](#several-semantic-tokens-one-primitive).
+
+<Callout variant="note">
+
+In this lesson we use the DesignToken101 names without explaining how they are built. You will see why they start with the property and what each level means in the Naming module, in [Two schools](/naming/naming-schools) and [The DesignToken101 convention](/naming/naming-convention).
+
+</Callout>
+
+## Background, text, and border
+
+Each semantic color token says which property it applies to: `background`, `text`, or `border`. Icons use the text tokens of their context; there is no `icon` property.
+
+Separating the property has two practical consequences:
+
+- **In Figma, each property has its scope.** A text token appears when you choose the color of a text or a shape, not when you choose the fill of a frame. You will see this in [The semantic collections](/relations/semantic-collections).
+- **Contrast is checked in pairs.** A text is measured against the background it sits on. With the property in the name, each pair reads directly: `text/neutral/default` on `background/neutral/default`.
+
+## Light and Dark, just enough
+
+The semantic color collection has two modes, Light and Dark. Each mode can point to a different primitive:
+
+| Token | Light | Dark |
+|---|---|---|
+| `color/text/neutral/default` | `neutral/900` | `neutral/50` |
+
+The name you apply to the design is the same in both modes. What changes is the alias target. That is why the semantic layer exists: without it, changing themes would mean changing every element of the design. You will see how modes are created and applied in the Modes and themes module, in [Create the modes in Figma](/modes/create-modes) and [Apply the modes to the design](/modes/apply-modes). In this module, it is enough to read the two columns of the tables.
+
+## The DesignToken101 semantic color tokens
+
+There are 33 tokens in the `Semantic color` collection in Figma. This lesson has the basic ones. You will see the state ones (hover, active, selected, and focus) in [States](/relations/states), and two tokens with transparency in [When a semantic token is not an alias](/relations/direct-values).
+
+### Neutrals
+
+The structure of the page.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `color/background/neutral/default` | `white` | `neutral/950` | Page background |
+| `color/background/neutral/subtle` | `neutral/50` | `neutral/900` | Cards, code blocks, pending `Callout` |
+| `color/background/neutral/strong` | `neutral/100` | `neutral/800` | Surfaces with more emphasis, such as the theme selector group in the header |
+| `color/text/neutral/default` | `neutral/900` | `neutral/50` | Main text |
+| `color/text/neutral/subtle` | `neutral/600` | `neutral/400` | Secondary text |
+| `color/border/neutral/default` | `neutral/200` | `neutral/800` | Dividers and decorative borders |
+| `color/border/neutral/strong` | `neutral/500` | `neutral/500` | Borders that identify something and need contrast |
+
+### Accent
+
+The brand color.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `color/text/accent/default` | `emerald/700` | `emerald/400` | Links; icon and label of the recommendation `Callout` |
+| `color/background/accent/subtle` | `emerald/50` | `emerald/950` | Tinted background: recommendation `Callout`, chart steps |
+| `color/background/accent/strong/default` | `emerald/500` | `emerald/500` | Main button |
+| `color/text/on-accent` | `neutral/950` | `neutral/950` | Text on the main button |
+| `color/border/accent/default` | `emerald/300` | `emerald/700` | Border of the recommendation `Callout` (decorative) |
+
+### Messages
+
+Info, success, warning, and error. The four roles follow the same three-token pattern (background, border, and text):
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `color/background/info/subtle` | `blue/50` | `blue/950` | Background of the note `Callout` |
+| `color/border/info/default` | `blue/300` | `blue/700` | Border of the note `Callout` |
+| `color/text/info/default` | `blue/700` | `blue/300` | Icon and label of the note `Callout` |
+| `color/background/success/subtle` | `emerald/50` | `emerald/950` | Not used yet |
+| `color/border/success/default` | `emerald/300` | `emerald/700` | Not used yet |
+| `color/text/success/default` | `emerald/700` | `emerald/300` | "Copied" message of the code block |
+| `color/background/warning/subtle` | `amber/50` | `amber/950` | Background of the warning `Callout` |
+| `color/border/warning/default` | `amber/300` | `amber/700` | Border of the warning `Callout` |
+| `color/text/warning/default` | `amber/700` | `amber/300` | Icon and label of the warning `Callout` |
+| `color/background/danger/subtle` | `red/50` | `red/950` | Not used yet |
+| `color/border/danger/default` | `red/300` | `red/700` | Not used yet |
+| `color/text/danger/default` | `red/700` | `red/300` | Not used yet |
+
+The error role is called `danger`, as in Figma's SDS ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)) and in Atlassian ([Atlassian: Design tokens](https://atlassian.design/foundations/tokens/design-tokens)). Success uses the `emerald` scale, the brand one; you saw why in [Status scales](/primitives/status-colors#why-there-is-no-green-scale).
+
+<Callout variant="note">
+
+The complete values, with their hex codes, are in the system specification, which is the source of this table. The three most visible decisions (the treatment of the main button, the Light background, and the Dark one) were settled when we saw the design, and they can be reopened by changing an alias and checking the contrast again.
+
+</Callout>
+
+## Contrast decides the step
+
+In module 2 you saw which steps of each scale work for text ([What the scale says about its use](/primitives/color-scales#what-the-scale-says-about-its-use)). The semantic layer is where the decision is made. An example, link text:
+
+<ColorScale palette="emerald" highlight="700" highlightLabel="text/accent/default in Light" caption="Emerald scale: in Light, link text points to step 700, not to the brand color." />
+
+- **The brand color, `emerald/500`, doesn't work for text on white:** 2.05:1. WCAG 2.2 asks for 4.5:1 for normal text ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)).
+- **`emerald/700` does:** 5.08:1 on white. That is why `color/text/accent/default` points to it in Light.
+- **In Dark it flips:** on `neutral/950`, `700` only reaches 3.89:1, and `400` reaches 10.92:1. That is why Dark points to `400`.
+
+The main button does the opposite: it keeps the brand color as its background and changes the text. With white text it wouldn't reach 4.5:1; with `color/text/on-accent` (`neutral/950`), it reaches 9.63:1. The `on-` tokens exist for this: they name the text that goes **on** a strong color background, and each pair is checked together.
+
+<Callout variant="recommendation">
+
+In DesignToken101, **each text alias is chosen by checking its contrast** with the background it is used with, in Light and in Dark. If you change an alias, you check the pair again. It is our own rule; the thresholds come from WCAG 2.2. You will see how to check this in detail in the Accessibility module ([Text contrast](/accessibility/text-contrast#how-to-check-a-pair)).
+
+</Callout>
+
+## Several semantic tokens, one primitive
+
+`emerald/700` appears in four tokens:
+
+| Primitive | Token | Mode |
+|---|---|---|
+| `emerald/700` | `color/text/accent/default` | Light |
+| `emerald/700` | `color/text/success/default` | Light |
+| `emerald/700` | `color/border/accent/default` | Dark |
+| `emerald/700` | `color/border/success/default` | Dark |
+
+It isn't a repetition: they are four decisions that happen to match today. If success needs another green tomorrow, you change the `success` aliases and the accent doesn't move. If you merged them into a single token, separating them later would mean reviewing every element of the design that uses it.
+
+The rule from the first section, in one sentence: **one token per function, even if the value matches.**
+
+## A new token when you need one
+
+The semantic color tokens didn't all appear at once. `color/border/accent/default` was added when we designed the recommendation `Callout`: the other `Callout` variants had a border in their color, and this one had no token. It was created when the component asked for it, not before.
+
+There is one exception, decided knowingly. Today, the `danger` tokens and the background and border of `success` aren't used anywhere on the website: they were created with the rest of the table, as a complete set of messages. They are kept because the website will use them later. It is an exception to the criterion, and it is recorded as such.
+
+<Callout variant="recommendation">
+
+Create a semantic token when a real use needs it, as you saw with spacing in module 2 ([a system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves)). A complete matrix (every property times every role times every emphasis) gives tokens that nobody uses and that someone has to maintain.
+
+</Callout>
+
+## In Figma
+
+In DesignToken101, the semantic color tokens are in their own collection, `Semantic color`, with the Light and Dark modes. Each variable is created like this ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+1. Create a Color variable with the full name, for example `color/text/accent/default`.
+2. In the Light column, right-click the value, choose *Create alias*, and search for `color/emerald/700`.
+3. Repeat in the Dark column with `color/emerald/400`.
+4. Write in the description what it is used for. In DesignToken101, "Links and accent text". The description reaches the export as `$description`.
+
+You will see the scope and visibility of these variables in [The semantic collections](/relations/semantic-collections). You will create them for your own system in the Naming module, with their final names ([Create the variables in Figma](/naming/create-variables)).
+
+<Takeaways>
+
+## Key takeaways
+
+- A semantic token names a function, not an element: one token per function, even if the value matches.
+- Each mode can point to a different primitive; the name you apply doesn't change.
+- Contrast decides which step each text token points to.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- [Atlassian Design System: Design tokens](https://atlassian.design/foundations/tokens/design-tokens)
+- [Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)

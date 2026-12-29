@@ -1,0 +1,136 @@
+---
+title: The semantic collections
+meta_title: "Semantic collections in Figma"
+description: A review of the DesignToken101 semantic collections in Figma. What each one contains, why they are published, which scope each property has, and how to follow the complete chain of a token.
+nav_title: The semantic collections
+lastReviewed: 2026-10-04
+---
+
+You have now seen all the DesignToken101 semantic tokens. In this lesson you see them as they end up in Figma: split into three collections, published, and with one scope per property. It is the counterpart of [The complete collection](/primitives/primitives-collection) from module 2, and it ends with a list for reviewing your collections.
+
+**On this page**
+
+- [The collections at a glance](#the-collections-at-a-glance)
+- [Semantic tokens are published](#semantic-tokens-are-published)
+- [One scope per property](#one-scope-per-property)
+- [The complete chain](#the-complete-chain)
+- [Aliases that cross collections](#aliases-that-cross-collections)
+- [Review your collections](#review-your-collections)
+- [Key takeaways](#key-takeaways)
+
+## The collections at a glance
+
+| Collection | Modes | Contents | Variables |
+|---|---|---|---|
+| `Primitives` | `Value` | Color, spacing, radius, border, and typography scales | 97 |
+| `Semantic color` | Light, Dark | Background, text, and border by role, their states, and two backgrounds with transparency | 33 |
+| `Semantic size` | `Value` | `radius/control`, `radius/container`, `size/content/max-width`, and `size/sidebar/width` | 4 |
+| `Layout` | Desktop, Mobile | One text size per style, `font-size/{style}` | 9 |
+
+Four of those semantic tokens are direct values, not aliases: the two layout sizes and the two backgrounds with transparency ([When a semantic token is not an alias](/relations/direct-values)).
+
+The collections are split by **axis of change**: a collection has the modes its variables need, and only those. Color changes with the theme; text sizes, with the screen width; radii don't change. You will see why one collection per axis is better than a single collection with every mode in [One axis per collection](/modes/one-axis-per-collection), in the Modes and themes module.
+
+## Semantic tokens are published
+
+In module 2 you hid the color and typography primitives from publishing ([What is published and what is hidden](/primitives/primitives-collection#what-is-published-and-what-is-hidden)). With semantic tokens you do the opposite: **all of them are published**, because they are what designers apply.
+
+The result is that the color picker of someone using the library doesn't show 57 loose colors, but 33 tokens with their function in the name. Figma's course proposes the same: hiding primitives from publishing so that they aren't overused ([Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)).
+
+## One scope per property
+
+The scope limits which properties a variable can be applied to, and Figma shows it only in those pickers ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)). For semantic tokens, the scope follows the property in the name:
+
+| Variables | Scope in Figma | In the export |
+|---|---|---|
+| `color/background/*` | *Frame fill* and *Shape fill* | `FRAME_FILL`, `SHAPE_FILL` |
+| `color/text/*` | *Text fill* and *Shape fill* | `TEXT_FILL`, `SHAPE_FILL` |
+| `color/border/*` | *Stroke* | `STROKE` |
+| `radius/control`, `radius/container` | *Corner radius* | `CORNER_RADIUS` |
+| `size/content/max-width`, `size/sidebar/width` | *Width and height* | `WIDTH_HEIGHT` |
+| `font-size/{style}` (Layout) | *Font size* | `FONT_SIZE` |
+
+Text tokens include *Shape fill* because icons are shapes: a warning icon is colored with `color/text/warning/default`, like its label. That is why there is no need for an `icon` property.
+
+<Callout variant="recommendation">
+
+Scope is the main reason DesignToken101 puts the property at the start of the name: the name and the scope say the same thing. When you choose the color of a text, Figma offers you the `color/text/*` tokens, and not the background or border ones. You will come back to this in [Two schools](/naming/naming-schools#why-designtoken101-puts-the-property-first), in the Naming module.
+
+</Callout>
+
+## The complete chain
+
+With both modules, each design decision is followed like this:
+
+| What you apply | Collection | Points to | Collection |
+|---|---|---|---|
+| `color/text/neutral/default` | `Semantic color` | `color/neutral/900` (Light) or `color/neutral/50` (Dark) | `Primitives` |
+| `radius/container` | `Semantic size` | `radius/400` | `Primitives` |
+| The `body/default` style | Text styles | `font-size/body/default` → `font-size/03`, and `font-family/sans` and `font-weight/400` | `Layout` and `Primitives` |
+| `space/400` | `Primitives` | Points to nothing: it is the primitive | Not applicable |
+
+All aliases point to the `Primitives` collection, and no semantic token points to another semantic token. The longest chains, those of text styles, have two hops.
+
+## Aliases that cross collections
+
+All the DesignToken101 semantic tokens point to another collection, `Primitives`. Two questions come up when you do this:
+
+**Which mode of the target is used?** `Primitives` has a single mode, so in DesignToken101 the question doesn't arise. But if your system chains two collections with several modes, it is worth knowing. The Figma help center doesn't say ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). We checked it on 2026-10-04 with the Figma plugin API, with a variable that pointed to another one in a collection with two modes:
+
+- With no mode chosen, the alias used the **default mode** of the target collection.
+- When the second mode of the target collection was chosen on the frame that contained the element, or on the element itself, the alias switched to **that mode**.
+
+In other words: the target mode is decided by the element the variable is applied to, just as with any other variable in that collection.
+
+**Can you hide the primitives that semantic tokens point to?** Yes, and it is what Figma's course recommends: hide primitives from publishing so that they aren't applied directly, and leave visible the semantic tokens that point to them ([Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)). It is what DesignToken101 does.
+
+## Review your collections
+
+When you create your semantic collections in the [Naming module exercise](/naming/exercise-naming), check that:
+
+- Each collection has the modes of its axis of change, and no others.
+- Each semantic token is an alias of a primitive, except for the exceptions you have recorded with their reason.
+- No semantic token points to another semantic token, and no chain goes beyond two hops.
+- Semantic tokens are published; color and typography primitives aren't.
+- Each semantic token has the scope of its property: background, text, border, radius, or size.
+- Each semantic token has a description (what it is used for) and Web code syntax.
+- Each text and background pair used together meets the contrast requirement, in each mode.
+
+<InCode title="Scope and alias in the export">
+
+A text token in the Figma export carries its scope and its alias in `$extensions`:
+
+```json filename="tokens/figma/semantic-color/Light.tokens.json (abridged)"
+"default": {
+  "$type": "color",
+  "$description": "Main text",
+  "$extensions": {
+    "com.figma.scopes": ["SHAPE_FILL", "TEXT_FILL"],
+    "com.figma.codeSyntax": { "WEB": "var(--t101-color-text-neutral-default)" },
+    "com.figma.aliasData": {
+      "targetVariableName": "color/neutral/900",
+      "targetVariableSetName": "Primitives"
+    }
+  }
+}
+```
+
+The `$value` has been omitted: it is the resolved color. Semantic tokens don't carry `com.figma.hiddenFromPublishing`, because they are visible.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Semantic tokens go in collections split by axis of change: color, size, and layout.
+- All of them are published, and each one has the scope of its property.
+- All aliases point to primitives, and no chain goes beyond two hops.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)

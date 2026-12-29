@@ -1,0 +1,104 @@
+---
+title: The layers
+meta_title: "The layers of a token system"
+description: Primitives, semantic tokens, and component tokens. What the specification says, how Figma presents them, how a token is resolved from layer to layer, and which layers DesignToken101 uses.
+nav_title: The layers
+lastReviewed: 2026-10-04
+---
+
+With aliases you can chain tokens. The next question is how to order them: which tokens point to which. The usual answer is **layers**: primitives, semantic tokens, and sometimes component tokens. In this lesson you will see where that model comes from, how a token is resolved from one layer to another, and which layers DesignToken101 uses.
+
+**On this page**
+
+- [Layers are a convention](#layers-are-a-convention)
+- [Three layers](#three-layers)
+- [How a token is resolved](#how-a-token-is-resolved)
+- [Why not to apply primitives](#why-not-to-apply-primitives)
+- [The DesignToken101 layers](#the-designtoken101-layers)
+- [Key takeaways](#key-takeaways)
+
+## Layers are a convention
+
+The DTCG specification doesn't define layers. It defines tokens, groups, and references, and says that groups are arbitrary: tools should not infer a token's type or purpose from them ([Format Module: Groups](https://www.designtokens.org/TR/2025.10/format/#groups)).
+
+To DTCG, a primitive and a semantic token are the same thing: a token. One has a value and the other a reference. The difference in layer comes from the design system, with the way tokens are named and with who points to whom.
+
+## Three layers
+
+Figma presents the three-layer model in its course on design systems ([Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)):
+
+| Layer | What it says | Example from the Figma course |
+|---|---|---|
+| **Primitive** | Which values exist | A palette color, such as `pink/400` |
+| **Semantic** | How and where a decision is applied | `surface/brand-contrast`, which points to a primitive |
+| **Component** | In which specific component it is used | `button-primary-background-default`, which points to a semantic token |
+
+What the course says about each layer:
+
+- **Primitives are for reference.** They exist so that other tokens can point to them, not to be applied to the design.
+- **Semantic tokens add context.** In `surface/brand-contrast`, each word says something: it is a surface, it belongs to the brand, and it aims for contrast.
+- **Component tokens aren't for everyone.** The course says that not every team needs them and that they are more common in large, enterprise systems.
+
+Not every system uses all three. Figma's Simple Design System (SDS) has two: its token file only contains primitives and semantic tokens. For example, `--sds-color-text-danger-default` points to `--sds-color-red-700` ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+## How a token is resolved
+
+When you design, you apply the token from the highest layer your system has. The tool follows the aliases down until it reaches a value. This is the path of the link color in DesignToken101, with an example component layer on top:
+
+<Flow caption="How the link color is resolved, from the component layer to the value. The component layer is an example: DesignToken101 doesn't have it.">
+  <FlowStep title="Component" meta="link/text · Example, doesn't exist in DesignToken101" />
+  <FlowStep title="Semantic" meta="color/text/accent/default" />
+  <FlowStep title="Primitive" meta="color/emerald/700 · Hidden from publishing" />
+  <FlowStep title="Value" meta="#1A7D5C in Light mode" />
+</Flow>
+
+1. **Component.** A token such as `link/text` would say "the text of the link component". DesignToken101 doesn't have it: the link uses the semantic token directly. You will see when it would make sense in [The component layer](/relations/component-tokens).
+2. **Semantic.** `color/text/accent/default` is text in the accent color. Links use it, and so do the icon and label of the recommendation `Callout`.
+3. **Primitive.** `color/emerald/700`, a step of the accent scale. It is hidden from publishing, so nobody applies it directly ([The complete collection](/primitives/primitives-collection#what-is-published-and-what-is-hidden)).
+4. **Value.** `#1A7D5C`. In Dark mode, the same semantic token points to another primitive, `color/emerald/400`: the name you apply doesn't change, the alias target does.
+
+## Why not to apply primitives
+
+You could apply `color/emerald/700` directly to the link text. It would work until the first change:
+
+- **When the theme changes.** In Dark mode, the link needs `emerald/400`. If the design uses the primitive, you have to change every link. If it uses the semantic token, you change one alias.
+- **When a decision changes.** If you decide that links should be darker, you change the target of `color/text/accent/default`. The other uses of `emerald/700`, such as the text of a success message, don't move.
+- **When reading the design.** `color/text/accent/default` says where it is used. `color/emerald/700` says which color it is, and nothing else.
+
+<Callout variant="note">
+
+In DesignToken101 there are primitives that you do apply directly: spacing and border width, because they have no semantic tokens. You saw this in [Spacing](/primitives/spacing#in-figma). The rule in this lesson applies to the categories that have a semantic layer: color, sizes, and typography. Radius is halfway: components use its semantic tokens, but the primitives stay visible in case a design needs another step of the scale ([The complete collection](/primitives/primitives-collection#what-is-published-and-what-is-hidden)).
+
+</Callout>
+
+## The DesignToken101 layers
+
+<Callout variant="recommendation">
+
+DesignToken101 uses **two layers, primitives and semantic tokens**, and would add component tokens **only when a component justifies them**. In the first version, no component needs them. It is the criterion behind the whole website: [a system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves).
+
+</Callout>
+
+Three rules go with that decision. They are ours, not from DTCG or Figma:
+
+1. **Semantic tokens are always aliases of a primitive**, never a direct value. There are four exceptions, and each one has a reason: you will see them in [When a semantic token is not an alias](/relations/direct-values).
+2. **Two hops at most:** component → semantic → primitive. If there are component tokens one day, they will point to a semantic token, not to a primitive.
+3. **Color primitives are hidden from publishing.** Whoever designs with the library sees the semantic tokens, not the primitives.
+
+In the following lessons you will see the complete semantic layer: [color](/relations/semantic-color), [states](/relations/states), [size and radius](/relations/semantic-size), and [text styles](/relations/text-styles).
+
+<Takeaways>
+
+## Key takeaways
+
+- Layers are a convention: primitive (which value), semantic (what for), and component (in which component).
+- When designing you apply the semantic tokens, not the primitives.
+- DesignToken101 uses two layers, primitives and semantic tokens, with two hops at most.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Groups](https://www.designtokens.org/TR/2025.10/format/#groups)
+- [Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
