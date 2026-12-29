@@ -6,9 +6,8 @@ import { routing } from '@/i18n/routing';
 import { cx } from '@/lib/cx';
 
 // Anatomía: proyecto/componentes-v1.md §4.4 y §4.10. Dos enlaces a la misma página en cada idioma (V74).
-// - El idioma actual lleva aria-current="true" y un borde (border/accent/strong, border-width/100), para que
-//   no se distinga solo por el color (1.4.1, V75). Las demás opciones no llevan borde transparente, como el
-//   de Button: con colores forzados se pintaría y volverían a verse iguales.
+// - El idioma actual lleva aria-current="true" y se ve como la opción actual de ThemeToggle: recuadro y
+//   color del texto, sin borde ni marca (V79; riesgo de 1.4.1 y 1.4.11 aceptado por Oscar, como en V26).
 // - Cada enlace lleva el atributo lang de su idioma (3.1.2) y su nombre completo, que contiene
 //   el texto visible ("ES" → "Español"), como pide 2.5.3 Label in Name.
 // - Enlaces normales, sin Link: cambiar de idioma recarga la página, así que el servidor pone lang en
@@ -38,7 +37,7 @@ export function LanguageSwitcher() {
               className={cx(
                 'flex h-full items-center justify-center rounded-control px-200 py-150 type-label-default uppercase focus-ring',
                 isCurrent
-                  ? 'border-(length:--t101-border-width-100) border-accent-strong bg-neutral-default text-accent-default'
+                  ? 'bg-neutral-default text-accent-default'
                   : 'text-neutral-subtle hover:bg-neutral-hover hover:text-neutral-default active:bg-neutral-active active:text-neutral-default',
               )}
             >

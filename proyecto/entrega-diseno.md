@@ -94,7 +94,7 @@ Pendiente de comprobar al exportar: el `$type` con que Figma escribe `font-weigh
 | `SidebarSection` | `title`, `number`, `current`, `defaultOpen`, `children` | `current`, `open`, `state`, `showNumber` | Disclosure. `current` (V30): título y chevron en `text/accent/default` (hover `text/accent/hover`); en Figma desde el 2026-10-04 (D25). |
 | `SidebarItem` | `title` (frontmatter `nav_title`), `href`, `current` | `state` | `aria-current="page"`. |
 | `PageNavLink` | `direction` (`previous`/`next`), `title`, `href` | `state`, `LabelPrevious`, `LabelNext` (textos fijos) | Si no hay anterior o siguiente, no se muestra. |
-| `LanguageSwitcher` → `LanguageOption` | `locale`, `current` | `state` | `aria-current`, atributo `lang` en cada enlace (3.1.2). La actual, con borde (V75). Ver §3.15. |
+| `LanguageSwitcher` → `LanguageOption` | `locale`, `current` | `state` | `aria-current`, atributo `lang` en cada enlace (3.1.2). Ver §3.15. |
 | `ThemeToggle` → `ThemeOption` | `value` (`light`/`dark`/`system`), `current` | `state` | `button` con `aria-pressed`. |
 | `SkipLink` |: |: | Primer elemento enfocable; visible solo con el foco (2.4.1). |
 | `SiteHeader` |: | `size` (`large` escritorio / `small` móvil) | En móvil, los selectores van en el panel de navegación (D19, D21). |
@@ -401,16 +401,16 @@ Diseño de Claude en Figma a petición de Oscar (excepción a D05, como C13 y D2
 
 Hecho por la sesión de desarrollo con el servidor MCP de Figma, a petición de Oscar (excepción a D05, como V56). En `SiteFooter` ([35:778](https://www.figma.com/design/yAIMfySdLHo6hyNg8E1F6O/TokensDS?node-id=35-778)), bloque `Notice` (137:848, hueco `space/200`), la línea `Privacy` ([363:200](https://www.figma.com/design/yAIMfySdLHo6hyNg8E1F6O/TokensDS?node-id=363-200)) debajo de `Report`, duplicada de ella: "¿Qué datos recogemos?" (`Question`, `caption/default`, `text/neutral/subtle`) y un `Link` `size=caption`, `external=false`, "Lee la política de privacidad" (en `children-caption`), con hueco `space/100` y salto de línea con `space/0`. Sin tokens nuevos. Descripción del componente al día. Las 18 instancias visibles de Templates la heredan (con ella, el pie mide 264 px de alto en Desktop y 281 en Mobile, donde el aviso de P7 ocupa dos líneas); las dos de "Menu open" están ocultas. En código, el tercer párrafo de `SiteFooter` (`PRIVACY_PATH`, claves `privacyQuestion` y `privacyLink`).
 
-### 3.15 Selector de idioma en la cabecera (V75, V78, 2026-12-29)
+### 3.15 Selector de idioma en la cabecera (V75, V78, V79, 2026-12-29)
 
 Hecho por la sesión de desarrollo con el servidor MCP de Figma, con la aprobación de Oscar (excepción a D05, como V69).
 
-- **`LanguageOption`** ([392:7611](https://www.figma.com/design/yAIMfySdLHo6hyNg8E1F6O/TokensDS?node-id=392-7611), Atoms): ocho variantes, `state` (`default`, `hover`, `active`, `focus`) × `current`, y la propiedad de texto `locale`. Relleno `space/200`, `radius/control`, texto `label/default`. Colores, como `ThemeOption`. Con `current=true`, trazo de `border-width/100` en `border/accent/strong`, por dentro. En `focus`, anillo `border/focus` de `border-width/200` por fuera; con `current=true` es un rectángulo `Focus ring`, porque el trazo ya lo ocupa el borde (patrón de D39).
+- **`LanguageOption`** ([392:7611](https://www.figma.com/design/yAIMfySdLHo6hyNg8E1F6O/TokensDS?node-id=392-7611), Atoms): ocho variantes, `state` (`default`, `hover`, `active`, `focus`) × `current`, y la propiedad de texto `locale`. Relleno `space/200`, `radius/control`, texto `label/default`. Colores, como `ThemeOption`. La opción actual, sin borde (V79). En `focus`, anillo `border/focus` de `border-width/200` por fuera.
 - **`LanguageSwitcher`** ([392:7612](https://www.figma.com/design/yAIMfySdLHo6hyNg8E1F6O/TokensDS?node-id=392-7612), Molecules): dos opciones, "ES" (actual) y "EN", sobre `background/neutral/strong` con `radius/group`. Mide 81 × 44 px, el mismo alto que `ThemeToggle`.
 - **`SiteHeader`** `size=large`: delante de `ThemeToggle`, en `Actions`, con hueco `space/200`. Lo heredan las diez cabeceras de escritorio de Templates.
 - **Panel móvil:** en `Preferences` de los dos marcos "Menu open", delante de `ThemeToggle`.
 
-**Diferencia con el código, sin efecto a la vista:** en Figma el borde no cuenta en el auto layout y el relleno vertical es `space/200`; en código el relleno vertical es `space/150` y la opción ocupa el alto del grupo. En los dos mide 36 px de alto. Sin tokens nuevos. El archivo de referencia de Community no lleva el selector hasta que se vuelva a duplicar (D38).
+**Diferencia con el código, sin efecto a la vista:** en Figma el relleno vertical es `space/200`; en código el relleno vertical es `space/150` y la opción ocupa el alto del grupo. En los dos mide 36 px de alto. Sin tokens nuevos. El archivo de referencia de Community no lleva el selector hasta que se vuelva a duplicar (D38).
 
 ## 4. Accesibilidad comprobada en el diseño
 

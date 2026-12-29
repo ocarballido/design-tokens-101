@@ -282,7 +282,7 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | V23 | `SidebarItem` sin radio. | Cerrada | 2026-10-03 |
 | V24 | Tokens de movimiento solo en código; sin animación con `prefers-reduced-motion`. | Cerrada | 2026-10-03 |
 | V25 | Panel móvil lateral con overlay (sustituye a D21). | Cerrada | 2026-10-03 |
-| V26 | Selectores sin marca inferior en la opción actual (riesgo de accesibilidad aceptado; solo `ThemeToggle` desde V75). | Cerrada | 2026-10-03 |
+| V26 | Selectores sin marca inferior en la opción actual (riesgo de accesibilidad aceptado). | Cerrada | 2026-10-03 |
 | V27 | Ancho máximo del contenido: 960 px. | Cerrada | 2026-10-03 |
 | V28 | Cabecera sticky con fondo translúcido y desenfoque. | Cerrada | 2026-10-03 |
 | V29 | `ColorScale` entre 1024 y ~1060 px: se acepta que el hex baje de línea. | Cerrada | 2026-10-04 |
@@ -331,10 +331,11 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | V72 | Las guidelines de TokensDS se suben con el servidor MCP de Figma desde `npm run docs:figma`; Oscar revisa y publica la librería (G45 de ds4agents). | Cerrada | 2026-12-29 |
 | V73 | La próxima tanda de evaluaciones repite cada tarea sin la capa de agente, como línea de base (precisa D79 y V67; G46 de ds4agents). | Cerrada | 2026-12-29 |
 | V74 | Web en español e inglés: el español sin prefijo (sus URL no cambian) y el inglés en `/en`; sin detección de idioma ni cookies; 404 propio en cada idioma, `hreflang` y sitemap con los dos (sustituye a V45). | Cerrada | 2026-12-29 |
-| V75 | `LanguageSwitcher` vuelve a la cabecera y al panel móvil: la opción actual lleva, además del color, un borde de `border-width/100` en `border/accent/strong` (cumple 1.4.1; V26 sigue solo para `ThemeToggle`). | Cerrada | 2026-12-29 |
+| V75 | `LanguageSwitcher` vuelve a la cabecera y al panel móvil: enlaces normales que recargan la página y el mismo alto que `ThemeToggle` (la marca de la opción actual, V79). | Cerrada | 2026-12-29 |
 | V76 | `tools/figma-to-dtcg.mjs`, un solo script en dos idiomas: comentarios en inglés, mensajes en español por defecto y en inglés con `--lang en`; la web lo descarga en el idioma de la página; los demás scripts siguen en español. | Cerrada | 2026-12-29 |
 | V77 | GitHub Actions ejecuta `npm test`, `check:translation`, `build` y `check:content` en cada pull request y en `main` (`ci.yml`), además de `docs:check`. | Cerrada | 2026-12-29 |
 | V78 | Sistema 1.4.0 (MINOR): `LanguageOption` y `LanguageSwitcher` vuelven a TokensDS, en la cabecera y en el panel móvil, sin tokens nuevos. | Cerrada | 2026-12-29 |
+| V79 | `LanguageSwitcher` sin borde en la opción actual: se marca igual que `ThemeToggle`, con el mismo riesgo de 1.4.1 y 1.4.11 aceptado en V26 (cambia V75). | Cerrada | 2026-12-29 |
 
 ## Abiertas
 

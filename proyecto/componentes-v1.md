@@ -917,14 +917,14 @@ Si no hay lección anterior o siguiente, ese enlace no se muestra (no se desacti
 | `current` | `boolean`: es el idioma de la página | Variante `current` = `true` / `false` |
 | `state` | solo Figma | Variante: `default`, `hover`, `active`, `focus` |
 
-Tokens: ver §4.10 (forma final del diseño). La opción actual lleva además un borde de `border-width/100` en `border/accent/strong` (V75). En `active`, las demás opciones usan `background/neutral/active` y `text/neutral/default`, como `ThemeOption` (D12). En `focus`, los mismos colores que en `default` más el anillo `border/focus`.
+Tokens: ver §4.10 (forma final del diseño). La opción actual se ve como la de `ThemeToggle`, sin borde (V79). En `active`, las demás opciones usan `background/neutral/active` y `text/neutral/default`, como `ThemeOption` (D12). En `focus`, los mismos colores que en `default` más el anillo `border/focus`.
 
 **Medidas.** Relleno `space/150` arriba y abajo y `space/200` a los lados; la opción ocupa el alto del grupo, igual al de `ThemeToggle` (44 px).
 
 **Texto.** `label/default`, en mayúsculas.
 
 **Accesibilidad.**
-- El idioma actual lleva `aria-current="true"` y se distingue por el borde, no solo por el color (1.4.1, V75). Borde (1.4.11): 3,05 / 8,28 frente al grupo y 3,33 / 10,92 frente al recuadro. Las demás opciones van sin borde, tampoco transparente: con colores forzados se pintaría y se verían iguales.
+- El idioma actual lleva `aria-current="true"`. Sin borde ni marca (V79): se distingue por el recuadro y el color del texto, como en `ThemeToggle` (riesgo de 1.4.1 y 1.4.11 aceptado, V26).
 - Enlaces normales que recargan la página, para que el servidor ponga `lang` en `<html>` y Next.js no precargue el otro idioma (V75).
 - Cada enlace lleva el atributo `lang` de su idioma (`lang="en"` en "EN") (3.1.2 Language of Parts, AA, [WCAG 2.2](https://www.w3.org/TR/WCAG22/#language-of-parts)).
 - Nombre accesible completo: "Español" / "English", que contiene el texto visible (2.5.3). Objetivo de al menos 24 × 24 px (33,5 × 36 y 37 × 36).
@@ -1025,7 +1025,7 @@ Lo diseñado en Figma manda sobre este documento en lo visual. Diferencias con l
 | `Button` (borde de `primary`, D39) | En Figma, trazo de `border-width/100` con la misma variable que el fondo de cada estado (`background/accent/strong/default`, `…/hover`, `…/active`; `default` en `focus`), por dentro y contado en el auto layout, como el borde de `secondary`. En código, `border-transparent` (V42): Figma no tiene una variable transparente y un 0 % de opacidad sería un valor suelto. Se ve igual y mide lo mismo; con colores forzados solo importa el código. `secondary` corregido a §2.2 en el mismo cambio (antes, borde solo en `active` y fondo en `focus`). **Anillo de `focus`:** rectángulo `Focus ring` fuera del auto layout, con trazo `border/focus` de `border-width/200` por fuera y `radius/control`, porque un marco no puede tener a la vez el trazo de 1 px por dentro y el de 2 px por fuera (patrón de D27). En código es el `outline` de `focus-ring`. |
 | `ColorScale` (D34) | `ColorScaleStep` con `highlighted` y `ColorScale` con `palette` × `size`. `size` solo de Figma: `large` 11 columnas, `small` 4 (rejilla con huecos `space/200` y `space/400`). El hex es texto escrito desde el valor de la variable (en código se lee de los tokens al compilar): si la escala cambia, hay que actualizarlo. |
 | `SidebarItem` / `SidebarSection` | Filas de 36 / 40 px (padding `space/200` vertical y `space/300` horizontal). En `focus` + `current`, la marca lateral es un rectángulo `Marker` porque el trazo lo ocupa el anillo de foco. |
-| `LanguageSwitcher` / `ThemeToggle` | Grupo con fondo `background/neutral/strong`; la opción actual es un recuadro `background/neutral/default` con texto o icono `text/accent/default`. **Sin marca inferior desde V26** (capa `Marker` quitada de Figma el 2026-10-05, D33; riesgo de 1.4.1 y 1.4.11 aceptado, solo para `ThemeToggle` desde V75: en `LanguageSwitcher`, la opción actual lleva un borde de `border-width/100` en `border/accent/strong`). Opciones no actuales: texto o icono `text/neutral/subtle`; en hover, `text/neutral/default` y fondo `background/neutral/hover`. |
+| `LanguageSwitcher` / `ThemeToggle` | Grupo con fondo `background/neutral/strong`; la opción actual es un recuadro `background/neutral/default` con texto o icono `text/accent/default`. **Sin marca inferior desde V26** (capa `Marker` quitada de Figma el 2026-10-05, D33; riesgo de 1.4.1 y 1.4.11 aceptado, en los dos selectores: V79). Opciones no actuales: texto o icono `text/neutral/subtle`; en hover, `text/neutral/default` y fondo `background/neutral/hover`. |
 | `CodeBlock` | Props: `children`, `filename`; solo de Figma: `showFilename`, `showCopied`. Botón copiar: `IconButton` con `li:copy`. |
 | `SkipLink` | Se dibuja en estado de foco. En las plantillas está oculto. |
 | `SiteHeader` | `size=large` (escritorio) y `size=small` (móvil, sin selectores: D19). Fondo `background/neutral/translucent` (V28, D33). **Sin desenfoque en Figma:** `blur/300` es un token solo de código (pendiente de Oscar). |

@@ -465,10 +465,10 @@ Al cerrar un bloque de trabajo, cada sesión añade aquí el detalle (con fecha)
 **P29 y V74 a V78, web en español e inglés (2026-12-29, sesión de desarrollo; rama `feat/en`):**
 - **Fase 1:** 80 lecciones, los `meta.json` y los textos de la interfaz en inglés, un commit por módulo. `check:translation`: 80 lecciones comparadas, sin errores, con avisos esperados (ejemplos traducidos, `%` y punto decimal).
 - **Rutas (V74):** 171 páginas generadas; 80 lecciones por idioma en `check:content`, sin errores, con `lang`, canónica, `hreflang` y selector comprobados en cada una. Con `next start`: `/es/…` redirige (307) a la URL sin prefijo; 404 en los dos idiomas; con `Accept-Language: en-US`, `/` responde en español; ninguna cookie. Sitemap: 162 URL.
-- **Navegador (Chromium con Playwright, build de producción):** 72 cambios de idioma (portada, lección, las dos herramientas, privacidad y 404; 1440, 375 y 320 px; Light y Dark guardados). En todos: misma página, `lang` correcto, tema conservado, idioma actual marcado y sin scroll horizontal. El único error de consola es el script de Vercel Analytics, que en local no existe. Con colores forzados, la opción actual se distingue por el borde.
+- **Navegador (Chromium con Playwright, build de producción):** 72 cambios de idioma (portada, lección, las dos herramientas, privacidad y 404; 1440, 375 y 320 px; Light y Dark guardados). En todos: misma página, `lang` correcto, tema conservado, idioma actual marcado y sin scroll horizontal. El único error de consola es el script de Vercel Analytics, que en local no existe. (La prueba se hizo con el borde de V75, que V79 quita.)
 - **Herramientas en inglés:** decimales con punto, enlace al ancla `#the-method`, ningún texto con tildes en la página de normalización y descarga del script en el idioma de la página. Los dos scripts descargados dan la misma salida que `tokens/dtcg/`.
 - **Script (V76):** 51 pruebas de `npm test`, dos nuevas del script y las de `tests/content.test.mjs`. El mensaje de "Stop rather than guess" es la salida real de `--lang en`.
-- **Contraste (V75):** 3,05 / 8,28 y 3,33 / 10,92, en `tools/semantic.py`.
+- **V79:** Oscar compara los dos selectores y quita el borde de la opción actual del idioma, en código y en TokensDS.
 - **Figma (V78):** `entrega-diseno.md` §3.15.
 - **Sin probar:** Safari, Firefox, lector de pantalla y el despliegue en Vercel; `ci.yml` no se ha ejecutado en GitHub.
 

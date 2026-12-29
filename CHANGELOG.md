@@ -22,7 +22,7 @@ Los valores de los tokens no forman parte de la API.
 No cambia ningún token: quien usa el sistema no tiene que cambiar nada (V78).
 
 ### Added
-- LanguageSwitcher, con LanguageOption: selector de español e inglés, en la cabecera y en el panel de navegación móvil. La opción actual lleva un borde `border/accent/strong`, además del color (V74, V75).
+- LanguageSwitcher, con LanguageOption: selector de español e inglés, en la cabecera y en el panel de navegación móvil. La opción actual se marca como en ThemeToggle (V74, V75, V79).
 
 ### Changed
 - SiteHeader incluye LanguageSwitcher delante de ThemeToggle. No cambia ninguna prop.
