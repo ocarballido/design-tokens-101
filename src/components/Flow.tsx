@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { Children, isValidElement, useId, type ReactNode } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { cx } from '@/lib/cx';
 
 // Anatomía: proyecto/componentes-v1.md §3.7 (C13). Diseño y medidas: proyecto/entrega-diseno.md §3.3 (D24).

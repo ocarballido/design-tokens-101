@@ -1,0 +1,124 @@
+---
+title: Course summary
+meta_title: "Summary of the design tokens course"
+description: "What you have learned and built in each phase of DesignToken101: planning, creating in Figma, taking it to code, reviewing and finishing, and components."
+nav_title: Course summary
+lastReviewed: 2026-10-08
+---
+
+You have gone through the work with tokens from start to finish: from an inventory of hard-coded values to a system that is documented, versioned, and consumed by a component. This page gathers the essentials of each phase, with a link to the lesson where it is explained, so that you can go back to any point without rereading the whole course.
+
+**On this page**
+
+- [Plan](#plan)
+- [Create in Figma](#create-in-figma)
+- [Take it to code](#take-it-to-code)
+- [Review and finish](#review-and-finish)
+- [Components](#components)
+- [What you have built](#what-you-have-built)
+- [Key takeaways](#key-takeaways)
+
+## Plan
+
+The [Fundamentals](/fundamentals/what-is-a-token) module gave you the vocabulary for everything else.
+
+- A hard-coded value loses the intention it was chosen with. A **token** is a design decision with a name: name, value, and type ([What is a token](/fundamentals/what-is-a-token)).
+- DTCG types and Figma variables don't match one to one. That is why weight is a Number variable, and line height and motion live in code ([Simple types](/fundamentals/simple-types)).
+- Figma has no composite variables: text styles are styles with variables inside, and they aren't exported in DTCG ([Composite types and styles](/fundamentals/composite-types)).
+- Each token has **a single source**. If it changes place, it is moved, not copied ([A single source of truth](/fundamentals/source-of-truth)).
+
+The exercise ended with an inventory of the hard-coded values in your design: the raw material of your primitives.
+
+## Create in Figma
+
+Four modules turned that inventory into variables and styles.
+
+**[Primitives](/primitives/what-is-a-primitive).** A primitive says which value it is; a semantic token, what it is used for.
+
+- In spacing and radius, the step number is proportional to the value: `space/400` is 16 px ([Spacing](/primitives/spacing)). The exception is `radius/full`, for pills and circles ([Radius and border width](/primitives/radius-and-border)).
+- Color scales are built in oklch, stored in sRGB, and their contrast is measured on the stored hex ([Color space](/primitives/color-space)).
+- Palettes are named after their hue, never after their role, and the brand color goes exactly in its step ([Color scales](/primitives/color-scales)).
+
+**[Relations](/relations/what-is-an-alias).** An alias is a token whose value is another token, and keeping the reference makes a change reach all those that point to it.
+
+- When designing you apply the semantic tokens, not the primitives ([The layers](/relations/layers)).
+- A semantic token names a function, not an element, and each mode can point to a different primitive ([Semantic color tokens](/relations/semantic-color)).
+- Each state that changes a color is a token, and if nothing is disabled there are no disabled tokens ([States](/relations/states)).
+- A component token is justified only if the component departs from the semantic token or has to change separately ([The component layer](/relations/component-tokens)).
+
+**[Naming](/naming/anatomy-of-a-name).** DTCG gives names no meaning: a written convention does.
+
+- Semantic color tokens follow category / property / role / emphasis / state, with the levels needed and no more ([The DesignToken101 convention](/naming/naming-convention)).
+- A token with states has `/default`, because in DTCG a token can't also be a group ([States in the name](/naming/states-in-names)).
+- The same name is written with `/` in Figma, with dots in DTCG, and with hyphens in CSS ([One name in Figma, DTCG, and CSS](/naming/name-constraints)).
+
+**[Modes and themes](/modes/what-is-a-mode).** A mode is a column of values: each variable has one value in each mode.
+
+- Each collection answers to one axis of change; in DesignToken101, the theme and the screen width ([One axis per collection](/modes/one-axis-per-collection)).
+- The Dark column is decided alias by alias, by function and by contrast ([Light and Dark](/modes/light-and-dark)).
+- The mode is chosen on the frame, not on the main component, because its instances would inherit it wherever they are ([Apply the modes to the design](/modes/apply-modes)).
+
+## Take it to code
+
+The [From Figma to code](/figma-to-code/what-figma-exports) module took the system from Figma to CSS variables and a Tailwind CSS theme.
+
+- Figma exports almost DTCG: one file per mode, with the aliases to another collection resolved and their target apart ([What comes out of Figma](/figma-to-code/what-figma-exports)).
+- Before generating the CSS, a normalization step recovers the references, infers the type from the scope, adds the units, and stops at anything it doesn't know ([Completing the export](/figma-to-code/normalize-the-export)).
+- The tokens Figma doesn't store the way the code needs them live in a DTCG file written by hand ([Code-only tokens](/figma-to-code/code-only-tokens)).
+- Each token is a CSS variable with the same name as its code syntax; each mode, a block with all the tokens of its collection ([CSS variables](/figma-to-code/css-variables)).
+- The Tailwind CSS layer points to those variables, without the default theme ([The Tailwind CSS theme](/figma-to-code/tailwind-theme)).
+- A change in Figma reaches the code in one cycle: export, replace, generate, check, and review ([Check and update](/figma-to-code/check-and-update)).
+
+## Review and finish
+
+**[Accessibility](/accessibility/wcag-and-tokens).** DesignToken101 aims at WCAG 2.2 level AA, and ten of its criteria depend on values that live in tokens.
+
+- Contrast belongs to a pair of colors, and it is checked with the hex of each mode ([Text contrast](/accessibility/text-contrast)).
+- What identifies a control or its state needs 3:1 against what surrounds it ([Non-text contrast](/accessibility/non-text-contrast)).
+- Color is never the only cue: it needs a shape, a text, an icon, or a difference in lightness ([Color is not enough](/accessibility/use-of-color)).
+- A user preference, such as reducing motion, doesn't change the value of the token, only whether it applies ([Motion and transparency](/accessibility/motion-and-transparency)).
+
+**[Final exercise](/final-exercise/document-the-system).** Finishing a system means documenting it, checking it as a whole, and giving it a version.
+
+- The description of each token says what it is for; the decision log, why the system is like this ([Document the system](/final-exercise/document-the-system)).
+- The public API of a token system is its names: changing a value is PATCH, adding is MINOR, and deleting or renaming is MAJOR ([Version the system](/final-exercise/version-the-system)).
+- At the end you check what can only be seen with the whole system: that every token has a use and that every value in the design has a token ([The final check](/final-exercise/final-check)).
+
+## Components
+
+The [Components and code](/components/components-and-tokens) module used the finished system.
+
+- A component doesn't create tokens: it consumes them, and it is the proof that the system isn't missing any.
+- The anatomy table, one row per part and one column per state, is the contract between Figma and the code ([The anatomy table](/components/anatomy-table)).
+- An interaction state is a variant in Figma and a pseudo-class in code, not a prop ([States](/components/component-states)).
+- The component decides what tokens can't: the HTML element, the accessible name, and the states ARIA announces ([Component accessibility](/components/component-accessibility)).
+
+## What you have built
+
+If you have done the exercises, your system has the same structure, the same method, and the same convention as this website's, with the values of your design:
+
+| Exercise | What it added to your system |
+|---|---|
+| [Module 1](/fundamentals/exercise-inventory) | The inventory of hard-coded values |
+| [Module 2](/primitives/exercise-scales) | The primitive scales in Figma, with scope, visibility, and code syntax |
+| [Module 3](/relations/exercise-aliases) | The alias map: each function with its primitive |
+| [Module 4](/naming/exercise-naming) | The naming convention, the semantic collections, and the text styles |
+| [Module 5](/modes/exercise-modes) | The Light and Dark modes, the Layout collection, and the export |
+| [Module 6](/figma-to-code/exercise-figma-to-code) | A sample of your tokens in CSS and in Tailwind CSS, and the table of color pairs |
+| [Module 7](/accessibility/exercise-accessibility) | The checked contrast and the accessibility decision log |
+| [Module 8](/final-exercise/exercise-final) | The complete system, documented and published as 1.0.0 |
+| [Module 9](/components/exercise-components) | Your first component, with its anatomy table |
+
+<Takeaways>
+
+## Key takeaways
+
+- The course goes through four phases (plan, create in Figma, take it to code, and review and finish) and then uses the system in a component.
+- Each phase builds on the previous one: the inventory gives the primitives, the primitives give the semantic tokens, and the semantic tokens reach the code with the same name.
+- When you finish you have a complete system, documented and versioned, with the structure of this website's and the values of your design.
+
+</Takeaways>
+
+## Sources
+
+This page summarizes the course: the sources of each statement are in the linked lesson and in [Sources consulted](/resources/sources).

@@ -1,0 +1,96 @@
+---
+title: From design to code
+meta_title: "A component from design to code"
+description: "What whoever implements a component sees in Dev Mode, how the code syntax of each variable reaches the CSS Figma suggests, what Code Connect is, and what to do when the drawing and the specification don't match."
+nav_title: From design to code
+lastReviewed: 2026-10-07
+---
+
+A component goes from Figma to code in the hands of whoever implements it, who is often not the person who designed it. In this lesson you will see what that person finds in Dev Mode, how your token names reach them, and what to do when the Figma drawing, the anatomy table, and the code say different things.
+
+**On this page**
+
+- [Dev Mode](#dev-mode)
+- [Variables in Dev Mode](#variables-in-dev-mode)
+- [The code syntax reaches the CSS](#the-code-syntax-reaches-the-css)
+- [Code Connect](#code-connect)
+- [When the drawing and the specification don't match](#when-the-drawing-and-the-specification-dont-match)
+- [Key takeaways](#key-takeaways)
+
+## Dev Mode
+
+Dev Mode is the Figma mode for inspecting a design and taking it to code. It is available on all paid plans and needs a Full or Dev seat. It is turned on with the toolbar switch or with Shift + D. Its inspect panel shows each layer in two ways: in the **Code** view, with generated code snippets; in the **List** view, with each property and its value ([Figma: Guide to Dev Mode](https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode)).
+
+## Variables in Dev Mode
+
+According to Figma's help, Dev Mode shows the variables of the selected layer in the inspect panel and in the code snippets ([Figma: Variables in Dev Mode](https://help.figma.com/hc/en-us/articles/27882809912471)). It also:
+
+- **Follows the alias chain** down to the value: from a semantic token to its primitive and from there to the color.
+- **Switches modes** in the detail of a variable, to see the value it has in each one.
+- **Suggests a variable** when a layer has a hard-coded value, if there is a variable with that value and the right scope.
+- **Adjusts the names** of variables in the code so that the CSS is valid.
+
+The suggestion depends on your scopes: a variable without the scope of that property isn't suggested. It is another reason to give them the right scope ([What the scope is for](/primitives/primitives-collection#what-the-scope-is-for)).
+
+## The code syntax reaches the CSS
+
+In [module 1](/fundamentals/source-of-truth#how-we-keep-a-single-name) you saw that each variable can have a **code syntax**, the name it will have in code, and that DesignToken101 gives it the exact name of its CSS variable. Figma's help says that name appears in the Dev Mode code snippets, but doesn't show how.
+
+We checked it on 2026-10-06 with the DesignToken101 file (Figma Professional): when inspecting the `primary` `Button` in the **Code** view, the layout and style sections show, among others, these lines:
+
+```css filename="Dev Mode, Code view (excerpt)"
+gap: var(--t101-space-200);
+border-radius: var(--t101-radius-control);
+background: var(--t101-color-background-accent-strong-default);
+```
+
+Two things worth seeing:
+
+- **The name is the code syntax, as is.** Whoever implements copies `var(--t101-color-background-accent-strong-default)`, and that variable exists in the generated CSS. If the code syntax didn't match the CSS variable, they would copy a name that doesn't exist.
+- **It has no fallback.** The variable appears on its own, without a value behind it like `var(--t101-space-200, 8px)`. If that variable didn't exist in your CSS, the property would be treated as `unset` ([MDN: var()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/var)): the failure would show, instead of being covered up by a copied value.
+
+<Callout variant="recommendation">
+
+Review your code syntax in Dev Mode at least once: choose a component, copy it from the **Code** view, and search for each variable in your generated CSS. If they all exist, the bridge between your design and your code works.
+
+</Callout>
+
+## Code Connect
+
+Code Connect links the components in your repository with those in Figma and shows them in Dev Mode. With its command line version, Dev Mode shows the code snippets of your own system instead of those Figma generates. It has a version that works inside Figma and another that runs in the repository. It is available on the Organization and Enterprise plans ([Figma: Code Connect](https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect)).
+
+The course doesn't need it, because it starts from Figma Professional ([Requirements](/start-here/requirements)). DesignToken101 has used it since October 2026 in some of its components and in its icons, with template files in the repository. Without Code Connect, the bridge between your Figma component and the code one is names: those of the properties, the same as those of the props, and those of the variables, the same as the code syntax.
+
+## When the drawing and the specification don't match
+
+A DesignToken101 component exists in three places: the anatomy table, the Figma drawing, and the code. When two of them say different things, one has to rule. Three real cases:
+
+- **The table ruled.** When implementing the `Callout`, the label ("Note", "Warning") was drawn in Figma with the neutral text color, and the anatomy table put it in the color of its role, with the contrast already calculated. The table was followed, and the Figma drawing was changed afterwards.
+- **The code ruled.** The "Key takeaways" box was adjusted in the browser (background, borders, and gaps) before it existed in Figma. The changes were recorded and then the component was taken to Figma with those tokens.
+- **The table ruled, again.** When adding the border of the `primary` `Button` in Figma, another difference appeared: the `secondary` in the file had a border only in `active`, and the table asks for it in all four states, like the code. The drawing was fixed, and since then both variants measure the same in Figma and in the browser.
+
+In all three cases the same was done, in this order: **decide which side rules, write down the decision, and update the other side**. What wasn't done is leaving the difference unsolved: a component that looks different in Figma and on the website teaches people to distrust both.
+
+<Callout variant="recommendation">
+
+Make the anatomy table the contract. If the drawing or the code needs something else, change the table first, with its contrast, and then the other two. That way the table always says what there is.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- Dev Mode shows whoever implements the variables of each layer, their alias chain, and their value in each mode, on all paid plans.
+- In the DesignToken101 test, the Dev Mode CSS uses the code syntax as is and without a fallback: that is why it has to be the name of the CSS variable.
+- When the drawing, the table, and the code don't match, you decide which one rules, record it, and update the others.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Guide to Dev Mode](https://help.figma.com/hc/en-us/articles/15023124644247-Guide-to-Dev-Mode)
+- [Figma: Variables in Dev Mode](https://help.figma.com/hc/en-us/articles/27882809912471)
+- [Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Code Connect](https://help.figma.com/hc/en-us/articles/23920389749655-Code-Connect)
+- [MDN: var()](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/var)

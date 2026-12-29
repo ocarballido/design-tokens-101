@@ -1,0 +1,205 @@
+---
+title: How Figma, DTCG, and Tailwind fit together
+description: An overview of a token's journey, from a Figma variable to a Tailwind CSS class, by way of the Figma export and the DTCG format.
+nav_title: Figma + DTCG + Tailwind
+lastReviewed: 2026-10-08
+---
+
+This page is the map of the course. It shows a token's complete journey, from Figma to the code, without going into detail yet. Each step has its own module, and at the end of the course you will come back here with all the pieces in place.
+
+**On this page**
+
+- [The journey of a token](#the-journey-of-a-token)
+- [1 Figma defines the decisions](#1-figma-defines-the-decisions)
+- [2 What Figma exports is almost DTCG](#2-what-figma-exports-is-almost-dtcg)
+- [3 A translation tool converts them](#3-a-translation-tool-converts-them)
+- [4 Tailwind CSS turns them into classes](#4-tailwind-css-turns-them-into-classes)
+- [One name along the whole journey](#one-name-along-the-whole-journey)
+- [What we decided](#what-we-decided)
+- [Key takeaways](#key-takeaways)
+
+## The journey of a token
+
+<Flow caption="The journey of a token in DesignToken101, from the Figma variable to the Tailwind CSS class.">
+  <FlowStep title="Figma variables" meta="Collections and modes" />
+  <FlowStep title="Figma JSON" meta="Export modes: almost DTCG, one file per mode" />
+  <FlowStep title="Normalization" meta="Types, units, and aliases" />
+  <FlowStep title="Strict DTCG" meta=".tokens.json files" />
+  <FlowStep title="Terrazzo" meta="Translation tool" />
+  <FlowStep title="CSS variables" meta="One per token, with one block per mode" />
+  <FlowStep title="Tailwind CSS classes" meta="With @theme inline" />
+</Flow>
+
+The central idea is to have **a single source of truth**. Tokens are defined once and everything else is generated from there, without copying values by hand.
+
+<Callout variant="recommendation">
+
+In DesignToken101, the source of truth for the visual tokens (color, spacing, typography, radii) is the **Figma variables**. Some tokens live in code and not in Figma, because Figma doesn't store them the way we need or because the design doesn't use them. Examples are line height, negative spacing, breakpoints, and animation durations. You will see them in [the From Figma to code module](/figma-to-code/code-only-tokens). Each token has a single source.
+
+</Callout>
+
+## 1 Figma defines the decisions
+
+In Figma, each token is a **variable**. Variables are organized into **collections**, and each collection can have several **modes**, for example Light and Dark. Each mode stores one value per variable ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+
+Each variable can also have a **code syntax**: the name it will have in code for each platform (Web, Android, iOS). That name appears in Dev Mode ([Figma: Variables in Dev Mode](https://help.figma.com/hc/en-us/articles/27882809912471-Variables-in-Dev-Mode)). We will use it to make the name in Figma and the name in CSS match.
+
+<Callout variant="warning">
+
+Variable modes require an Education, Professional, Organization, or Enterprise plan. The number of modes per collection depends on the plan ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). More details in [Requirements](/start-here/requirements).
+
+</Callout>
+
+## 2 What Figma exports is almost DTCG
+
+Figma exports each mode as a JSON file: right-click a mode → *Export mode*, or right-click the collection → *Export modes*. According to its help center, the file follows the DTCG format ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). We explain what a DTCG file contains in [What is DTCG](/start-here/what-is-dtcg).
+
+When we exported this website's variables, we found that the Figma file is not complete DTCG. It has four differences:
+
+| What | What Figma exports | What DTCG expects |
+|---|---|---|
+| Alias to another collection | The value already resolved; the reference goes in the `com.figma.aliasData` extension | A reference: `"{color.neutral.950}"` |
+| Sizes | `number` without a unit: `4` | `dimension` with a unit: `{ "value": 4, "unit": "px" }` |
+| Font family | `string` | `fontFamily` |
+| Font weight | `number` | `fontWeight` |
+
+What the sources say:
+
+- Figma's own help center acknowledges that `string` is not an official DTCG type, and it documents the `com.figma.aliasData` extension for aliases between collections ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+- The DTCG specification forbids a tool from guessing a token's type from its value ([Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)). That is why a tool can't know that `4` means pixels.
+
+<Callout variant="warning">
+
+If you pass the export as is to a translation tool, you get invalid CSS (`--t101-space-100: 4`, without a unit) and you lose the aliases. We verified this with Style Dictionary 5.5.5 and Terrazzo 2.7.1 in October 2026.
+
+</Callout>
+
+<Callout variant="recommendation">
+
+In DesignToken101 we add a **normalization** step: a script that recovers the aliases, adds the units, and sets the correct DTCG type. The type is derived from each variable's **scope** in Figma (where it can be applied), which is a design decision, and not from the value. We build it step by step in [the From Figma to code module](/figma-to-code/normalize-the-export).
+
+</Callout>
+
+## 3 A translation tool converts them
+
+A translation tool reads the DTCG files and generates code. The specification cites Style Dictionary and Terrazzo as examples ([DTCG Format Module: Translation tool](https://www.designtokens.org/TR/2025.10/format/#translation-tool)).
+
+- **Style Dictionary** supports DTCG, but its documentation warns that support for version 2025.10 is not complete yet ([Style Dictionary: DTCG](https://styledictionary.com/info/dtcg/)).
+- **Terrazzo** is a DTCG-native toolchain. It joins the modes with the DTCG Resolver Module ([Terrazzo: Resolvers](https://terrazzo.app/docs/guides/resolvers)) and has an official plugin for Tailwind CSS v4 ([Terrazzo: Tailwind](https://terrazzo.app/docs/integrations/tailwind/)).
+
+<Callout variant="recommendation">
+
+DesignToken101 uses **Terrazzo** to generate the CSS variables. We tested its Tailwind plugin and it doesn't fit the two-layer pattern in section 4, so we generate that layer separately.
+
+</Callout>
+
+The result is **CSS variables** (custom properties), one per token, with a different selector for each mode. This is a real token from this website:
+
+```css
+:root {
+  --t101-color-text-neutral-default: var(--t101-color-neutral-900);
+}
+[data-theme="dark"] {
+  --t101-color-text-neutral-default: var(--t101-color-neutral-50);
+}
+```
+
+- The alias is kept as `var()`: the semantic token still points to a primitive.
+- In Dark mode, what changes is the primitive it points to, not the name of the token.
+- The `--t101-` prefix prevents name collisions; we explain it in [the From Figma to code module](/figma-to-code/tailwind-theme#why-the-prefix).
+
+<Callout variant="note">
+
+Up to this point you don't need Tailwind CSS. Any web project can use these variables directly.
+
+</Callout>
+
+## 4 Tailwind CSS turns them into classes
+
+Tailwind CSS v4 is configured in CSS with the `@theme` directive. Variables defined inside `@theme` generate utility classes; those defined in `:root` are regular variables. For a theme variable to point to another variable, you have to use `@theme inline` ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)).
+
+The usual pattern has two layers, and it is the one shadcn/ui documents ([shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)):
+
+<InCode title="The two layers in CSS">
+
+```css
+/* Layer 1: the tokens, with one value per mode */
+:root  { --warning: oklch(0.84 0.16 84); }
+.dark  { --warning: oklch(0.41 0.11 46); }
+
+/* Layer 2: Tailwind CSS exposes them as utilities */
+@theme inline {
+  --color-warning: var(--warning);
+}
+```
+
+With this, the `bg-warning` class uses the token and changes on its own when dark mode is turned on. Example taken from the shadcn/ui documentation.
+
+In DesignToken101, layer 2 for our token looks like this:
+
+```css
+@theme inline {
+  --text-color-neutral-default: var(--t101-color-text-neutral-default);
+}
+```
+
+And it generates the `text-neutral-default` class.
+
+<Callout variant="warning">
+
+The Tailwind CSS documentation mentions the `--color-*` namespace, but not `--text-color-*`. It works in Tailwind CSS 4.3, although it isn't documented, so an automated test in the project warns us if it stops working.
+
+</Callout>
+
+</InCode>
+
+## One name along the whole journey
+
+The goal is for a token to have the same name everywhere:
+
+| Where | What it looks like |
+|---|---|
+| Figma variable | `color/text/neutral/default` |
+| Web code syntax in Figma | `var(--t101-color-text-neutral-default)` |
+| DTCG JSON | nested groups `color` → `text` → `neutral` → `default` |
+| CSS variable | `--t101-color-text-neutral-default` |
+| Tailwind CSS class | `text-neutral-default` |
+
+In the class, the `text-` at the start already indicates the property, so the name doesn't repeat it.
+
+That shared name is what you find when you take a design to code: the variable you see in Figma exists with the same name in the CSS.
+
+## What we decided
+
+When we first wrote this page, these questions were open. We settled them while building the website, testing with the real files exported from Figma:
+
+<Callout variant="recommendation">
+
+- **Tool:** Terrazzo, with the normalization step in front of it.
+- **How to join the files for each mode:** with a DTCG Resolver Module file ([Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)), which describes a fixed set of tokens and two mode axes: theme (Light and Dark) and layout (Mobile and Desktop).
+- **Tailwind CSS classes:** one namespace per property (`bg-`, `text-`, `border-`), with the risk explained in section 4.
+- **Color:** values are stored in sRGB in Figma and written in hexadecimal in the CSS, without conversions. We explain why we don't use oklch to store them in [Color space](/primitives/color-space).
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- The journey is Figma → DTCG export → normalization → CSS variables → Tailwind CSS classes.
+- What Figma exports is almost DTCG: you need a step that recovers aliases, units, and types.
+- The same name travels the whole way, from the Figma variable to the Tailwind CSS class.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma: Variables in Dev Mode](https://help.figma.com/hc/en-us/articles/27882809912471-Variables-in-Dev-Mode)
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)
+- [Style Dictionary: DTCG](https://styledictionary.com/info/dtcg/)
+- [Terrazzo: Resolvers](https://terrazzo.app/docs/guides/resolvers)
+- [Terrazzo: Tailwind](https://terrazzo.app/docs/integrations/tailwind/)
+- [Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)
+- [shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)

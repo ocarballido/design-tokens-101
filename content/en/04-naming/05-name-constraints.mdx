@@ -1,0 +1,113 @@
+---
+title: One name in Figma, DTCG, and CSS
+description: How the same token name is transformed as it goes from Figma to DTCG and CSS, which characters each one accepts, which errors Figma lets through, and what to do with long names.
+nav_title: Figma, DTCG, and CSS
+lastReviewed: 2026-10-04
+---
+
+A token name doesn't live in a single place. It is born as a variable in Figma, travels in a DTCG file, and ends up as a CSS variable. Each one has its rules, and a name has to meet all three at once. In this lesson you will see how the name changes at each step and which restrictions each format imposes.
+
+**On this page**
+
+- [One name, three forms](#one-name-three-forms)
+- [The slash can't be undone](#the-slash-cant-be-undone)
+- [The characters each format allows](#the-characters-each-format-allows)
+- [Uppercase and lowercase](#uppercase-and-lowercase)
+- [What Figma lets through](#what-figma-lets-through)
+- [Long names](#long-names)
+- [Key takeaways](#key-takeaways)
+
+## One name, three forms
+
+This is the path of the DesignToken101 link color, from the Figma variable to the CSS variable the website uses:
+
+<Flow caption="The same token name in Figma, in DTCG, and in CSS. Each format separates the levels in its own way.">
+  <FlowStep title="Figma variable" meta="color/text/accent/default" />
+  <FlowStep title="Groups in the DTCG file" meta="color › text › accent › default" />
+  <FlowStep title="Reference in DTCG" meta="{color.text.accent.default}" />
+  <FlowStep title="CSS variable" meta="--t101-color-text-accent-default" />
+</Flow>
+
+1. **Figma.** Levels are separated with `/`, and each `/` creates a group in the Variables view ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+2. **Groups in DTCG.** When exporting, each level is an object nested inside the previous one. The last one, `default`, is the token: the object that has `$value`.
+3. **Reference in DTCG.** When another token points to this one, the levels are joined with dots inside curly braces ([Format Module: Aliases / References](https://www.designtokens.org/TR/2025.10/format/#aliases-references)).
+4. **CSS.** The levels are joined with hyphens and the `--t101-` prefix, the DesignToken101 namespace, is added. The Web code syntax of the Figma variable stores that name ([One source of truth](/fundamentals/source-of-truth#how-we-keep-a-single-name)). You will see why the prefix is needed in [the From Figma to code module](/figma-to-code/tailwind-theme#why-the-prefix).
+
+## The slash can't be undone
+
+In Figma and in DTCG, the levels are separated: you know where one ends and the next begins. In CSS, you don't. Levels and compound words are joined with the same hyphen:
+
+| Figma | CSS |
+|---|---|
+| `color/text/on-accent` | `--t101-color-text-on-accent` |
+| `size/content/max-width` | `--t101-size-content-max-width` |
+
+Reading `--t101-color-text-on-accent`, you can't know whether `on-accent` is one level or two. The conversion works in one direction, from Figma to CSS, but not the other way around.
+
+<Callout variant="recommendation">
+
+Treat the Figma name as the original and the CSS one as a translation. That is why each DesignToken101 variable has its code syntax written down, instead of inferring it from the CSS. And that is why rule 1 asks for hyphens within a level and never another separator: a `_` or an uppercase letter in the middle of a level would give a different name from the expected one in CSS.
+
+</Callout>
+
+## The characters each format allows
+
+| Character | DTCG | Figma (plugin API) | CSS |
+|---|---|---|---|
+| `.` | Forbidden | Rejected | Escaped |
+| `{` and `}` | Forbidden | Rejected | Escaped |
+| `$` at the start of a level | Forbidden | Rejected | Escaped |
+| Space | Allowed | Accepted | Escaped |
+| `/` | Allowed, but it doesn't separate groups: groups are nested objects | Separates levels | Escaped; DesignToken101 turns it into `-` |
+| Letters, numbers, `-`, and `_` | Allowed | Accepted | Allowed |
+
+Where each column comes from:
+
+- **DTCG** forbids `{`, `}`, and `.` anywhere in a name, and names that start with `$`. They are the characters of references and of reserved properties, such as `$value` ([Format Module: Character restrictions](https://www.designtokens.org/TR/2025.10/format/#character-restrictions)).
+- **Figma.** The help pages we consulted don't say which characters it accepts. We checked it on 2026-10-04 with the plugin API: it rejects `.`, `{`, `}`, and any level that starts with `$` ("invalid variable name"), and accepts spaces, uppercase letters, hyphens, and underscores.
+- **CSS.** The name of a CSS variable starts with `--` and follows the rules for identifiers ([MDN: Custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/--*)). An identifier accepts letters, numbers, `-`, and `_`; any other character has to be escaped with a backslash ([MDN: custom-ident](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/custom-ident)).
+
+The three formats agree on what they accept without problems: **letters, numbers, and hyphens**. It is what the DesignToken101 convention allows.
+
+## Uppercase and lowercase
+
+DTCG is case-sensitive: `Color` and `color` are two different tokens. The specification allows it, but warns that tools may show warnings, because those names cause problems when exported to other languages ([Format Module: Name and value](https://www.designtokens.org/TR/2025.10/format/#name-and-value)). The same happens in CSS: `--my-color` and `--My-color` are different variables ([MDN: Custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/--*)).
+
+If a name moves to a format or a language that doesn't distinguish case, two tokens that differed only in case collide. With everything in lowercase (rule 1), that problem doesn't exist.
+
+## What Figma lets through
+
+Figma doesn't check your convention. In the 2026-10-04 test with the plugin API, it accepted without any error two things that cause problems outside Figma:
+
+- **A token that is also a group**: `…/accent/default` and `…/accent/default/hover` in the same collection. In DTCG, that structure isn't valid ([Format Module: Group structure](https://www.designtokens.org/TR/2025.10/format/#group-structure)). You saw this in [States in the name](/naming/states-in-names#a-token-cant-also-be-a-group).
+- **Uppercase letters and spaces.** In CSS, a space has to be escaped, and an uppercase letter gives a different variable name.
+
+What Figma does prevent is repeating a name within a collection: trying it with the API gives the error "duplicate variable name". When importing a DTCG file, Figma turns dots into slashes and, if two names match, imports the first and ignores the rest ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+
+## Long names
+
+Property first gives long names. The longest in DesignToken101 is `color/background/accent/strong/default`, at 38 characters. In a text it takes up a lot of room: on this website, at 320 px wide, it doesn't fit on one line, and the website breaks it so that no horizontal scroll appears (WCAG 2.2, [Understanding 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)).
+
+A long name isn't fixed by abbreviating: `bg` instead of `background` saves characters and loses clarity ([The DesignToken101 convention](/naming/naming-convention#the-rules)). It is fixed with rule 3: write the levels you need and no more. If a name seems long to you, check whether any level distinguishes nothing.
+
+<Takeaways>
+
+## Key takeaways
+
+- The same name is written with `/` in Figma, with groups and dots in DTCG, and with hyphens in CSS, and the conversion can't be undone.
+- All three formats accept lowercase letters, numbers, and hyphens without problems.
+- Figma accepts errors that DTCG doesn't, such as a token that is also a group: the convention has to prevent them.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Character restrictions](https://www.designtokens.org/TR/2025.10/format/#character-restrictions)
+- [Design Tokens Format Module 2025.10: Name and value](https://www.designtokens.org/TR/2025.10/format/#name-and-value)
+- [Design Tokens Format Module 2025.10: Group structure](https://www.designtokens.org/TR/2025.10/format/#group-structure)
+- [Design Tokens Format Module 2025.10: Aliases / References](https://www.designtokens.org/TR/2025.10/format/#aliases-references)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [MDN: Custom properties (--*)](https://developer.mozilla.org/en-US/docs/Web/CSS/--*)
+- [MDN: custom-ident](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/custom-ident)
+- [Understanding 1.4.10 Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)

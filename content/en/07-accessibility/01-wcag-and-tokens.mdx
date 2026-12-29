@@ -1,0 +1,96 @@
+---
+title: What WCAG asks of tokens
+description: "What WCAG 2.2 is, what its A, AA, and AAA levels mean, which criteria depend on tokens and which on components, and why APCA isn't a standard."
+nav_title: What WCAG asks
+lastReviewed: 2026-10-05
+---
+
+A token system decides colors, widths, sizes, and durations for the whole interface. Many of those decisions have an accessibility minimum, and it pays to check it on the token, once, and not on each screen. In this lesson you will see which standard the course uses, what its levels mean, and which criteria depend on tokens.
+
+**On this page**
+
+- [WCAG 2.2](#wcag-22)
+- [Three levels](#three-levels)
+- [What depends on tokens](#what-depends-on-tokens)
+- [User preferences](#user-preferences)
+- [APCA and WCAG 3](#apca-and-wcag-3)
+- [What you need for this module](#what-you-need-for-this-module)
+- [Key takeaways](#key-takeaways)
+
+## WCAG 2.2
+
+The Web Content Accessibility Guidelines (WCAG) are the W3C's accessibility guidelines. The current version is WCAG 2.2, a W3C Recommendation published on December 12, 2024 ([WCAG 2.2](https://www.w3.org/TR/WCAG22/)).
+
+The guidelines are organized into **success criteria**, each with a number (1.4.3, 2.4.7…) and a sentence that can be tested. Each criterion has an official guide, *Understanding*, which explains its intent and its doubtful cases, and some **techniques**: concrete ways of meeting it (sufficient techniques) and known errors (failures). In this module you will cite all three.
+
+## Three levels
+
+Each criterion has a level: A, AA, or AAA. Level A is the minimum. To meet level AA, a page meets all the A and AA criteria; for AAA, all the A, AA, and AAA ones ([Understanding Conformance](https://www.w3.org/WAI/WCAG22/Understanding/conformance)).
+
+The W3C assigns the level according to several factors: whether assistive technology can make up for the problem, whether the criterion can be met in any type of content, or whether it requires large changes to the design. That is why the same guide **doesn't recommend requiring level AAA for an entire site**: for some content it isn't possible to meet all its criteria (same source).
+
+<Callout variant="recommendation">
+
+DesignToken101 aims at **WCAG 2.2 level AA**. In each lesson you will see the level of each criterion. When the system meets an AAA criterion, we count it as an extra, not as the goal. We recommend the same for your system: decide the level before checking anything, because it changes the thresholds.
+
+</Callout>
+
+## What depends on tokens
+
+Most WCAG criteria are about content and behavior: text alternatives, keyboard order, error messages. Tokens don't solve them. These do depend on values that live in tokens:
+
+| Criterion | Level | Which token or decision it affects | Lesson |
+|---|---|---|---|
+| 1.4.3 Contrast (Minimum) | AA | Each text and background pair | [Text contrast](/accessibility/text-contrast) |
+| 1.4.6 Contrast (Enhanced) | AAA | The same pairs, with a higher threshold | [Text contrast](/accessibility/text-contrast) |
+| 1.4.11 Non-text Contrast | AA | Borders that identify a control, state marks, focus ring | [Non-text contrast](/accessibility/non-text-contrast) |
+| 1.4.1 Use of Color | A | States and links that are told apart only by color | [Color is not enough](/accessibility/use-of-color) |
+| 2.4.7 Focus Visible | AA | `color/border/focus` and `border-width/200` | [Focus](/accessibility/focus#it-is-visible) |
+| 2.4.11 Focus Not Obscured (Minimum) | AA | The sticky header and its height | [Focus](/accessibility/focus#it-is-entirely-visible) |
+| 2.4.13 Focus Appearance | AAA | Width and color of the ring | [Focus](/accessibility/focus#it-is-visible-enough) |
+| 2.5.8 Target Size (Minimum) | AA | Padding and icons that add up to the size of a control | [Size and spacing](/accessibility/size-and-spacing) |
+| 1.4.12 Text Spacing | AA | Line heights and component heights | [Size and spacing](/accessibility/size-and-spacing) |
+| 2.3.3 Animation from Interactions | AAA | `duration/200` and `easing/standard` | [Motion and transparency](/accessibility/motion-and-transparency) |
+
+The names and levels are those of [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+
+What stays outside tokens (ARIA attributes, focus order, what a screen reader announces) is the job of components, and you will see it in [Component accessibility](/components/component-accessibility).
+
+## User preferences
+
+Besides WCAG, the browser reports some of the person's settings: that they prefer less motion, less transparency, more contrast, or that they have imposed their own color palette. In CSS they are read with *media features* such as `prefers-reduced-motion` or `forced-colors`.
+
+One of them is linked to a WCAG criterion: `prefers-reduced-motion` is one way of meeting 2.3.3. The others aren't criteria, but they change how tokens look, and you will see them at the end of the module: [Motion and transparency](/accessibility/motion-and-transparency) and [Forced colors and more contrast](/accessibility/forced-colors-and-contrast).
+
+## APCA and WCAG 3
+
+In [What is a primitive](/primitives/what-is-a-primitive) you saw that Radix measures contrast with APCA, a method different from the WCAG 2.2 one. It is worth knowing where it stands:
+
+- **APCA isn't a standard.** WCAG 2.2 doesn't use it: its contrast formula is the one you will see in the next lesson.
+- **WCAG 3 is a draft.** The latest draft is from September 10, 2026, and the document itself says it is a work in progress. Its text contrast requirement says that the algorithm is **yet to be determined**, and that it will probably take font size and weight into account. It doesn't mention APCA ([WCAG 3.0](https://www.w3.org/TR/wcag-3.0/)).
+
+<Callout variant="recommendation">
+
+Check your tokens with the WCAG 2.2 formula, which is the standard. If you use a tool that gives APCA figures (or "Lc"), don't compare them with the WCAG thresholds: they are different scales.
+
+</Callout>
+
+## What you need for this module
+
+In the [module 6 exercise](/figma-to-code/exercise-figma-to-code#step-7-prepare-the-color-pairs) you prepared a table with the text and background pairs of your design and the hex of each one in Light and in Dark. It is the basis of this module: you will complete it lesson by lesson and, in the module's final exercise, you will turn it into a decision log.
+
+<Takeaways>
+
+## Key takeaways
+
+- WCAG 2.2 is the standard, and DesignToken101 aims at its level AA.
+- Ten criteria depend on values that live in tokens: contrast, color, focus, size, spacing, and motion.
+- APCA isn't a standard, and WCAG 3 hasn't chosen its contrast algorithm yet.
+
+</Takeaways>
+
+## Sources
+
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- [Understanding Conformance](https://www.w3.org/WAI/WCAG22/Understanding/conformance)
+- [WCAG 3.0 (Working Draft)](https://www.w3.org/TR/wcag-3.0/)

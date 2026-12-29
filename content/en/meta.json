@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "00-start-here",
+    "---Design the tokens---",
+    "01-fundamentals",
+    "02-primitives",
+    "03-relations",
+    "04-naming",
+    "05-modes",
+    "---Tokens in code---",
+    "06-figma-to-code",
+    "07-accessibility",
+    "08-final-exercise",
+    "09-components",
+    "10-conclusions",
+    "---Reference---",
+    "98-tools",
+    "99-resources"
+  ]
+}

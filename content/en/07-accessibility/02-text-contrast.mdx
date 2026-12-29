@@ -1,0 +1,172 @@
+---
+title: Text contrast
+meta_title: "Text contrast in color tokens"
+description: "How WCAG 2.2 calculates contrast, what criteria 1.4.3 (AA) and 1.4.6 (AAA) ask for, why each token pair is checked in each mode, and how DesignToken101 complies."
+nav_title: Text contrast
+lastReviewed: 2026-10-05
+---
+
+The contrast between a text and its background is the accessibility criterion that depends most on tokens. In the previous modules you saw that contrast decides which step each semantic token points to. In this lesson you will see how it is calculated, which threshold each level asks for, and how a whole system is checked, pair by pair.
+
+**On this page**
+
+- [The formula](#the-formula)
+- [The thresholds](#the-thresholds)
+- [A pair, not a color](#a-pair-not-a-color)
+- [How to check a pair](#how-to-check-a-pair)
+- [Large text](#large-text)
+- [How DesignToken101 complies](#how-designtoken101-complies)
+- [Backgrounds with transparency](#backgrounds-with-transparency)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The formula
+
+WCAG 2.2 calculates contrast in two steps. Technique G18 describes them ([G18](https://www.w3.org/WAI/WCAG22/Techniques/general/G18)):
+
+1. **The relative luminance of each color** (L): how much light it reflects, from 0 (black) to 1 (white). It is calculated on the color's sRGB values, converted to linear values: `L = 0.2126 × R + 0.7152 × G + 0.0722 × B`. Green weighs much more than blue because the eye is more sensitive to it.
+2. **The contrast ratio** between the two colors: `(L1 + 0.05) / (L2 + 0.05)`, where L1 is the luminance of the lighter color and L2 that of the darker one.
+
+The result goes from 1:1 (two identical colors) to 21:1 (black on white).
+
+What the 1.4.3 guide says about how to use it ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)):
+
+- **It isn't rounded.** 4.499:1 doesn't reach 4.5:1.
+- **It is measured with the colors the CSS defines**, not with the pixels the screen paints. The anti-aliasing of letter edges doesn't count.
+
+In [Color space](/primitives/color-space#contrast-is-measured-on-what-is-stored) you saw the consequence for DesignToken101: contrast is calculated on the stored hex, which is the color that reaches CSS.
+
+## The thresholds
+
+| Criterion | Level | Normal text | Large text |
+|---|---|---|---|
+| 1.4.3 Contrast (Minimum) | AA | 4.5:1 | 3:1 |
+| 1.4.6 Contrast (Enhanced) | AAA | 7:1 | 4.5:1 |
+
+Sources: [Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) and [Understanding 1.4.6](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html).
+
+The 4.5:1 isn't arbitrary: it makes up for the loss of contrast sensitivity of a person with 20/40 visual acuity, typical at around 80 years of age. The 7:1 is meant for an acuity of 20/80 (same sources).
+
+Both criteria exempt decorative text, text in inactive components, invisible text, text that is part of a picture with other significant content, and logotypes. That is why the DesignToken101 logo is left out of the check.
+
+## A pair, not a color
+
+A color has no contrast: a pair of colors does. That is why in DesignToken101 the primitives don't have a contrast figure of their own. The pairs of semantic tokens used together do: `color/text/neutral/default` on `color/background/neutral/default`, `color/text/on-accent` on `color/background/accent/strong/default`…
+
+And each pair is checked **in each mode**. The same pair of tokens has a different hex in Light and in Dark, so it has two figures. A system with two color modes has twice as many checks as one with a single mode.
+
+## How to check a pair
+
+<Flow caption="How the contrast of a token pair is checked, in each mode.">
+  <FlowStep title="Choose the pair" meta="Text token and background where it is used" />
+  <FlowStep title="Read the hex" meta="That of each mode, without rounding" />
+  <FlowStep title="Calculate the ratio" meta="WCAG 2.2 formula" />
+  <FlowStep title="Compare with the threshold" meta="4.5:1 at level AA" />
+  <FlowStep title="Decide" meta="It passes, or an alias is changed" />
+</Flow>
+
+1. **Choose the pair.** The text token and each background it appears on. If a text is used on two backgrounds, they are two pairs.
+2. **Read the hex.** That of the export of each mode: it is the `hex` you copied in the module 6 exercise.
+3. **Calculate the ratio** with the formula above, without rounding.
+4. **Compare with the threshold** of the level you have chosen.
+5. **Decide.** If it falls short, you change the alias of the text or of the background to another step of the scale, and check the pair again in both modes. It is what you saw in [Contrast decides the step](/relations/semantic-color#contrast-decides-the-step).
+
+## Large text
+
+For WCAG, large text is 18 points or more, or 14 points in bold. In CSS that is about 24 px, or about 18.5 px in bold ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). That text can drop to 3:1 at level AA.
+
+<Callout variant="recommendation">
+
+DesignToken101 **doesn't use the large text exception**: all its text pairs reach 4.5:1. The reason is about tokens. A color token doesn't know at which size it is going to be used, and in DesignToken101 heading sizes change with the `Layout` mode: `heading/2` is 32 px on Desktop and 24 px on Mobile ([Create the modes in Figma](/modes/create-modes)). If a color pair depended on size, it would also have to be checked in each `Layout` mode. With 4.5:1 for everything, any text works with any text color.
+
+</Callout>
+
+## How DesignToken101 complies
+
+`tools/semantic.py` calculates each pair of the specification in Light and in Dark (checked on 2026-10-06). All the text pairs reach 4.5:1, so **DesignToken101 meets 1.4.3 (AA)**. These are the pairs that don't reach 7:1, the 1.4.6 (AAA) threshold, in some mode, ordered from least to most margin in Light:
+
+| Text | Background | Light | Dark | 7:1 (AAA) |
+|---|---|---|---|---|
+| `text/warning/default` | `background/warning/subtle` | 4.77 | 10.32 | In Dark |
+| `text/success/default` | `background/success/subtle` | 4.85 | 10.60 | In Dark |
+| `text/accent/default` | `background/accent/subtle` | 4.85 | 8.30 | In Dark |
+| `text/accent/default` | `background/neutral/subtle` | 4.86 | 9.83 | In Dark |
+| `text/accent/default` | `background/neutral/default` | 5.08 | 10.92 | In Dark |
+| `text/danger/default` (not used yet) | `background/danger/subtle` | 5.75 | 8.49 | In Dark |
+| `text/on-accent` | `background/accent/strong/active` | 5.93 | 5.93 | No |
+| `text/info/default` | `background/info/subtle` | 5.99 | 8.10 | In Dark |
+| `text/accent/hover` | `background/neutral/hover` | 6.62 | 10.58 | In Dark |
+| `text/accent/hover` | `background/accent/subtle` | 6.90 | 10.60 | In Dark |
+| `text/neutral/subtle` | `background/neutral/subtle` | 7.40 | 6.89 | In Light |
+
+The other pairs reach 7:1 in both modes. Among them are the main and secondary text on the page: `text/neutral/default` on `background/neutral/default` gives 17.79 in Light and 18.89 in Dark, and `text/neutral/subtle`, 7.74 and 7.65. The accent and message colors in Light don't get there: their steps were chosen to reach 4.5:1, which is the goal. Light is the mode that falls furthest from AAA.
+
+There is one pair that doesn't reach 4.5:1: `text/neutral/subtle` on `background/neutral/active` in Dark, at 3.99:1. It is never used, because of a rule in [States](/relations/states#text-in-hover-and-active): in hover and active, the text of neutral controls switches to `text/neutral/default`. A usage rule is also a way of complying, if it is written down.
+
+## Backgrounds with transparency
+
+A translucent background has no color of its own: its final color depends on what passes underneath. That is why, in the module 6 exercise, you noted the `alpha` of those backgrounds.
+
+To check a pair on a translucent background, calculate the **worst case**: the background mixed with the lightest and the darkest color that can end up underneath. In DesignToken101, the header uses `background/neutral/translucent` (white at 96% in Light, `neutral/950` at 90% in Dark). What goes on top is the logo, exempt, the menu button icon, and the focus ring, which aren't text: you will see it in the next lesson, with the case that led to raising Light to 96%.
+
+## In Figma
+
+Figma has a contrast checker in the color picker. What its help says ([Figma: Update fills using the color picker](https://help.figma.com/hc/en-us/articles/360041003774)):
+
+- It is opened with **Check color contrast**, in the layer's color picker.
+- **The color of the selected layer is always the foreground.**
+- It shows the contrast ratio, from 1:1 to 21:1, and whether it meets the WCAG AA or AAA levels.
+- You can choose the content type: automatic (according to the selected layer), large text, normal text, or graphics. Level AAA is available for text, not for graphics. WCAG 2.2 doesn't have an AAA criterion for non-text contrast either.
+
+<Callout variant="recommendation">
+
+Figma's checker tells you whether **what you see at that moment** complies: one pair, in the mode the frame has applied. Use it while you design. To check the system, work with the table of pairs and the hex of each mode: that way no pair and no mode goes unreviewed.
+
+</Callout>
+
+<InCode title="How DesignToken101 checks it">
+
+`tools/semantic.py` stores the aliases of each semantic token in Light and in Dark and a list of pairs, each with its threshold and its criterion:
+
+```python
+# token: (light, dark)
+T = {
+  'color/background/neutral/default': ('white', 'neutral/950'),
+  'color/text/neutral/default': ('neutral/900', 'neutral/50'),
+  # …
+}
+
+# (foreground, background, threshold, criterion, use, reference)
+P = [
+  ('color/text/neutral/default', 'color/background/neutral/default', 4.5, '1.4.3', '', None),
+  # …
+]
+```
+
+The script resolves each alias to the hex of its primitive, calculates the ratio with the WCAG 2.2 formula, and ends with an error if a pair doesn't reach its threshold. If you change an alias in the table, the script tells you which pair stops complying before it reaches the website.
+
+```bash
+python3 tools/semantic.py
+```
+
+The script is in the repository: [tools/semantic.py](https://github.com/ocarballido/design-tokens-101/blob/main/tools/semantic.py).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Contrast belongs to a pair of colors, and it is checked with the hex of each mode and without rounding.
+- Level AA asks for 4.5:1 for normal text; DesignToken101 requires it of all text because a token doesn't know at which size it will be used.
+- Figma's checker works for what you see; for the system, the table of pairs.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+- [Understanding 1.4.6 Contrast (Enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)
+- [G18: Ensuring that a contrast ratio of at least 4.5:1 exists](https://www.w3.org/WAI/WCAG22/Techniques/general/G18)
+- [Figma: Update fills using the color picker](https://help.figma.com/hc/en-us/articles/360041003774)
+- [DesignToken101 repository: tools/semantic.py](https://github.com/ocarballido/design-tokens-101/blob/main/tools/semantic.py)

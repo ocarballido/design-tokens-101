@@ -1,0 +1,23 @@
+# V77: pruebas, traducción, build y contenido compilado en cada pull request y en main.
+# La documentación de docs/ se comprueba aparte, en docs.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run check:translation
+      - run: npm run build
+      - run: npm run check:content

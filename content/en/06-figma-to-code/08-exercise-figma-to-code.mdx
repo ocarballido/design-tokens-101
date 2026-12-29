@@ -1,0 +1,310 @@
+---
+title: "Exercise: translate your tokens"
+meta_title: "Exercise: translate your tokens to CSS and Tailwind CSS"
+description: "With the collections you exported in module 5, review scopes and code syntax, translate five tokens into CSS variables and a Tailwind CSS theme, list your code-only tokens, and prepare the color pair table for module 7."
+nav_title: Exercise
+lastReviewed: 2026-10-08
+---
+
+In this exercise you take your own tokens to code. You do it by hand, with five tokens: that way you see what each step of the chain does before leaving it to a tool. When you finish you will have a file with the two layers, CSS variables and a Tailwind CSS theme, and the table of color pairs you will start the Accessibility module with.
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Review your files](#step-1-review-your-files)
+- [Step 2 Review scopes and code syntax](#step-2-review-scopes-and-code-syntax)
+- [Step 3 Translate five tokens](#step-3-translate-five-tokens)
+- [Step 4 Write layer 1](#step-4-write-layer-1)
+- [Step 5 Write layer 2](#step-5-write-layer-2)
+- [Step 6 List your code-only tokens](#step-6-list-your-code-only-tokens)
+- [Step 7 Prepare the color pairs](#step-7-prepare-the-color-pairs)
+- [Check your translation](#check-your-translation)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- The files you exported in the module 5 exercise, one folder per collection ([Step 7 Export your collections](/modes/exercise-modes#step-7-export-your-collections)).
+- Your Figma file, in case you have to fix something and export again.
+- A text editor to open the `.tokens.json` files and write a `.css` file.
+- Between 60 and 90 minutes.
+
+You don't need to install anything. The In code blocks in steps 3 and 4 are optional: normalizing your export with the script and generating layer 1 with Terrazzo.
+
+## Step 1 Review your files
+
+Open each folder and check:
+
+1. There is one file per mode: `Light.tokens.json` and `Dark.tokens.json` in `semantic-color/`, for example.
+2. Each file has all the variables in its collection, and the mode name in the root `$extensions` ([The files](/figma-to-code/what-figma-exports#the-files)).
+3. Semantic tokens carry the resolved value in `$value` and the target in `com.figma.aliasData`.
+
+If one of your aliases points to a variable in its own collection, Figma already writes it as a DTCG reference in `$value`, without `com.figma.aliasData` ([What comes out of Figma](/figma-to-code/what-figma-exports#why-the-value-comes-resolved)). Note it: that alias doesn't need to be recovered.
+
+## Step 2 Review scopes and code syntax
+
+They are the two pieces of design data that decide the code ([What each piece of data is for](/figma-to-code/what-figma-exports#what-each-piece-of-data-is-for)). Go through your files and look for:
+
+- **Numbers or strings without `com.figma.scopes`, or with `ALL_SCOPES`.** Without a specific scope the type can't be deduced ([The type comes from the scope](/figma-to-code/normalize-the-export#the-type-comes-from-the-scope)).
+- **A code syntax that isn't the path.** `var(--` plus your prefix, the path with hyphens, and `)`. Look especially at the variables you renamed or duplicated ([The design errors it catches](/figma-to-code/check-and-update#the-design-errors-it-catches)).
+
+Fix what you find in Figma, export the collection again, and replace its whole folder.
+
+## Step 3 Translate five tokens
+
+Choose five tokens from your files:
+
+1. A space.
+2. A font weight.
+3. The size of a heading from `Layout`.
+4. The main text from `Semantic color`.
+5. One of your choice: a semantic radius, a background, a border.
+
+For each one, fill in this table with what you have seen in the module:
+
+| Token | Exported `$type` | Scope | DTCG type | Value in CSS | CSS variable |
+|---|---|---|---|---|---|
+
+- **DTCG type:** the one that comes from the scope ([The type comes from the scope](/figma-to-code/normalize-the-export#the-type-comes-from-the-scope)).
+- **Value in CSS:** the lowercase hexadecimal for a color; the pixels divided by 16, in `rem`, for a size; `var()` with the target variable if it is an alias ([The values](/figma-to-code/css-variables#the-values)).
+- **CSS variable:** your code syntax without `var()`.
+
+This is how the first four end up with the DesignToken101 tokens:
+
+| Token | Exported `$type` | Scope | DTCG type | Value in CSS | CSS variable |
+|---|---|---|---|---|---|
+| `space/400` | `number` | `GAP` | `dimension` | `1rem` | `--t101-space-400` |
+| `font-weight/600` | `number` | `FONT_STYLE` | `fontWeight` | `600` | `--t101-font-weight-600` |
+| `font-size/heading/1` | `number` | `FONT_SIZE` | `dimension` | Mobile: `var(--t101-font-size-06)`; Desktop: `var(--t101-font-size-07)` | `--t101-font-size-heading-1` |
+| `color/text/neutral/default` | `color` | `SHAPE_FILL`, `TEXT_FILL` | `color` | Light: `var(--t101-color-neutral-900)`; Dark: `var(--t101-color-neutral-50)` | `--t101-color-text-neutral-default` |
+
+To check your table without installing anything, upload your export to [Normalize the export](/tools/normalize-export): in the files you download, each token has its DTCG type.
+
+<InCode title="Normalize your export with the script">
+
+If you have Node.js installed, you can run your export through the same normalization as this website:
+
+1. Create a working folder with two folders inside: `tools/` and `tokens/figma/`.
+2. Copy your collections' folders into `tokens/figma/`, without changing them.
+3. Copy into `tools/` the [figma-to-dtcg.mjs](https://github.com/ocarballido/design-tokens-101/blob/main/tools/figma-to-dtcg.mjs) file from the DesignToken101 repository. It has no dependencies.
+4. From the working folder, run:
+
+```bash
+node tools/figma-to-dtcg.mjs --lang en
+```
+
+The script writes your normalized files to `tokens/dtcg/`, with the same folder structure. **It deletes that folder before writing it**, so don't keep anything of yours in it.
+
+We tested it this way on 2026-10-05, with Node.js 22.22.0, in a new folder with the DesignToken101 export: it writes the 6 files, and the main text in Light ends up with `"$value": "{color.neutral.900}"`.
+
+If the script stops, it writes nothing and lists the tokens without a decided type, grouped by type and scope. The script knows the DesignToken101 scopes; if your system uses another one, such as the opacity or line height one, decide which DTCG type corresponds to it and add it to the `SCOPE_TYPES` map, at the top of the script, or fix the scope in Figma. That decision is yours: the script doesn't make it for you.
+
+Compare your table with the normalized files: the `$type` and `$value` of your five tokens should match what you wrote.
+
+</InCode>
+
+## Step 4 Write layer 1
+
+Create a `tokens.css` file and write the variables for your five tokens, with one block per mode ([CSS variables](/figma-to-code/css-variables)):
+
+1. In `:root`, all of them with the Light and Mobile value.
+2. If your token is an alias, also write the primitive it points to, with its value. Without it, the `var()` would point to a variable that doesn't exist.
+3. In `[data-theme="dark"]`, the ones that change with the theme, with their Dark value.
+4. In `@media (width >= 64rem)`, or your system's cut, the `Layout` ones with their Desktop value.
+
+With the four tokens from the DesignToken101 table, the file looks like this. Each line is the same as in this website's generated CSS:
+
+```css filename="tokens.css (exercise)"
+:root {
+  --t101-color-neutral-50: #f9fafa;
+  --t101-color-neutral-900: #101a15;
+  --t101-font-size-06: 2rem;
+  --t101-font-size-07: 2.5rem;
+  --t101-space-400: 1rem;
+  --t101-font-weight-600: 600;
+  --t101-font-size-heading-1: var(--t101-font-size-06);
+  --t101-color-text-neutral-default: var(--t101-color-neutral-900);
+}
+
+[data-theme="dark"] {
+  --t101-color-text-neutral-default: var(--t101-color-neutral-50);
+}
+
+@media (width >= 64rem) {
+  :root {
+    --t101-font-size-heading-1: var(--t101-font-size-07);
+  }
+}
+```
+
+<InCode title="Generate layer 1 with Terrazzo">
+
+If you normalized your export in step 3, you can generate layer 1 of your whole system with Terrazzo and compare it with the one you wrote by hand. You need three more files in your working folder.
+
+**1. The dependencies.** Create a `package.json` with `{ "type": "module" }` and install Terrazzo with this course's version:
+
+```bash
+npm install -D --save-exact @terrazzo/cli@2.7.1 @terrazzo/plugin-css@2.7.1
+```
+
+**2. The Resolver**, at `tokens/system.resolver.json`. A set with your single-mode collections and a modifier for each collection with modes ([DTCG has no modes](/modes/modes-in-code#dtcg-has-no-modes)). This example is from a made-up system, with a single-mode `Base` collection and a `Theme` collection with Light and Dark:
+
+```json filename="tokens/system.resolver.json"
+{
+  "name": "My system",
+  "version": "2025.10",
+  "sets": {
+    "base": {
+      "sources": [{ "$ref": "dtcg/base/Mode 1.tokens.json" }]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "default": "light",
+      "contexts": {
+        "light": [{ "$ref": "dtcg/theme/Light.tokens.json" }],
+        "dark": [{ "$ref": "dtcg/theme/Dark.tokens.json" }]
+      }
+    }
+  },
+  "resolutionOrder": [{ "$ref": "#/sets/base" }, { "$ref": "#/modifiers/theme" }]
+}
+```
+
+Use the names of your folders and files just as Figma left them: the `$ref` accepts the space in `Mode 1.tokens.json`.
+
+**3. The configuration**, in `terrazzo.config.mjs`. It is the one from [CSS variables](/figma-to-code/css-variables#the-modes) without what is specific to DesignToken101: no code tokens, no `Layout`, and no Tailwind CSS layer.
+
+```js filename="terrazzo.config.mjs"
+import { defineConfig } from '@terrazzo/cli';
+import css from '@terrazzo/plugin-css';
+
+const PREFIX = '--ds-'; // the one in your code syntax
+const THEME_TOKENS = ['surface.**', 'ink.**', 'shape.**']; // the groups in your collection with modes
+
+export default defineConfig({
+  tokens: ['./tokens/system.resolver.json'],
+  outDir: './css/',
+  plugins: [
+    css({
+      filename: 'tokens.css',
+      variableName: (token) => `${PREFIX}${token.id.replace(/\./g, '-')}`,
+      legacyHex: true,
+      transform: (token) =>
+        token.$type === 'dimension' && !token.aliasOf && token.$value.unit === 'px'
+          ? `${token.$value.value / 16}rem`
+          : undefined,
+      permutations: [
+        {
+          input: { theme: 'light' },
+          prepare: (contents) => `:root {\n  color-scheme: light;\n  ${contents}\n}`,
+        },
+        {
+          input: { theme: 'dark' },
+          include: THEME_TOKENS,
+          prepare: (contents) => `[data-theme="dark"] {\n  color-scheme: dark;\n  ${contents}\n}`,
+        },
+      ],
+    }),
+  ],
+});
+```
+
+Generate the CSS with:
+
+```bash
+npx tz build
+```
+
+The DesignToken101 development session tested it on 2026-10-05 with a made-up export in this format (prefix `--ds-`, no `Layout`, with different aliases in Light and Dark), Node.js 24.11.1 and Terrazzo 2.7.1: the CSS comes out with a `:root` block with all the tokens and a Dark block with those of `Theme`, sizes in `rem` and aliases with `var()`.
+
+<Callout variant="warning">
+
+Review the generated CSS by hand, because Terrazzo doesn't warn about these errors:
+
+- **The prefix** has to be that of your code syntax. If not, the name of the CSS variable isn't the one seen by whoever inspects your design.
+- **The groups in `THEME_TOKENS`** have to be those of your collection with modes. If they don't match, the build finishes without error and the Dark block doesn't appear in the CSS.
+- **Normalization comes first.** If the Resolver points to the export without normalizing, the build also finishes without error, but sizes come out without a unit and aliases, without `var()`.
+
+</Callout>
+
+If you have a collection like `Layout`, add its modifier to the Resolver, put it in the `input` of each block, and add a block with its `@media` query, as in this website's configuration. Write layer 2 by hand, as in step 5: this website's layer 2 generator has one rule for each DesignToken101 name and stops at the first one it doesn't know.
+
+</InCode>
+
+## Step 5 Write layer 2
+
+In the same file, add the Tailwind CSS theme for your five tokens ([The Tailwind CSS theme](/figma-to-code/tailwind-theme)):
+
+1. Start with `@theme inline` and `--*: initial`.
+2. Each token, in the namespace of its property, pointing to its layer 1 variable.
+3. Don't expose the color primitives.
+4. Next to each line, write the class it would give.
+
+With the same four tokens:
+
+```css filename="tokens.css (exercise, continued)"
+@theme inline {
+  --*: initial;
+  --spacing-400: var(--t101-space-400);              /* p-400, gap-400… */
+  --font-weight-600: var(--t101-font-weight-600);    /* font-600 */
+  --text-heading-1: var(--t101-font-size-heading-1); /* text-heading-1 (size) */
+  --text-color-neutral-default: var(--t101-color-text-neutral-default); /* text-neutral-default */
+}
+```
+
+Check your names: does any layer 2 name match a layer 1 one? If so, the prefix is missing ([Why the prefix](/figma-to-code/tailwind-theme#why-the-prefix)).
+
+## Step 6 List your code-only tokens
+
+Go through your system and note the tokens the code needs and that you don't have in Figma ([Code-only tokens](/figma-to-code/code-only-tokens#the-full-list)):
+
+- The line height of your text styles, as a multiplier: 150% is `1.5`.
+- The cut between your `Layout` modes, if you have them.
+- What your design uses and Figma doesn't store the way code needs it: negative spacing, durations, blur.
+
+For each one, note its name, its value, and why it lives in code. If any of them could be a Figma variable, create it and take it off the list.
+
+## Step 7 Prepare the color pairs
+
+This step prepares the Accessibility module ([What you need for this module](/accessibility/wcag-and-tokens#what-you-need-for-this-module)). There you will check the contrast of each text on its background, and for that you need the final color of each pair in each mode.
+
+1. Make a list of the text and background pairs your design uses: the main text on the page background, the text on the main button, the text of a notice on its background…
+2. Find each token in `Light.tokens.json` and in `Dark.tokens.json` and copy the `hex` of its `$value`. It is the final color: in the DesignToken101 export, the `hex` of each semantic token is that of its primitive.
+3. If a background has transparency, note its `alpha` too: its final color depends on what is underneath.
+
+| Text | Background | Light (text / background) | Dark (text / background) |
+|---|---|---|---|
+| `color/text/neutral/default` | `color/background/neutral/default` | `#101A15` / `#FFFFFF` | `#F9FAFA` / `#050C09` |
+
+The first row is the DesignToken101 one. Add yours.
+
+## Check your translation
+
+Your translation is ready if you can answer yes to these questions:
+
+- Does each number and each string in your export have a specific scope?
+- Is each code syntax the path of its variable, with your prefix?
+- Is each size in your `tokens.css` in `rem`, and each alias a `var()` to a variable that exists in the file?
+- Does the Dark block have the tokens that change with the theme, and the Desktop one, those of `Layout`?
+- Is it true that no layer 2 name matches a layer 1 one?
+- Do you have the list of your code-only tokens, each with its reason?
+- Do you have the table of pairs with the color of each mode?
+
+<Takeaways>
+
+## Key takeaways
+
+- You have five of your tokens translated into CSS variables, with one block per mode, and into a Tailwind CSS theme.
+- You have checked that the scopes and code syntax of your export allow the code to be generated without guessing.
+- You have the list of your code-only tokens and the table of color pairs for the Accessibility module.
+
+</Takeaways>
+
+## Sources
+
+Those in the module's lessons. In particular:
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)
+- [DesignToken101 repository: tools/figma-to-dtcg.mjs](https://github.com/ocarballido/design-tokens-101/blob/main/tools/figma-to-dtcg.mjs)

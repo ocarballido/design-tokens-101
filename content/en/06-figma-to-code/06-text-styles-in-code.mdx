@@ -1,0 +1,132 @@
+---
+title: Text styles in code
+meta_title: "Text styles in code with tokens"
+description: "Text styles don't come out in the Figma export. How they reach code from the system specification, why line height changes from percentage to multiplier, and how a style changes with the screen width."
+nav_title: Text styles in code
+lastReviewed: 2026-10-05
+---
+
+Text styles are the semantic layer of typography in DesignToken101 ([Text styles as a layer](/relations/text-styles)). But they aren't variables, and the Figma export doesn't include them. In this lesson you will see where they come from in code, how they are written, and what changes along the way.
+
+**On this page**
+
+- [What Figma doesn't export](#what-figma-doesnt-export)
+- [The specification is the source](#the-specification-is-the-source)
+- [One style, one class](#one-style-one-class)
+- [Line height, from percentage to multiplier](#line-height-from-percentage-to-multiplier)
+- [Bold text](#bold-text)
+- [Key takeaways](#key-takeaways)
+
+## What Figma doesn't export
+
+The Figma DTCG export works with the variables of each mode. Text styles aren't variables, but styles, and they don't appear in any file of the DesignToken101 export (checked in the 2026-10-04 export).
+
+In DTCG, a text style would be a composite token of type `typography`, with family, size, weight, and line height, among others ([Format Module: Typography](https://www.designtokens.org/TR/2025.10/format/#typography)). Figma has no composite variables, so there is nothing to export in that form.
+
+What does come out of Figma are the pieces: the family and weight primitives, and the `Layout` sizes. What is missing is the decision that joins them: which family, size, weight, and line height each style has.
+
+## The specification is the source
+
+That decision is written in the system specification, in the table of the ten styles. It is the same one you created in Figma ([The ten styles](/relations/text-styles#the-ten-styles)):
+
+| Style | Family | Size | Line height | Weight |
+|---|---|---|---|---|
+| `heading/1` | `font-family/sans` | `font-size/heading/1` | `line-height/tight` | `font-weight/700` |
+| `body/default` | `font-family/sans` | `font-size/body/default` | `line-height/normal` | `font-weight/400` |
+| `code/default` | `font-family/mono` | `font-size/code/default` | `line-height/normal` | `font-weight/400` |
+
+The full table has ten rows, one per style.
+
+<Callout variant="recommendation">
+
+When Figma doesn't export a decision, write it in one place and generate or check the code from it. In DesignToken101 that place is the specification: if you change a text style in Figma, you also change its row in the table, and the code check warns if the CSS doesn't match.
+
+</Callout>
+
+## One style, one class
+
+In code, each style is a Tailwind CSS utility class, written with `@utility` ([Tailwind CSS: Adding custom utilities](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities)). The name is that of the style with hyphens and the `type-` beginning: `heading/1` is `type-heading-1`.
+
+```css filename="src/styles/text-styles.css (abridged)"
+@utility type-heading-1 {
+  font-family: var(--font-sans);
+  font-size: var(--t101-font-size-heading-1);
+  line-height: var(--t101-line-height-tight);
+  font-weight: var(--t101-font-weight-700);
+}
+```
+
+Each line comes from a different layer:
+
+- **Family:** that of the Tailwind layer, `--font-sans`, which brings together the loaded font, the token, and the fallbacks ([The font family](/figma-to-code/tailwind-theme#the-font-family)).
+- **Size:** the `Layout` token. It changes from 32 to 40 px from 64rem because the variable is redefined in the Desktop block. The class doesn't need its own `@media` query: it changes with the mode, just as the style in Figma changes with the frame's mode.
+- **Line height:** a code token ([Code-only tokens](/figma-to-code/code-only-tokens)).
+- **Weight:** a Figma primitive.
+
+No value is typed by hand: the class is a list of references. The file is written by hand, because nothing generates it, and that is why it is checked.
+
+## Line height, from percentage to multiplier
+
+In Figma, styles use line height as a percentage, without a variable: 120%, 140%, and 150%. Figma reads a line height variable as pixels ([Typography](/primitives/typography#line-height-and-letter-spacing)). In code, the same value is written as a multiplier: 1.2, 1.4, and 1.5.
+
+What the source says: in CSS, both are calculated on the element's font size, but they are inherited differently. A unitless number is inherited as a multiplier, and each child applies it to its own size. A percentage is converted to a fixed length, and children with another size inherit that length. That is why MDN recommends the unitless number in most cases ([MDN: line-height](https://developer.mozilla.org/en-US/docs/Web/CSS/line-height)).
+
+| | Figma | Code |
+|---|---|---|
+| `line-height/normal` | 150% in the style | `1.5`, code token |
+
+It is the same line height written in the form that works best in each place. DTCG also defines it as a unitless number ([Format Module: Typography](https://www.designtokens.org/TR/2025.10/format/#typography)).
+
+## Bold text
+
+In Figma, emphasized text has its own style, `body/strong`, because making a fragment bold detaches it from its text style ([Text styles as a layer](/relations/text-styles)).
+
+In code it isn't needed: a `<strong>` tag inside a paragraph inherits the paragraph's family, size, and line height, and changes the weight. DesignToken101 gives `strong` the weight `font-weight/600`. That way a `<strong>` inside a table, with the `body/small` size, keeps that size. The `type-body-strong` class exists for text that is `body/strong` in itself, not because it is inside another text.
+
+It is a case where code and Figma reach the same result in different ways, and both are right in their medium.
+
+<InCode title="The style check">
+
+The project's check, `npm run check:tokens`, reads the style table in `proyecto/sistema-tokens-v1.md` and compares it with `src/styles/text-styles.css`. For each row it requires the utility to exist and its four properties to be those in the table:
+
+```js filename="tools/check-tokens.mjs (abridged)"
+for (const [, style, family, size, lineHeight, weight] of styleRows) {
+  const block = new RegExp(`@utility type-${style.replace('/', '-')} \\{([^}]*)\\}`).exec(textStylesCss)?.[1];
+  const want = {
+    'font-family': `var(--font-${family})`,
+    'font-size': cssVar(size),
+    'line-height': cssVar(lineHeight),
+    'font-weight': cssVar(weight),
+  };
+  for (const [prop, value] of Object.entries(want)) {
+    if (!block.includes(`${prop}: ${value};`)) errors.push(`type-${style.replace('/', '-')}: ${prop} should be ${value}`);
+  }
+}
+```
+
+The check also requires ten rows in the table, so a row deleted by mistake doesn't go unnoticed. Bold within text goes in the base styles:
+
+```css filename="src/styles/base.css (abridged)"
+strong,
+b {
+  font-weight: var(--t101-font-weight-600);
+}
+```
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Figma doesn't export text styles; in code, their source is the specification table.
+- Each style is a `type-*` class that gathers token references; it changes with the width because its size comes from `Layout`.
+- Line height goes from a percentage in Figma to a multiplier in code: the same value, in the form that inherits best.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Typography](https://www.designtokens.org/TR/2025.10/format/#typography)
+- [Tailwind CSS: Adding custom utilities](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities)
+- [MDN: line-height](https://developer.mozilla.org/en-US/docs/Web/CSS/line-height)

@@ -1,0 +1,122 @@
+---
+title: "Exercise: add the modes"
+meta_title: "Exercise: add modes to your tokens"
+description: Add the Dark mode to Semantic color, create the Layout collection with Desktop and Mobile, bind the text styles, and apply the modes to your screens. It ends with exporting your collections for module 6.
+nav_title: Exercise
+lastReviewed: 2026-10-05
+---
+
+In this exercise you complete your semantic collections with their modes and test them on your screens. You start from what you prepared in the module 4 exercise: the Dark column of your map and the desktop and mobile text sizes. When you finish, switching a screen's theme or width will mean choosing another mode on its frame, and you will have the files you will use in [the From Figma to code module](/figma-to-code/what-figma-exports).
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Add the Dark mode](#step-1-add-the-dark-mode)
+- [Step 2 Change the Dark aliases](#step-2-change-the-dark-aliases)
+- [Step 3 Create the Layout collection](#step-3-create-the-layout-collection)
+- [Step 4 Bind the text styles](#step-4-bind-the-text-styles)
+- [Step 5 Apply the modes to your screens](#step-5-apply-the-modes-to-your-screens)
+- [Step 6 Review the four screens](#step-6-review-the-four-screens)
+- [Step 7 Export your collections](#step-7-export-your-collections)
+- [Check your modes](#check-your-modes)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- Your alias map with the Dark column filled in and the desktop and mobile text sizes noted ([step 8 of the module 4 exercise](/naming/exercise-naming#step-8-prepare-the-modes)).
+- Your Figma file with `Primitives`, `Semantic color` (Light mode), `Semantic size`, and your text styles ([step 6 of the module 4 exercise](/naming/exercise-naming#step-6-create-your-text-styles)).
+- A screen from your design on desktop and the same one on mobile, with the semantic variables applied.
+- Between 60 and 90 minutes.
+
+If your design isn't going to have a dark theme, skip steps 1 and 2 and do the rest with `Layout`: the method is the same for any axis.
+
+## Step 1 Add the Dark mode
+
+In the Variables view, open `Semantic color`, click **New variable mode**, and call the new mode Dark ([Add the Dark mode](/modes/create-modes#add-the-dark-mode)).
+
+Check that Light is still the first column: it is the default mode.
+
+## Step 2 Change the Dark aliases
+
+Go down the Dark column with your map next to you:
+
+1. Change the alias of each variable to the primitive in the Dark column of your map.
+2. Keep the copy in the tokens with the same value in both modes.
+3. Type the direct values by hand, such as the backgrounds with transparency.
+
+When you finish, compare the two columns row by row with your map. A forgotten cell gives no error: it keeps the Light value.
+
+## Step 3 Create the Layout collection
+
+Create the `Layout` collection with the Desktop and Mobile modes, in that order ([Create the Layout collection](/modes/create-modes#create-the-layout-collection)). Then create a Number variable per text style:
+
+1. The name: `font-size/{style}`, with the name of your text style.
+2. In each mode, the alias to the `font-size/*` primitive you noted for desktop and for mobile.
+3. The description, the *Font size* scope, and the Web code syntax with your prefix.
+
+Create one token per style, also for the styles whose size doesn't change between the two widths.
+
+## Step 4 Bind the text styles
+
+Edit each text style and change the variable for its size: from the `font-size/*` primitive to its `Layout` token ([Bind the text styles](/modes/create-modes#bind-the-text-styles)).
+
+## Step 5 Apply the modes to your screens
+
+Duplicate your screens until you have the four combinations. On each one's frame, choose one mode from each collection with **Apply variable mode** ([Choose a frame's mode](/modes/apply-modes#choose-a-frames-mode)):
+
+| Screen | `Semantic color` | `Layout` |
+|---|---|---|
+| Desktop, light theme | Light | Desktop |
+| Desktop, dark theme | Dark | Desktop |
+| Mobile, light theme | Light | Mobile |
+| Mobile, dark theme | Dark | Mobile |
+
+Choose the modes on the screen's frame, not on the elements inside.
+
+## Step 6 Review the four screens
+
+Compare the screens two by two and look for what doesn't change when it should:
+
+- **In Dark, something looks the same as in Light.** If it isn't a token with the same value in both modes, it is a hard-coded value, without a variable, or a Dark cell left unchanged. Bind it or fix the alias.
+- **A text reads badly in Dark.** Check on your map the contrast of that pair in Dark. If the map says it passes, check which token is applied to the text and which to the background.
+- **In Mobile, a heading doesn't change size.** Check that its style has its size bound to `Layout`, and that the text uses the style.
+- **An instance doesn't change theme.** Check whether its main component has a chosen mode ([Instances and components](/modes/apply-modes#instances-and-components)).
+- **A logo or an image doesn't change.** If they are exported or pasted as an image, they need one version per mode ([What tokens don't change](/modes/light-and-dark#what-tokens-dont-change)).
+
+## Step 7 Export your collections
+
+This step prepares [the From Figma to code module](/figma-to-code/exercise-figma-to-code).
+
+1. In the Variables view, right-click each collection and choose **Export modes** ([Export the modes](/modes/create-modes#export-the-modes)).
+2. Save each collection's files in a folder with the collection's name: `primitives/`, `semantic-color/`, `semantic-size/`, and `layout/`. That way the files of collections with the same mode name don't overwrite each other.
+3. Open `Light.tokens.json` and `Dark.tokens.json`, find the main text token, and compare the two: the value and the primitive it points to.
+4. Note what surprises you in the file. For example: the value comes already resolved, and the alias is in `$extensions`. In module 6 you will see [why the value comes resolved](/figma-to-code/what-figma-exports#why-the-value-comes-resolved) and what has to be completed to use these files in code.
+
+## Check your modes
+
+Your modes are ready if you can answer yes to these questions:
+
+- Does `Semantic color` have Light and Dark, with Light in the first column?
+- Does each Dark variable point to the primitive on your map, or carry its direct value with its reason in the description?
+- Does `Layout` have Desktop and Mobile, and one token per text style with its alias in each mode?
+- Does each text style bind its size to its `Layout` token?
+- Do your four screens choose the modes on their frame, and change theme and text size with no hard-coded values?
+- Do you have the exported files of each collection, in its folder?
+
+<Takeaways>
+
+## Key takeaways
+
+- Your `Semantic color` collection has the Light and Dark modes, with each alias decided from your map.
+- Your `Layout` collection has Desktop and Mobile, and your text styles change size with the mode.
+- You have your screens in the four combinations and the exported files for the From Figma to code module.
+
+</Takeaways>
+
+## Sources
+
+Those in the module's lessons. In particular:
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)

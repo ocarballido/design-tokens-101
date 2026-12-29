@@ -1,0 +1,110 @@
+---
+title: Color is not enough
+meta_title: "Color is not enough: WCAG 1.4.1"
+description: "What criterion 1.4.1 (A) asks for, when a difference in lightness counts as a second cue, how links and states are told apart in DesignToken101, and an accepted and recorded risk: the language and theme selectors in the header."
+nav_title: Color is not enough
+lastReviewed: 2026-10-07
+---
+
+A color token can meet every contrast requirement and still leave out someone who can't tell that color apart. If the only difference between a link and the text, or between the chosen option and the others, is the hue, that information doesn't reach them. In this lesson you will see what WCAG asks for, when lightness counts as a second cue, and how DesignToken101 solves it, including one case where it doesn't.
+
+**On this page**
+
+- [What 1.4.1 asks for](#what-141-asks-for)
+- [When lightness counts](#when-lightness-counts)
+- [Links](#links)
+- [States and messages](#states-and-messages)
+- [An accepted risk](#an-accepted-risk)
+- [Review your states](#review-your-states)
+- [Key takeaways](#key-takeaways)
+
+## What 1.4.1 asks for
+
+Criterion 1.4.1 Use of Color is **level A**, the minimum. It asks that color not be the only visual means of conveying information, indicating an action, prompting a response, or distinguishing an element ([Understanding 1.4.1](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)).
+
+It doesn't forbid using color: it asks for **another cue in addition** to color. An icon, a text, an underline, a stroke with its own shape.
+
+## When lightness counts
+
+The 1.4.1 guide makes an important point for tokens. If two colors differ in hue and also in lightness, and that difference gives a contrast ratio of **3:1 or more** between them, it counts as an additional visual distinction (same source).
+
+That is why, in this criterion, you don't compare each color with the background: you compare **the two colors with each other**. The color of a link against that of the text around it, that of the current option against that of the others.
+
+## Links
+
+Technique G183 is a sufficient way of meeting 1.4.1 for links within text: if the link is told apart from the text by color, the two colors have to contrast 3:1 with each other ([G183](https://www.w3.org/WAI/WCAG22/Techniques/general/G183)). The technique also suggests an underline or bold, but doesn't require them. The opposite, a link that can't be seen without perceiving color, is failure F73 ([F73](https://www.w3.org/WAI/WCAG22/Techniques/failures/F73)).
+
+In DesignToken101, the link (`text/accent/default`) against the text (`text/neutral/default`) gives (our own calculation with the WCAG 2.2 formula, 2026-10-05):
+
+| Mode | Link | Text | Ratio between the two |
+|---|---|---|---|
+| Light | `#1A7D5C` | `#101A15` | 3.50 |
+| Dark | `#4FD7A6` | `#F9FAFA` | 1.73 |
+
+In Light, color would be enough according to G183. In Dark, it wouldn't: the light green and the off-white have a similar lightness.
+
+<Callout variant="recommendation">
+
+In DesignToken101, **links in text are always underlined**, in both modes. One mode that complies and another that doesn't is a rule that is hard to maintain: if you change an alias, the mode that complied can stop complying without anyone noticing. With the underline, the link is told apart without depending on color.
+
+</Callout>
+
+## States and messages
+
+This is how the other DesignToken101 states and messages are told apart:
+
+| Element | Color | Other cue |
+|---|---|---|
+| Current lesson in the sidebar | Accent background and text | 2 px side mark (`border-width/200`, `border/accent/strong`) |
+| Focus | `border/focus` | A 2 px ring, which is a shape |
+| `Callout` | Background, border, and icon of its role | A fixed label (Note, Warning, Recommendation, Pending) and a different icon per variant |
+| "Copied" message of the code block | `text/success/default` | The message text |
+
+The `success` role uses the same scale as the accent (`emerald`). That is fine, because success is never communicated by its color alone: it always carries a text or an icon.
+
+## An accepted risk
+
+The language and theme selectors in the header mark the current option in the same way: a background box (`background/neutral/default`) and the text or icon in the accent color (`text/accent/default`). The other options have no box and use `text/neutral/subtle`. Does any of those differences reach 3:1?
+
+| Difference | Light | Dark |
+|---|---|---|
+| Box of the current option against the group background (`background/neutral/strong`) | 1.09 | 1.32 |
+| Text or icon of the current option against that of the others | 1.52 | 1.43 |
+
+Our own calculation with the WCAG 2.2 formula, 2026-10-05.
+
+None does. According to the 1.4.1 guide, the current option is told apart only by color, and therefore **those two controls don't meet 1.4.1**, which is a level A criterion. For a screen reader there is no problem (the code announces the current option with `aria-current` in the language selector and with `aria-pressed` in the theme selector), but 1.4.1 is about what is seen.
+
+It is a decision that was made and recorded, not an oversight: the design without a bottom mark was chosen accepting the risk, and the decision was written down with its figures. The record also includes the alternative, in case it is reviewed: a 1 px border with `border/accent/strong` around the box, which is a shape and not a color. The decision was reviewed again with the data from this module, and it stands. The language selector came later: its first version had that border, and it was removed so that the two selectors look the same.
+
+<Callout variant="note">
+
+We tell you about this case because it teaches something a course usually leaves unsaid: **a real system has decisions with a known cost**. What matters is that the cost is measured, written down, and has its alternative next to it, so that whoever inherits it can change it with data. While it stands, DesignToken101 doesn't fully meet the AA level it sets for itself.
+
+</Callout>
+
+## Review your states
+
+With your table of pairs in front of you, look for each state and each message in your design that changes color, and ask yourself:
+
+1. Is there another cue besides color (icon, text, underline, stroke)?
+2. If there isn't, do the two colors contrast 3:1 with each other, in each mode?
+3. If not that either, do you fix it (another alias, a shape) or accept it as a risk, with its alternative written down?
+
+The answers will go into the decision log of the module exercise.
+
+<Takeaways>
+
+## Key takeaways
+
+- Color can communicate, but it always needs another cue: a shape, a text, an icon, or a lightness difference of 3:1.
+- In 1.4.1 you compare the two colors with each other, not each one with the background.
+- An accepted failure is measured, recorded, and accompanied by its alternative.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 1.4.1 Use of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html)
+- [G183: Using a contrast ratio of 3:1 with surrounding text](https://www.w3.org/WAI/WCAG22/Techniques/general/G183)
+- [F73: Failure due to creating links that are not visually evident without color vision](https://www.w3.org/WAI/WCAG22/Techniques/failures/F73)

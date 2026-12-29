@@ -1,0 +1,107 @@
+---
+title: Two schools
+meta_title: "Two ways to name semantic tokens"
+description: Two ways to name semantic tokens, property first and role pairs, with examples from Figma's SDS, Atlassian, and shadcn/ui, and why DesignToken101 chooses the first.
+nav_title: Two schools
+lastReviewed: 2026-10-04
+---
+
+In this lesson you compare two ways of naming semantic tokens, each with examples from published design systems. One puts the property at the start of the name; the other names a role and gives it a partner for what goes on top. At the end you will see why DesignToken101 chose the first.
+
+**On this page**
+
+- [Property first](#property-first)
+- [Role pairs](#role-pairs)
+- [The two schools side by side](#the-two-schools-side-by-side)
+- [Why DesignToken101 puts the property first](#why-designtoken101-puts-the-property-first)
+- [The on pairs](#the-on-pairs)
+- [Key takeaways](#key-takeaways)
+
+## Property first
+
+In this school, the name says first **what the token applies to**: background, text, or border. The role and the remaining levels come after.
+
+**Figma's Simple Design System (SDS)** names its color tokens like this. Some examples from its token file ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)):
+
+| SDS token | Property | Role | Rest |
+|---|---|---|---|
+| `--sds-color-background-brand-default` | background | brand | default |
+| `--sds-color-text-danger-default` | text | danger | default |
+| `--sds-color-border-neutral-secondary` | border | neutral | secondary |
+
+**Atlassian** describes the same structure in its documentation: first the base (`color`, `space`), then the property (`background`, `text`, `border`), and finally the modifiers, such as role, emphasis, or state. One of its examples is `color.icon.success` ([Atlassian: Design tokens](https://atlassian.design/foundations/tokens/design-tokens)).
+
+**Figma's course** on design systems gives the same advice in general terms: keep prefixes consistent, and make all background tokens start with `background` instead of having it elsewhere in the name ([Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)).
+
+## Role pairs
+
+In this school, the name says **the role** first, and the property is inferred from a pairing convention.
+
+**shadcn/ui** names its variables like this. Its documentation explains that it uses background and foreground pairs: the base token controls the surface color, and the token with `-foreground` controls the text and icons that go on top ([shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)):
+
+| Base token (surface) | `-foreground` token (what goes on top) |
+|---|---|
+| `--background` | `--foreground` |
+| `--primary` | `--primary-foreground` |
+| `--muted` | `--muted-foreground` |
+| `--card` | `--card-foreground` |
+
+Some tokens have no partner, such as `--border` or `--ring`. In Tailwind CSS, the pairs give short classes: `bg-primary text-primary-foreground`.
+
+## The two schools side by side
+
+| | Property first | Role pairs |
+|---|---|---|
+| Main text example | `color/text/neutral/default` | `--foreground` |
+| Main button example | `color/background/accent/strong/default` | `--primary` |
+| What the name says | What it applies to, which role it has, and with how much emphasis | The role; the property comes from the pair |
+| Length | Long names | Short names |
+| In Figma | Each property can have its scope | The property isn't in the name |
+| Tailwind CSS classes | Redundant if exposed as they are (`text-text-…`) | Short (`bg-primary`) |
+| Who uses it | Figma's SDS, Atlassian | shadcn/ui |
+
+Neither is "the right one". They are two different balances between the explicit and the brief.
+
+## Why DesignToken101 puts the property first
+
+<Callout variant="recommendation">
+
+DesignToken101 uses **property first**, like Figma's SDS and Atlassian. It is our own decision, for three reasons:
+
+1. **The name and the scope say the same thing.** In Figma, the scope limits the properties where a variable is offered ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)). All `color/text/*` tokens have the text scope, and all `color/background/*` tokens have the fill scope. When you choose the color of a text, you only see text tokens. You saw this in [One scope per property](/relations/semantic-collections#one-scope-per-property).
+2. **Contrast is checked in readable pairs.** `text/neutral/default` on `background/neutral/default` reads in the name itself.
+3. **The main audience is designers**, who work in Figma. The advantage of scopes shows in Figma; the drawback, in code.
+
+</Callout>
+
+The cost is in Tailwind CSS: with property-first names, a text color class would repeat the word (`text-text-neutral-default`). DesignToken101 solves it in code, without changing the Figma names. You will see how in [the From Figma to code module](/figma-to-code/tailwind-theme#one-namespace-per-property); you have a preview in [How Figma, DTCG, and Tailwind fit together](/start-here/figma-dtcg-tailwind).
+
+## The on pairs
+
+There is one case where the pair school gets it right: text that goes on a strong color background. The text of the main button isn't just any text; it depends on the button background. If one changes, you have to review the other.
+
+DesignToken101 takes that idea and writes it with its own structure: a text on a role background is called `on-{role}` (rule 7 of the convention).
+
+| Background | Text that goes on top |
+|---|---|
+| `color/background/accent/strong/default` | `color/text/on-accent` |
+
+Figma's SDS does something similar, with the `on-` inside the role: `--sds-color-text-brand-on-brand`, `--sds-color-text-danger-on-danger` ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)). Each `on-` pair is checked against WCAG 2.2: the DesignToken101 one gives 9.63:1 in Light and in Dark.
+
+<Takeaways>
+
+## Key takeaways
+
+- Property first says what the token applies to; role pairs say the role and infer the property from the pair.
+- DesignToken101 puts the property first because it fits Figma's scopes, and pays for it with redundant classes in Tailwind CSS.
+- From the pair school it takes the `on-` tokens, for text on a strong color background.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- [Atlassian Design System: Design tokens](https://atlassian.design/foundations/tokens/design-tokens)
+- [Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)

@@ -1,0 +1,149 @@
+---
+title: Focus
+meta_title: "Tokens for visible focus"
+description: "What criteria 2.4.7 (AA), 2.4.11 (AA), and 2.4.13 (AAA) ask of the focus indicator, which tokens make it up in DesignToken101, why it is drawn with outline, and when a two-color ring makes sense."
+nav_title: Focus
+lastReviewed: 2026-10-06
+---
+
+Someone who uses the keyboard needs to know where they are at all times. The focus indicator tells them, and in DesignToken101 two tokens make it up: a color and a width. In this lesson you will see what WCAG asks of focus with three questions, how DesignToken101 answers each one, and where it falls short.
+
+**On this page**
+
+- [Three questions](#three-questions)
+- [It is visible](#it-is-visible)
+- [It is entirely visible](#it-is-entirely-visible)
+- [It is visible enough](#it-is-visible-enough)
+- [The DesignToken101 ring](#the-designtoken101-ring)
+- [Outline, not box-shadow](#outline-not-box-shadow)
+- [One color or two](#one-color-or-two)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## Three questions
+
+WCAG 2.2 deals with focus in three criteria. Each one answers a different question:
+
+<Flow caption="The three questions of the focus indicator, with their criterion and level.">
+  <FlowStep title="Is it visible?" meta="2.4.7 Focus Visible · AA" />
+  <FlowStep title="Is it entirely visible?" meta="2.4.11 Focus Not Obscured · AA" />
+  <FlowStep title="Is it visible enough?" meta="2.4.13 Focus Appearance · AAA" />
+</Flow>
+
+Tokens mostly answer the first and the third: the color and the width of the ring. The second depends on layout, although in DesignToken101 it is caused by a component that uses tokens: the fixed header.
+
+## It is visible
+
+Criterion 2.4.7 Focus Visible is **level AA**: everything operated with the keyboard has a mode in which the focus indicator is visible ([Understanding 2.4.7](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)).
+
+The criterion doesn't set a size or a contrast. Contrast comes from 1.4.11, which you saw in [Non-text contrast](/accessibility/non-text-contrast#against-every-background): the indicator has to contrast 3:1 with what surrounds it. The guide also cites:
+
+- **A failure, F78:** removing the focus outline or making it invisible without providing another indicator ([F78](https://www.w3.org/WAI/WCAG22/Techniques/failures/F78)).
+- **A sufficient technique, C45:** drawing focus with `:focus-visible`. Browsers show those styles whenever you navigate with the keyboard and, in general, not when you click with the mouse, except on fields that accept text ([C45](https://www.w3.org/WAI/WCAG22/Techniques/css/C45)).
+
+## It is entirely visible
+
+Criterion 2.4.11 Focus Not Obscured (Minimum) is **level AA**: when a component receives focus, it can't be **entirely** hidden by the author's own content. Partly covered is fine. The guide cites fixed headers and footers as typical cases. The level AAA criterion, 2.4.12, asks that no part be covered ([Understanding 2.4.11](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)).
+
+The sufficient technique is C43: `scroll-padding` in CSS, which leaves a strip free when the page scrolls to the focused element ([C43](https://www.w3.org/WAI/WCAG22/Techniques/css/C43)).
+
+In DesignToken101 the header is fixed, so the page reserves its height with `scroll-padding`. That height isn't a token: the code measures it, because it changes with the screen width. Checked on the website (headless Chrome 154, 2026-10-05) at 200% zoom, on three long lessons and on the mobile navigation panel: no focused element is entirely covered.
+
+## It is visible enough
+
+Criterion 2.4.13 Focus Appearance is **level AAA** and asks two things of the indicator ([Understanding 2.4.13](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html)):
+
+- **Size:** at least the area of a 2 CSS px perimeter around the component.
+- **Contrast:** 3:1 between the same pixels with focus and without focus.
+
+The guide spells out where the indicator can go. A 2 px outline on the outside meets the size. One on the inside, against the outer edge, does too. One set further in needs to be thicker.
+
+## The DesignToken101 ring
+
+The focus ring is two tokens:
+
+| Token | Value | What for |
+|---|---|---|
+| `color/border/focus` | `emerald/600` in Light, `emerald/400` in Dark | The color, 3:1 or more against every background where there are controls |
+| `border-width/200` | 2 px | The width, that of the 2.4.13 perimeter |
+
+That is why, in [Radius and border width](/primitives/radius-and-border#the-border-width-scale), the ring uses 2 px even though level AA doesn't require it.
+
+The ring goes **outside** the control, except in the sidebar. The sidebar has its own scroll and its sections collapse by clipping whatever sticks out of them, so an outer ring would be cut off: there it goes **inside**, against the edge.
+
+**Where it falls short of 2.4.13.** The current lesson in the sidebar has a 2 px side mark with `border/accent/strong`, which has the same color as `border/focus` in both modes. The inner ring is painted on top of that mark, so that strip doesn't change when it receives focus: the contrast between the same pixels with and without focus is 1:1. The rest of the ring does change, but it doesn't reach the area of the perimeter. It is an AAA criterion, and 2.4.7 is met, so the decision stands. We tell you about it so that you see that two tokens of the same color can cancel each other out when they overlap.
+
+<InCode title="The ring in CSS">
+
+DesignToken101 draws the ring with two custom utilities, one outside and one inside, both with `:focus-visible` and with the two tokens:
+
+```css filename="src/styles/base.css (excerpt)"
+@utility focus-ring {
+  &:focus-visible {
+    outline: var(--t101-border-width-200) solid var(--t101-color-border-focus);
+    outline-offset: 0;
+  }
+}
+
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: var(--t101-border-width-200) solid var(--t101-color-border-focus);
+    outline-offset: calc(var(--t101-border-width-200) * -1);
+  }
+}
+```
+
+A negative `outline-offset`, the same width as the ring, puts it just inside the edge: it stays against the outer edge, as 2.4.13 asks of an inner indicator.
+
+</InCode>
+
+## Outline, not box-shadow
+
+There are two common ways of drawing a ring in CSS: `outline` and `box-shadow`. On screen they can look the same. The difference shows when the person turns on their system's forced colors (Windows contrast themes, for example): the browser replaces the author's colors and **`box-shadow` becomes `none`** ([CSS Color Adjustment Module Level 1](https://www.w3.org/TR/css-color-adjust-1/)). A focus drawn only with a shadow disappears.
+
+`outline` stays: the browser gives it a system color, but keeps its width. In DesignToken101 we checked it with forced colors on five lessons (Chrome 154, 2026-10-05): the ring is visible at every tab stop, in the system color.
+
+<Callout variant="warning">
+
+In Tailwind CSS, the `ring-*` utilities draw with `box-shadow` (checked by compiling `ring-2` with Tailwind CSS 4.3.3, 2026-10-06). If you use them for focus, add a transparent `outline`, which the browser makes visible with forced colors. It is what Tailwind's `outline-hidden` does ([Tailwind CSS: outline-style](https://tailwindcss.com/docs/outline-style)).
+
+</Callout>
+
+You will see what else changes with forced colors in [Forced colors and more contrast](/accessibility/forced-colors-and-contrast).
+
+## One color or two
+
+A one-color ring has to contrast with every background it appears on. Technique C40 proposes another way out: a **two-color** indicator. If the two contrast 9:1 with each other, at least one of them reaches 3:1 with any solid background ([C40](https://www.w3.org/WAI/WCAG22/Techniques/css/C40)). The same technique warns that browsers usually remove `box-shadow` with forced colors, and suggests pairing it with a transparent `outline`.
+
+<Callout variant="recommendation">
+
+DesignToken101 uses **one color** because it reaches 3:1 on all its backgrounds, also on the translucent header since its opacity was adjusted ([A background that depends on what is underneath](/accessibility/non-text-contrast#a-background-that-depends-on-what-is-underneath)). If your system puts controls on very different backgrounds (photos, saturated brand colors, light and dark at once), consider the two-color ring: it would be two color tokens instead of one.
+
+</Callout>
+
+## In Figma
+
+In the DesignToken101 file, every component operated with the keyboard has a `focus` variant. In it, the ring is a stroke with the `border-width/200` width and the `color/border/focus` color, outside the component; in the sidebar, inside. That way focus is designed and reviewed like any other state, with its tokens, and the contrast of the ring can be checked with the **Graphics** type of Figma's contrast checker ([Figma: Update fills using the color picker](https://help.figma.com/hc/en-us/articles/360041003774)).
+
+<Takeaways>
+
+## Key takeaways
+
+- Focus answers three questions: it is visible (2.4.7, AA), it is entirely visible (2.4.11, AA), and it is visible enough (2.4.13, AAA).
+- In DesignToken101 the ring is two tokens, a color of 3:1 or more and a 2 px width, drawn with `outline` and `:focus-visible`.
+- A focus made with `box-shadow` disappears with forced colors; one made with `outline` doesn't.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)
+- [Understanding 2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
+- [Understanding 2.4.13 Focus Appearance](https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html)
+- [F78: Styling outlines and borders that remove the focus indicator](https://www.w3.org/WAI/WCAG22/Techniques/failures/F78)
+- [C45: Using CSS :focus-visible](https://www.w3.org/WAI/WCAG22/Techniques/css/C45)
+- [C43: Using CSS scroll-padding to un-obscure content](https://www.w3.org/WAI/WCAG22/Techniques/css/C43)
+- [C40: Creating a two-color focus indicator](https://www.w3.org/WAI/WCAG22/Techniques/css/C40)
+- [CSS Color Adjustment Module Level 1](https://www.w3.org/TR/css-color-adjust-1/)
+- [Tailwind CSS: outline-style](https://tailwindcss.com/docs/outline-style)
+- [Figma: Update fills using the color picker](https://help.figma.com/hc/en-us/articles/360041003774)

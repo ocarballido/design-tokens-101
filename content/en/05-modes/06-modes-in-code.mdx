@@ -1,0 +1,215 @@
+---
+title: Modes in code
+meta_title: "Figma modes in code"
+description: What happens to Figma modes when they reach code. DTCG has no modes and the Resolver joins them; in CSS, each mode is a block that redefines the same variables. How the website chooses the theme and the screen width.
+nav_title: Modes in code
+lastReviewed: 2026-10-09
+---
+
+In Figma, you choose the mode of each screen by hand. On the web, something has to choose it for you: the system preference, a theme selector, or the window width. In this lesson you will see the path of a mode from Figma to CSS, just enough to understand modes. You will see how the whole system is exported and converted in [the From Figma to code module](/figma-to-code/what-figma-exports).
+
+**On this page**
+
+- [From the collection to CSS](#from-the-collection-to-css)
+- [DTCG has no modes](#dtcg-has-no-modes)
+- [One block per mode](#one-block-per-mode)
+- [The theme](#the-theme)
+- [The screen width](#the-screen-width)
+- [Key takeaways](#key-takeaways)
+
+## From the collection to CSS
+
+<Flow caption="The path of a collection's modes, from Figma to the DesignToken101 CSS.">
+  <FlowStep title="Collection with modes" meta="Semantic color: Light and Dark" />
+  <FlowStep title="One file per mode" meta="Light.tokens.json and Dark.tokens.json" />
+  <FlowStep title="A Resolver modifier" meta="theme: light and dark" />
+  <FlowStep title="One CSS block per mode" meta=':root and [data-theme="dark"]' />
+</Flow>
+
+1. **Collection with modes.** What you have created in this module.
+2. **One file per mode.** The Figma export gives one DTCG file per mode, with all the variables in the collection ([Export the modes](/modes/create-modes#export-the-modes)).
+3. **A Resolver modifier.** A file that says which files make up each mode and how they are combined.
+4. **One CSS block per mode.** The final CSS, with the same variables redefined in each mode.
+
+## DTCG has no modes
+
+A DTCG file gives each token one value. It doesn't have a column per mode, as Figma does. For alternative values, such as light and dark, there is a separate module, the **Resolver** ([Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)):
+
+- A **set** gathers token files that are always loaded ([Sets](https://www.designtokens.org/TR/2025.10/resolver/#sets)).
+- A **modifier** is an axis: it loads some files or others depending on the chosen **context**, and it can declare a default one ([Modifiers](https://www.designtokens.org/TR/2025.10/resolver/#modifiers)).
+- The **resolution order** says in which order they are combined; if a token appears twice, the last one wins ([Resolution order](https://www.designtokens.org/TR/2025.10/resolver/#resolution-order)).
+
+The equivalence with Figma is direct: **a collection with modes is a modifier, and each mode is a context**. Single-mode collections go in a set.
+
+| Figma | DesignToken101 Resolver |
+|---|---|
+| `Primitives` and `Semantic size` (one mode) | `base` set, always loaded |
+| `Semantic color` (Light, Dark) | `theme` modifier: `light` (default) and `dark` |
+| `Layout` (Desktop, Mobile) | `layout` modifier: `mobile` (default) and `desktop` |
+
+<InCode title="The DesignToken101 Resolver">
+
+```json filename="tokens/tokens101.resolver.json (abridged)"
+{
+  "version": "2025.10",
+  "sets": {
+    "base": {
+      "sources": [
+        { "$ref": "dtcg/primitives/Value.tokens.json" },
+        { "$ref": "dtcg/semantic-size/Value.tokens.json" },
+        { "$ref": "code-only.tokens.json" }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "default": "light",
+      "contexts": {
+        "light": [{ "$ref": "dtcg/semantic-color/Light.tokens.json" }],
+        "dark": [{ "$ref": "dtcg/semantic-color/Dark.tokens.json" }]
+      }
+    },
+    "layout": {
+      "default": "mobile",
+      "contexts": {
+        "mobile": [{ "$ref": "dtcg/layout/Mobile.tokens.json" }],
+        "desktop": [{ "$ref": "dtcg/layout/Desktop.tokens.json" }]
+      }
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/base" },
+    { "$ref": "#/modifiers/theme" },
+    { "$ref": "#/modifiers/layout" }
+  ]
+}
+```
+
+The files in `dtcg/` are Figma's after a normalization step, and `code-only.tokens.json` has the tokens that don't exist in Figma. You will see both in the From Figma to code module: [Completing the export](/figma-to-code/normalize-the-export) and [Code-only tokens](/figma-to-code/code-only-tokens).
+
+</InCode>
+
+## One block per mode
+
+In CSS, each mode is a **selector that redefines the same variables**. The variable name is the same in every mode; the value changes:
+
+```css filename="src/styles/tokens.css (abridged)"
+:root {
+  --t101-color-text-neutral-default: var(--t101-color-neutral-900);
+}
+
+[data-theme="dark"] {
+  --t101-color-text-neutral-default: var(--t101-color-neutral-50);
+}
+```
+
+A component uses `--t101-color-text-neutral-default` and knows nothing about the theme. It is the same idea as in Figma: the name you apply doesn't change with the mode. shadcn/ui does the same: it defines the variables in `:root` and defines them again, with other values, in a `.dark` selector ([shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)).
+
+**Each block carries all the tokens of its collection.** The DesignToken101 Dark block has the 33 tokens of `Semantic color`, including those with the same value in both modes, such as `color/background/overlay`. It is the rule of Figma modes taken to CSS ([Tokens that don't change](/modes/light-and-dark#tokens-that-dont-change)).
+
+<Callout variant="recommendation">
+
+In DesignToken101 we would rather repeat those few declarations than remove them. With all the tokens in each block, the CSS is an exact reflection of the Figma collection, and the automated check comes down to one condition: the Dark block has the same tokens as `Semantic color`. If a token ever changes in Dark, the configuration doesn't need to be touched.
+
+</Callout>
+
+## The theme
+
+The DesignToken101 website has a theme selector with three options: light, dark, and system. It is set to system by default.
+
+- **System** follows the operating system preference, with the `prefers-color-scheme` query. Its `light` value indicates a preference for the light theme **or no preference**; `dark`, a preference for the dark one ([MDN: prefers-color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme)).
+- **Light** and **dark** override the system preference. The selector indicates it with an attribute on `<html>`: `data-theme="dark"` or `data-theme="light"`.
+
+The references solve it the same way, with an attribute or a class on `<html>` and an option that follows the system: Atlassian, with the `data-color-mode` and `data-theme` attributes and the `auto` value ([Atlassian: Design tokens, Code](https://atlassian.design/components/tokens/code)); shadcn/ui, with the `dark` class and the `system` theme ([shadcn/ui: Dark mode, Next.js](https://ui.shadcn.com/docs/dark-mode/next)).
+
+Each theme block also declares the `color-scheme` property. With it, the browser adapts what doesn't come from tokens, such as scrollbars and default form controls ([MDN: color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme)).
+
+<InCode title="The theme selectors and the script that prevents the flash">
+
+The Dark block appears twice in `tokens.css`, with the same tokens:
+
+```css filename="src/styles/tokens.css (abridged)"
+:root {
+  color-scheme: light;
+  /* Light: all the tokens */
+}
+
+/* Dark, chosen in the selector */
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Dark: the 33 Semantic color tokens */
+}
+
+/* System: the operating system prefers dark and light hasn't been chosen */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    /* Dark: the 33 Semantic color tokens */
+  }
+}
+```
+
+The theme selector sets or removes `data-theme` on `<html>`. With "system" it removes it, and the `prefers-color-scheme` query is in charge.
+
+The choice is saved in the browser with `localStorage` ([MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)), with the key `t101-theme` and the value `light` or `dark`. "System" deletes it. So that the page isn't painted for an instant with the wrong theme before that key is read, a script in `<head>` reads it and sets `data-theme` before painting:
+
+```js filename="src/lib/theme.ts"
+try {
+  var t = localStorage.getItem('t101-theme');
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+} catch (e) {}
+```
+
+The `try` covers browsers that don't allow `localStorage`: in them, the choice applies to that page.
+
+</InCode>
+
+## The screen width
+
+In Figma, you choose the `Layout` mode on each frame. On the web the window width decides it, and the order is the opposite:
+
+- **Mobile is the default value**, in `:root`.
+- **Desktop applies from 64rem** (1024 px), with the `@media (width >= 64rem)` query.
+
+It is Tailwind CSS's *mobile-first* approach: styles without a prefix apply to all widths, and breakpoints add changes from a minimum width. 64rem is the `lg` breakpoint in Tailwind CSS v4 ([Tailwind CSS: Responsive design](https://tailwindcss.com/docs/responsive-design)).
+
+The 64rem cut is a token, `breakpoint/desktop`, an alias of the Tailwind CSS `lg` breakpoint ([Breakpoints](/figma-to-code/tailwind-theme#the-breakpoints)), but it **exists only in code**. Nothing in Figma uses it: the mode is chosen by hand, not by the frame width. That is why it isn't a Figma variable, and its source is the system specification.
+
+```css filename="src/styles/tokens.css (abridged)"
+:root {
+  --t101-font-size-heading-1: var(--t101-font-size-06); /* Mobile: 32 px */
+}
+
+@media (width >= 64rem) {
+  :root {
+    --t101-font-size-heading-1: var(--t101-font-size-07); /* Desktop: 40 px */
+  }
+}
+```
+
+<Callout variant="note">
+
+That is why Figma's default mode and the one in code don't match in `Layout`: in Figma it is Desktop (the first column) and in the Resolver, `mobile`. Figma's decides what you see in a frame with no mode; the one in code, which value the variables have before any query. They are different decisions.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- A collection with modes is a modifier of the DTCG Resolver, and each mode, a context.
+- In CSS, each mode is a block that redefines the same variables, with all the tokens of its collection.
+- The theme is chosen by the system or by the website's selector; the screen width, by a query from 64rem, a token that doesn't exist in Figma.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)
+- [MDN: prefers-color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-color-scheme)
+- [MDN: color-scheme](https://developer.mozilla.org/en-US/docs/Web/CSS/color-scheme)
+- [MDN: Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+- [Tailwind CSS: Responsive design](https://tailwindcss.com/docs/responsive-design)
+- [shadcn/ui: Theming](https://ui.shadcn.com/docs/theming)
+- [shadcn/ui: Dark mode, Next.js](https://ui.shadcn.com/docs/dark-mode/next)
+- [Atlassian: Design tokens, Code](https://atlassian.design/components/tokens/code)

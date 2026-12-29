@@ -1,0 +1,200 @@
+---
+title: Completing the export
+meta_title: "Normalize the Figma export to DTCG"
+description: "Why the Figma export can't be used as is and how it is completed: recovered aliases, the type deduced from the scope, units, and opacity. A step that stops rather than guess."
+nav_title: Completing the export
+lastReviewed: 2026-10-08
+---
+
+The Figma export is almost DTCG. It lacks the references of aliases across collections, the units, and some types. In this lesson you will see what DesignToken101 does with each token before generating the CSS, and why each change comes from a decision you made in Figma.
+
+**On this page**
+
+- [Why it isn't used as is](#why-it-isnt-used-as-is)
+- [Recover the aliases](#recover-the-aliases)
+- [The type comes from the scope](#the-type-comes-from-the-scope)
+- [The units](#the-units)
+- [Opacity in float32](#opacity-in-float32)
+- [Stop rather than guess](#stop-rather-than-guess)
+- [Key takeaways](#key-takeaways)
+
+## Why it isn't used as is
+
+You saw the four differences between the export and DTCG in [What Figma exports is almost DTCG](/start-here/figma-dtcg-tailwind#2-what-figma-exports-is-almost-dtcg): resolved aliases, sizes without a unit, the family as `string`, and the weight as `number`.
+
+What the source says: a tool can't fix them on its own. The Format Module forbids deducing a token's type from its value ([Format Module: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)). A `16` can be a size, a weight, or a number of columns, and the tool has no right to decide it.
+
+What we checked: with the export as is, Style Dictionary 5.5.5 and Terrazzo 2.7.1 write `--t101-space-100: 4`, without a unit, which isn't valid CSS, and write the resolved value of each alias instead of `var()` (October 2026).
+
+<Callout variant="recommendation">
+
+In DesignToken101, a step of our own prepares the export before the translation tool. We call it **normalization**: it reads `tokens/figma/`, writes strict DTCG to `tokens/dtcg/`, and doesn't touch the Figma files. If you export again, the step is repeated and `tokens/dtcg/` is generated again.
+
+</Callout>
+
+Each token goes through the changes it needs. They aren't steps in order: a size alias, for example, recovers its reference and changes type at once.
+
+## Recover the aliases
+
+The target of the alias is in `com.figma.aliasData`, with the name of the Figma variable. Normalization turns it into a DTCG reference: it changes each `/` to a dot and puts the result between curly braces ([Format Module: Aliases / References](https://www.designtokens.org/TR/2025.10/format/#aliases-references)).
+
+| In the export | After normalizing |
+|---|---|
+| `$value`: `#101A15`, and `targetVariableName`: `color/neutral/900` | `$value`: `"{color.neutral.900}"` |
+
+The resolved value disappears: the tool will calculate it by following the reference. That way, in CSS, the semantic token points to the primitive with `var()` and the alias layer stays alive.
+
+The conversion works because the Figma name and the token path in DTCG are the same name written in two ways ([One name in Figma, DTCG, and CSS](/naming/name-constraints#one-name-three-forms)). With your naming convention, the reference comes out on its own.
+
+An alias within the same collection already leaves Figma as a DTCG reference in `$value` ([What comes out of Figma](/figma-to-code/what-figma-exports#why-the-value-comes-resolved)). Normalization leaves it as it is and only gives it the type that corresponds to it. Without that check, a size alias would end up as `{ "value": "{space.100}", "unit": "px" }`, which isn't valid DTCG: we saw it in an earlier version of the script, which gave no error (October 2026).
+
+## The type comes from the scope
+
+A Figma number doesn't say what it is. Its scope does: it is the list of properties the variable can be applied to, a design decision you made when you created it ([What the scope is for](/primitives/primitives-collection#what-the-scope-is-for)). Normalization uses that decision to choose the DTCG type:
+
+| Scope in the export | Property in Figma | DTCG type |
+|---|---|---|
+| `GAP` | Auto layout gap and padding | `dimension` |
+| `CORNER_RADIUS` | Radius | `dimension` |
+| `STROKE_FLOAT` | Stroke width | `dimension` |
+| `FONT_SIZE` | Font size | `dimension` |
+| `WIDTH_HEIGHT` | Width and height | `dimension` |
+| `FONT_STYLE` (on a number variable) | Font weight | `fontWeight` |
+| `FONT_FAMILY` (with `$type` `string`) | Font family | `fontFamily` |
+
+Colors already come out as `color`, a DTCG type, and don't change.
+
+Two details of this table:
+
+- **The export doesn't write the weight scope with its name.** In Figma, the DesignToken101 weights have the font weight scope, which the plugin API calls `FONT_WEIGHT` ([Plugin API: VariableScope](https://developers.figma.com/docs/plugins/api/VariableScope/)). The export writes it as `FONT_STYLE`, the name the API reserves for the style of string variables (checked with the plugin API and this website's export, October 2026). That is why normalization looks for `FONT_STYLE` on a `number` variable. Something similar happens with borders: `STROKE_COLOR` in Figma, `STROKE` in the export. Colors don't change type, so that name doesn't affect normalization.
+- **The weight is a `number` in Figma** because we created it as a Number variable, not as a String one ([Typography](/primitives/typography)). In DTCG, `fontWeight` accepts numbers from 1 to 1000 ([Format Module: Font weight](https://www.designtokens.org/TR/2025.10/format/#font-weight)): the value doesn't change; the type does.
+
+<Callout variant="warning">
+
+A number variable without a scope, or with the all properties scope (`ALL_SCOPES`), isn't normalized until you decide its type: there is no decision to deduce it from. The scopes you set in modules 2 to 5 organize Figma's pickers and also decide the type in code.
+
+</Callout>
+
+## The units
+
+Figma stores sizes in pixels and exports them without a unit: `"$value": 16`. Figma's import accepts `dimension` only in `px` ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)), so normalization writes `px`:
+
+```json
+"$value": { "value": 16, "unit": "px" }
+```
+
+DTCG accepts two units for `dimension`, `px` and `rem` ([Format Module: Dimension](https://www.designtokens.org/TR/2025.10/format/#dimension)). The change to `rem` isn't done here: it is a CSS decision, and you will see it in [CSS variables](/figma-to-code/css-variables#the-values).
+
+## Opacity in float32
+
+The two DesignToken101 backgrounds with transparency show a detail of the export ([When a semantic token is not an alias](/relations/direct-values)). Figma writes opacity as a 32-bit floating point number (float32). 50% is exact in that format; 90% isn't:
+
+| Typed in Figma | In the export |
+|---|---|
+| 50% | `"alpha": 0.5` |
+| 90% | `"alpha": 0.8999999761581421` |
+
+`0.8999999761581421` is the float32 closest to `0.9`. It is what `Math.fround(0.9)` returns in JavaScript, the method that gives the float32 representation of a number ([MDN: Math.fround](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/fround)).
+
+The difference looks negligible, but it falls right on a rounding point. In a hexadecimal color, opacity is a number from 0 to 255:
+
+- 0.9 × 255 = 229.5, which rounds to 230: `e6`.
+- 0.8999999761581421 × 255 = 229.49999…, which rounds to 229: `e5`, 89.8%.
+
+Without correction, the header background in Dark would come out as `#050c09e5` instead of `#050c09e6`. The Light one, at 96%, doesn't have the problem: 0.96 × 255 = 244.8, far from the midpoint, and it gives `f5` with or without float32.
+
+<Callout variant="recommendation">
+
+Normalization replaces the `alpha` with the shortest decimal that gives the same float32: `0.9`. It isn't an approximation, it is the value that was typed in Figma. If the `alpha` isn't a float32, it leaves it as is. That way the CSS matches what the system specification says.
+
+</Callout>
+
+## Stop rather than guess
+
+If normalization finds a token without a decided type, **it writes nothing** and reports all the cases at once, with how many tokens each one has. A token has no decided type if its scope isn't in the script's map, if it has no scope or has `ALL_SCOPES`, or if it has two scopes that would give different types. It does the same with a reference whose target isn't in the files. It doesn't choose a type on its own: it is the Format Module rule applied to the script itself.
+
+We checked it on 2026-10-08 with Node.js 22.22.0, on a copy of the export: we added a Number variable with the `ALL_SCOPES` scope and the script stopped with this message:
+
+```txt
+Nothing has been written to tokens/dtcg/.
+
+Tokens without a decided DTCG type:
+- number with ALL_SCOPES: 1 token (size.test)
+
+Decide the type of each one and add it to SCOPE_TYPES, at the top of this file. For example:
+  number: { 'ALL_SCOPES': 'dimension' | 'number' | 'fontWeight' | 'exclude' }
+```
+
+The decision is yours and stays written in the script itself, in the `SCOPE_TYPES` map. `exclude` leaves the token out of the output. With this same rule we detected, while preparing the first export (2026-10-03), that the export writes the weight scope as `FONT_STYLE`.
+
+If you don't want to install anything, [Normalize the export](/tools/normalize-export) does the same in your browser, with this script, and asks you for the type of the scopes it doesn't know.
+
+<InCode title="The normalization script">
+
+The script is in the repository, at `tools/figma-to-dtcg.mjs` ([ocarballido/design-tokens-101](https://github.com/ocarballido/design-tokens-101/blob/main/tools/figma-to-dtcg.mjs)). It needs no dependencies, Node.js is enough. At the top is the map that decides the type for each scope; if your system uses others, you add them there:
+
+```js filename="tools/figma-to-dtcg.mjs (abridged)"
+export const SCOPE_TYPES = {
+  number: {
+    FONT_STYLE: 'fontWeight',
+    GAP: 'dimension',
+    CORNER_RADIUS: 'dimension',
+    STROKE_FLOAT: 'dimension',
+    FONT_SIZE: 'dimension',
+    WIDTH_HEIGHT: 'dimension',
+  },
+  string: {
+    FONT_FAMILY: 'fontFamily',
+  },
+  boolean: {},
+};
+
+// The type decided for these scopes, or null if there is no decision.
+export function typeFor(type, scopes, map = SCOPE_TYPES) {
+  const byScope = map[type] ?? {};
+  const key = scopeKey(scopes); // 'GAP', 'FONT_STYLE+GAP' or '(no scopes)'
+  if (key in byScope) return byScope[key];
+  const types = [...new Set(scopes.map((scope) => byScope[scope]).filter(Boolean))];
+  return types.length === 1 && !scopes.includes('ALL_SCOPES') ? types[0] : null;
+}
+```
+
+With the type decided, each token gets the changes from this lesson: the unit on `dimension` (unless it is already a reference), the opacity with the decimal typed in Figma, and the DTCG reference instead of the resolved value.
+
+In addition, the script removes the `$extensions` at the root of each file (the mode name) and keeps that of each token. The Format Module asks tools to preserve the extensions they don't know ([Format Module: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)).
+
+To run it, from the project root (`--lang en` gives the messages in English; without it, the script in the repository writes them in Spanish):
+
+```bash
+node tools/figma-to-dtcg.mjs --lang en
+```
+
+With the DesignToken101 export it writes 6 files and this summary (checked on 2026-10-08 with Node.js 22.22.0; the project uses Node.js 24):
+
+```txt
+tokens/dtcg: 6 files · 82 alias · 56 dimension · 4 fontWeight · 2 fontFamily · 123 color · 2 alpha float32
+```
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- The export isn't used as is: a tool can't deduce the type from the value, and without preparation it gives invalid CSS and loses the aliases.
+- Normalization recovers the references, deduces the type from the scope, adds the unit, and restores the opacity to the typed value.
+- Faced with a case it doesn't know, the step stops: no scope, no type.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)
+- [Design Tokens Format Module 2025.10: Aliases / References](https://www.designtokens.org/TR/2025.10/format/#aliases-references)
+- [Design Tokens Format Module 2025.10: Dimension](https://www.designtokens.org/TR/2025.10/format/#dimension)
+- [Design Tokens Format Module 2025.10: Font weight](https://www.designtokens.org/TR/2025.10/format/#font-weight)
+- [Design Tokens Format Module 2025.10: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma Plugin API: VariableScope](https://developers.figma.com/docs/plugins/api/VariableScope/)
+- [MDN: Math.fround()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/fround)
+- [DesignToken101 repository: tools/figma-to-dtcg.mjs](https://github.com/ocarballido/design-tokens-101/blob/main/tools/figma-to-dtcg.mjs)

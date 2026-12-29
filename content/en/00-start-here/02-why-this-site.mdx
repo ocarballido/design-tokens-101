@@ -1,0 +1,59 @@
+---
+title: Why this website exists
+meta_title: "Why a design tokens course"
+description: DesignToken101 comes from the need to learn how to work with design tokens from start to finish, with Figma, DTCG, and Tailwind CSS.
+nav_title: Why it exists
+lastReviewed: 2026-10-09
+---
+
+There is a lot of information about design tokens, but it is spread across the Figma documentation, a technical specification, the conversion tools, and each company's design system. DesignToken101 brings that journey together in one place and in order.
+
+**On this page**
+
+- [The problem tokens solve](#the-problem-tokens-solve)
+- [The problem of learning them](#the-problem-of-learning-them)
+- [Why Figma, DTCG, and Tailwind CSS](#why-figma-dtcg-and-tailwind-css)
+- [Key takeaways](#key-takeaways)
+
+## The problem tokens solve
+
+Without tokens, a single value, such as the brand green, is repeated by hand in dozens of places in Figma and in the code. Changing it means finding and replacing in two worlds, variants appear by mistake (`#33CC99` versus `#33CC9A`), and the hard-coded value doesn't say what it is for.
+
+A token is a **named design decision**. The DTCG specification describes tokens as a platform-independent way to express design decisions, so that they can be shared across disciplines, tools, and technologies and establish a common vocabulary ([DTCG Format Module 2025.10: Introduction](https://www.designtokens.org/TR/2025.10/format/#introduction)).
+
+## The problem of learning them
+
+Understanding what a token is takes little time. The hard part is everything that comes after:
+
+- **Planning** which values exist and how they are organized into layers.
+- **Naming** the tokens so that they make sense in Figma and in the code.
+- **Creating them** in Figma with variables, collections, and modes.
+- **Implementing them**: getting them out of Figma and turning them into something the code can use.
+
+The DTCG specification itself points to the underlying problem: many tools let you export tokens, but each one does it its own way, so teams end up writing and maintaining their own "glue" code to connect them ([DTCG Format Module 2025.10: Introduction](https://www.designtokens.org/TR/2025.10/format/#introduction)).
+
+DesignToken101 comes from the need to learn that whole journey, from the idea to the implementation, with a methodology you can follow and check.
+
+## Why Figma, DTCG, and Tailwind CSS
+
+- **Figma**, because it is where the design happens. Its variables, collections, and modes are the native tool for creating tokens ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+- **DTCG**, because it is the common format for moving tokens between tools. Figma imports and exports variables in this format (same source).
+- **Tailwind CSS**, as one possible destination in code. Version 4 is configured in CSS with theme variables ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)), which fits well with tokens exported as CSS variables.
+
+Tailwind CSS is optional. The part that goes from Figma to CSS variables works without it. We explain it in [How Figma, DTCG, and Tailwind fit together](/start-here/figma-dtcg-tailwind).
+
+<Takeaways>
+
+## Key takeaways
+
+- A token is a named design decision, shared by Figma and the code.
+- The hard part is not understanding what a token is, but planning, naming, creating, and implementing tokens.
+- Figma creates the tokens, DTCG moves them between tools, and Tailwind CSS is an optional destination in code.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10 (W3C DTCG)](https://www.designtokens.org/TR/2025.10/format/)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)

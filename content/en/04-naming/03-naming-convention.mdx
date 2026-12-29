@@ -1,0 +1,161 @@
+---
+title: The DesignToken101 convention
+meta_title: "A naming convention for tokens"
+description: The order of levels, the rules, and the vocabulary DesignToken101 uses to name its tokens, why palettes are named after their hue, how sizes are named, and how a component token would be named.
+nav_title: The convention
+lastReviewed: 2026-10-04
+---
+
+A naming convention is a short document: an order of levels, some rules, and a list of the words allowed at each level. In this lesson you will see the complete DesignToken101 one, with the reason for each rule. It is the one you will follow, or adapt, in the module exercise.
+
+**On this page**
+
+- [The order of the levels](#the-order-of-the-levels)
+- [The rules](#the-rules)
+- [The vocabulary](#the-vocabulary)
+- [Palettes are named after their hue](#palettes-are-named-after-their-hue)
+- [Semantic size tokens](#semantic-size-tokens)
+- [Component tokens](#component-tokens)
+- [How it looks in the file](#how-it-looks-in-the-file)
+- [Key takeaways](#key-takeaways)
+
+## The order of the levels
+
+The DesignToken101 semantic color tokens always follow this order (size tokens have their own, which you will see [further down](#semantic-size-tokens)):
+
+**category / property / role / emphasis / state**
+
+| Token | Category | Property | Role | Emphasis | State |
+|---|---|---|---|---|---|
+| `color/background/neutral/default` | color | background | neutral | default | None |
+| `color/text/neutral/subtle` | color | text | neutral | subtle | None |
+| `color/background/accent/strong/hover` | color | background | accent | strong | hover |
+| `color/text/on-accent` | color | text | on-accent | None | None |
+| `color/border/focus` | color | border | focus | None | None |
+
+The order never changes. A level can be missing (rule 3), but the ones that are there always appear in the same place. That way, whoever sees `…/strong/hover` knows that `strong` is the emphasis and `hover` the state, without having to guess.
+
+## The rules
+
+The system specification has seven rules. Five are about the form of the name; the other two have their own lesson or you have already seen them.
+
+1. **Lowercase and whole words, separated by hyphens within each level** (`on-accent`, `max-width`). No abbreviations: `background`, not `bg`. Figma's course advises this because an abbreviation can be read in several ways ([Figma: Update 1](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)). No values or themes in the name, except for font weights (`font-weight/600`).
+2. **`/` separates the levels in Figma.** When exporting, each `/` is a DTCG group; in CSS, a hyphen. You will see this in [One name in Figma, DTCG, and CSS](/naming/name-constraints).
+3. **Fixed order, no filler levels.** A level that adds no information isn't written ([Anatomy of a name](/naming/anatomy-of-a-name#the-levels-you-need-and-no-more)).
+4. **Explicit leaf.** If a name would be both a token and a group, the token takes `/default`. It has its own lesson: [States in the name](/naming/states-in-names).
+5. **Primitives: category / palette / step**, with palettes named after their hue, never after their role. You come back to this [further down](#palettes-are-named-after-their-hue).
+6. **Semantic tokens are aliases**, with two hops at most. You saw this in module 3, with its exceptions ([When a semantic token is not an alias](/relations/direct-values)).
+7. **`on-` pairs** for text on a strong color background, with their contrast checked ([The on pairs](/naming/naming-schools#the-on-pairs)).
+
+## The vocabulary
+
+Each level accepts a closed list of words. If a word isn't on the list, it isn't used until it is added to the convention.
+
+| Level | Words | Notes |
+|---|---|---|
+| Category | `color`, `space`, `radius`, `border-width`, `font-family`, `font-size`, `font-weight`, `line-height`, `size` | `size` is for layout measurements. Code-only tokens add `duration`, `easing`, `blur`, `breakpoint`, and `opacity` |
+| Property (color) | `background`, `text`, `border` | No `icon`: icons use the text tokens |
+| Role | `neutral`, `accent`, `info`, `success`, `warning`, `danger` | `danger`, not `error` |
+| Role that doesn't depend on a role color | `focus`, `overlay` | The focus ring and the layer over the content are the same across the interface |
+| Pair on a role | `on-accent` | It takes the place of the role (rule 7) |
+| Emphasis | `default`, `subtle`, `strong`, `translucent` | `subtle`, less emphasis; `strong`, more; `translucent`, a background with transparency |
+| State | `default`, `hover`, `active` | `disabled` would be added as a role, not as a state |
+| Element (size) | `control`, `group`, `container`, `content`, `sidebar` | You will see this [further down](#semantic-size-tokens) |
+| Dimension (size) | `max-width`, `width` | The name of the CSS property they apply to |
+
+Four of those choices deserve an explanation:
+
+- **`danger`, not `error`.** It is the word Figma's SDS uses (`--sds-color-text-danger-default`, [SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)), and the one Atlassian uses when talking about the button for a dangerous action ([Atlassian: Design tokens](https://atlassian.design/foundations/tokens/design-tokens)).
+- **`focus` and `overlay` in the place of the role.** The focus ring and the layer that darkens the page behind the mobile panel don't change with the role: they are the same across the interface. That is why they don't have a role color in front of them, but take its place. It is the same criterion `disabled` would follow (you will see this in [States in the name](/naming/states-in-names#where-the-state-goes)). Atlassian puts its focus token in the same position, right after the property: `color.border.focused` ([Atlassian: Design tokens, full list](https://atlassian.design/components/tokens/all-tokens)).
+- **No `icon` property.** Atlassian does have one (`color.icon.success`). DesignToken101 ruled it out: on this website, icons use the text token of their context. Text tokens have the shape scope so that they can color icons ([One scope per property](/relations/semantic-collections#one-scope-per-property)). If they ever need to be separated, `icon` is added without breaking anything.
+- **`active` means "pressed".** It is the state while a control is being pressed, like the CSS `:active` pseudo-class ([MDN: :active](https://developer.mozilla.org/en-US/docs/Web/CSS/:active)). That is why the variant that marks the current section of the sidebar is called `current` and not `active`: with `active`, the same name would mean two things.
+
+<Callout variant="recommendation">
+
+Use the vocabulary outside tokens too: in the names of component properties, in variants, and in documentation. In DesignToken101, the sidebar variant was called `current` precisely because `active` already had an owner in the tokens.
+
+</Callout>
+
+## Palettes are named after their hue
+
+In module 2 you saw that primitive palettes are named after their hue (`emerald`, `red`, `amber`, `blue`) or their nature (`neutral`), never after their role ([The name says what the value is](/primitives/what-is-a-primitive#the-name-says-what-the-value-is)). With the complete convention you can see why that rule matters: **the role already has its place, and it is the semantic name**.
+
+| Semantic token (says the role) | Primitive in Light (says the value) |
+|---|---|
+| `color/text/accent/default` | `color/emerald/700` |
+| `color/text/success/default` | `color/emerald/700` |
+| `color/text/danger/default` | `color/red/700` |
+
+If the accent palette were called `brand`, the success token would point to `brand/700`. The name would say that success is "brand", which isn't what it means. With hue names, each layer says one thing: the primitive, which color it is; the semantic token, what it is used for.
+
+## Semantic size tokens
+
+The tokens in the `Semantic size` collection have no property, role, or emphasis: they always apply to the same property and have no color variants. They follow another order, **category / element / dimension**, with the levels needed:
+
+| Token | Category | Element | Dimension | Value |
+|---|---|---|---|---|
+| `radius/control` | radius | control | None | 8 px |
+| `radius/group` | radius | group | None | 12 px |
+| `radius/container` | radius | container | None | 16 px |
+| `size/content/max-width` | size | content | max-width | 960 px |
+| `size/sidebar/width` | size | sidebar | width | 304 px |
+
+The element says what it applies to: a control, a group of controls, or a container, for radius; an area of the page, for layout measurements. The dimension uses the name of the CSS property it applies to. Radius doesn't need one: it is always the corner radius.
+
+The `size` category groups the layout measurements that are neither spacing nor radius.
+
+`size/sidebar/width` is a good example of how a token appears: the sidebar was drawn in Figma at 305 px without a variable, and the gap showed up when it was taken to code. A value was decided, 304 px, and the token was created with a name that fit the category that already existed.
+
+## Component tokens
+
+DesignToken101 has no component tokens ([The component layer](/relations/component-tokens)). Even so, it is worth deciding how they would be named, so that the first one doesn't invent its own pattern.
+
+Figma's course proposes this order: component, type, property, and state. Its example is `button-primary-background-default` ([Figma: Update 1](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)).
+
+<Callout variant="recommendation">
+
+In DesignToken101, a component token would be named **component / variant / property / state**, with the levels needed and the state explicit if there is one: `button/primary/background/default`, `link/text`. It is the format from Figma's course with `/` instead of hyphens, so a component's tokens stay in the same group. It is a provisional decision: it will be reviewed when a component needs the first one.
+
+</Callout>
+
+A component token always points to a semantic token, never to a primitive ([The component layer](/relations/component-tokens#how-it-would-be-added)).
+
+## How it looks in the file
+
+Since each level is a group, the order of the levels is the order of the groups. This is the structure of the `Semantic color` collection in the file Figma exports (`tokens/figma/semantic-color/Light.tokens.json`), with the tokens of each group in parentheses:
+
+```txt
+color
+├── background   (overlay)
+│   ├── neutral  (default, subtle, strong, hover, active, translucent)
+│   ├── accent   (subtle)
+│   │   └── strong  (default, hover, active)
+│   └── info, success, warning, danger  (subtle)
+├── text         (on-accent)
+│   ├── neutral  (default, subtle)
+│   ├── accent   (default, hover)
+│   └── info, success, warning, danger  (default)
+└── border       (focus)
+    ├── neutral  (default, strong)
+    ├── accent   (default, strong)
+    └── info, success, warning, danger  (default)
+```
+
+All backgrounds sit under `background`; all texts, under `text`. The order of the name also orders the file.
+
+<Takeaways>
+
+## Key takeaways
+
+- Semantic color tokens follow category / property / role / emphasis / state; size tokens, category / element / dimension.
+- Each level has a closed list of words, and the role lives in the semantic token, never in a palette name.
+- If there are ever component tokens, they will be named component / variant / property / state.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- [Atlassian Design System: Design tokens](https://atlassian.design/foundations/tokens/design-tokens) and its [full list of tokens](https://atlassian.design/components/tokens/all-tokens)
+- [MDN: :active](https://developer.mozilla.org/en-US/docs/Web/CSS/:active)

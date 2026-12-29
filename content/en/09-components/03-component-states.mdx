@@ -1,0 +1,107 @@
+---
+title: States
+meta_title: "Component states with tokens"
+description: "Why an interaction state is a variant in Figma and a pseudo-class in CSS, how active and current differ, where ARIA attributes come in, and why DesignToken101 uses one token per state instead of an opacity."
+nav_title: States
+lastReviewed: 2026-10-06
+---
+
+A button changes when you hover over it, when you press it, and when it receives focus. In Figma, each of those states is drawn. In code it isn't programmed: the browser decides it. In this lesson you will see that difference, the one between `active` and `current`, and why DesignToken101 gives each state its own token.
+
+**On this page**
+
+- [Two kinds of state](#two-kinds-of-state)
+- [In Figma, a variant](#in-figma-a-variant)
+- [In code, the browser](#in-code-the-browser)
+- [Active is not current](#active-is-not-current)
+- [States that ARIA announces](#states-that-aria-announces)
+- [One token per state](#one-token-per-state)
+- [Key takeaways](#key-takeaways)
+
+## Two kinds of state
+
+A component can change for two different reasons:
+
+- **Because of interaction**: the pointer over it (`hover`), the control pressed (`active`), or keyboard focus (`focus`). It lasts as long as the gesture.
+- **Because of its situation**: it is the current page (`current`) or an open section (`open`). It lasts until something changes on the page.
+
+The difference matters because each kind of state is solved in its own way in code.
+
+## In Figma, a variant
+
+In Figma, both are drawn the same way: with a variant property, which according to its help is for the variations of a component, such as its states, sizes, or colors ([Figma: Explore component properties](https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties)). DesignToken101's `Button` has three variant properties, `variant`, `showIcon`, and `state`, and therefore sixteen drawings: two variants, with and without an icon, by four states. `showIcon` is a variant and not a boolean because the icon doesn't just appear: it changes the button's padding (in code, `ps-400 pe-300` instead of `px-400`). It is the "boolean that changes the appearance" row of [The same name on both sides](/components/components-and-tokens#the-same-name-on-both-sides).
+
+Each drawing applies the tokens of its column in the [anatomy table](/components/anatomy-table#the-button-table). That way you review the `hover` or the focus of a control in Figma without coding it.
+
+## In code, the browser
+
+In code, an interaction state **isn't a prop**. Nobody tells the button "you are in hover now": the browser knows and applies the styles of the corresponding pseudo-class (`:hover`, `:active`, `:focus-visible`). That is why, in DesignToken101, `state` is a property that exists only in Figma.
+
+In Tailwind CSS, each class can be applied with a condition by adding a variant at the start of its name ([Tailwind CSS: Hover, focus, and other states](https://tailwindcss.com/docs/hover-focus-and-other-states)). With the classes that come from your tokens, a state in the table travels this path:
+
+<Flow caption="The hover state of the primary Button, from Figma to the browser.">
+  <FlowStep title="state=hover" meta="Component variant in Figma" />
+  <FlowStep title="background/accent/strong/hover" meta="Token from the anatomy table" />
+  <FlowStep title="hover:bg-accent-strong-hover" meta="Tailwind CSS class" />
+  <FlowStep title=":hover" meta="The browser applies it" />
+</Flow>
+
+Focus has a particularity: in DesignToken101 it doesn't use a color class, but the two-token ring you saw in [Focus](/accessibility/focus#the-designtoken101-ring), with `:focus-visible`.
+
+<InCode title="The Button states in code">
+
+Each variant of the `Button` gathers the classes of its states in one string:
+
+```tsx filename="src/components/Button.tsx (excerpt)"
+const VARIANTS = {
+  primary:
+    'border-(length:--t101-border-width-100) border-transparent bg-accent-strong-default text-on-accent hover:bg-accent-strong-hover active:bg-accent-strong-active',
+  secondary:
+    'border-(length:--t101-border-width-100) border-neutral-strong text-neutral-default hover:bg-neutral-hover active:bg-neutral-active',
+};
+```
+
+There is no class with `focus:`: the ring comes from the `focus-ring` utility, common to all controls. And there is no class for `default`: it is what applies when no condition is met.
+
+</InCode>
+
+## Active is not current
+
+The two words seem synonyms, and in many systems they get mixed up. Not in DesignToken101:
+
+- **`active` is "pressed"**, always. It is an interaction state: a Figma variant and the `:active` pseudo-class in CSS. Only controls that perform an action have it. Links don't: pressing them navigates and the state never gets to be seen.
+- **`current` is "the current one"**: the lesson you are on, the chosen option. It is a situation, so it is a real prop on both sides, and it is announced with `aria-current`.
+
+The current lesson in the sidebar is marked with `current`, not with `active`, because `active` already had a meaning in the system: it is the name of the tokens of the pressed state (`background/neutral/active`). It is the state vocabulary you saw in [States in the name](/naming/states-in-names#state-vocabulary-outside-tokens) applied to components.
+
+## States that ARIA announces
+
+Some situation states have an ARIA attribute that announces them to a screen reader. A section that opens and closes has `aria-expanded`; the current page, `aria-current`. In code, that attribute is the source of the style: Tailwind CSS has variants for the most common ARIA attributes, and `aria-expanded:` applies when the attribute is `true` ([Tailwind CSS: Hover, focus, and other states](https://tailwindcss.com/docs/hover-focus-and-other-states)).
+
+In Figma, the same state is a variant with another name: the sections of DesignToken101's sidebar have an `open` property that in code translates into `aria-expanded`. You will see it in [Component accessibility](/components/component-accessibility#states-that-are-announced).
+
+## One token per state
+
+Not all systems give each state a token. The `Button` from shadcn/ui, a collection of React components with Tailwind CSS, changes the background on hover with an opacity on the same token: `bg-primary hover:bg-primary/90` ([shadcn/ui: button.tsx](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/button.tsx)). It is a valid way of doing it and it saves tokens.
+
+<Callout variant="recommendation">
+
+DesignToken101 uses one token for each state (`…/hover`, `…/active`). With an opacity, the color you see depends on what is underneath the button, so its contrast isn't in your table of pairs: it changes with each background. With a token, the color is fixed in each mode and its contrast is calculated once. If you prefer opacity, check the pair with the least favorable background, as in [Backgrounds with transparency](/accessibility/text-contrast#backgrounds-with-transparency).
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- An interaction state is a variant in Figma and a pseudo-class in code, not a prop.
+- `active` means pressed and `current` means the current one: the browser decides the former, the latter is a prop announced with `aria-current`.
+- One token per state has a fixed and checked contrast; an opacity depends on the background underneath.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Explore component properties](https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties)
+- [Tailwind CSS: Hover, focus, and other states](https://tailwindcss.com/docs/hover-focus-and-other-states)
+- [shadcn/ui: button.tsx](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/button.tsx)

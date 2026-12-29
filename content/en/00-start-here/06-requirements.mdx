@@ -1,0 +1,83 @@
+---
+title: Requirements
+meta_title: "Requirements for the design tokens course"
+description: What you need to follow DesignToken101 in Figma and, if you want to follow the code track, on your computer.
+nav_title: Requirements
+lastReviewed: 2026-10-07
+---
+
+The course is made for Figma Professional, or for another plan that allows variable modes. For the code track, you also need a web development environment. Go through this page before you start so that you don't get stuck halfway through the course.
+
+**On this page**
+
+- [Figma](#figma)
+- [Code track](#code-track)
+- [Background knowledge](#background-knowledge)
+- [Key takeaways](#key-takeaways)
+
+## Figma
+
+| What you need | Why | Source |
+|---|---|---|
+| **Professional** plan, or Education, Organization, or Enterprise | Figma lets you create and use variable modes (for example, Light and Dark) on these plans. The number of modes per collection depends on the plan. | [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables) |
+| Edit access to the file | To create variables, collections, and modes | Not applicable |
+
+<Callout variant="warning">
+
+The course assumes that your plan allows variable modes, and it doesn't offer alternatives for other plans. The Starter plan is not on the list of plans with modes in the Figma help center.
+
+</Callout>
+
+<Callout variant="note">
+
+Reading variables through the Figma REST API requires an Enterprise plan, according to the README of [Figma's Simple Design System](https://github.com/figma/sds). We don't use it in the course: we export the variables from the Figma interface in DTCG format.
+
+</Callout>
+
+This website's token system is also in a Figma file you can duplicate. It will be useful at the end of the course, to compare your system with it: you can find it in [Figma files](/resources/figma-files).
+
+## Code track
+
+If you want to follow the **In code** blocks, you need:
+
+- A code editor, for example VS Code.
+- Node.js installed. Each tool sets its own minimum version; check it in the tool's installation documentation.
+- Basic knowledge of the terminal, to install packages.
+
+The course project uses Next.js (App Router), TypeScript, and Tailwind CSS v4. You don't need to know them to understand the tokens, but you do to reproduce the complete project.
+
+These are the versions we used to build and test this website in October 2026:
+
+| Tool | Version |
+|---|---|
+| Next.js | 16.3 |
+| Tailwind CSS | 4.3 |
+| Terrazzo (`@terrazzo/cli` and `@terrazzo/plugin-css`) | 2.7.1 |
+| Node.js | 24 |
+
+<Callout variant="note">
+
+We haven't tested the course with other versions. If something doesn't match, check the tool's documentation.
+
+</Callout>
+
+## Background knowledge
+
+- **Essential:** basic use of Figma (frames, components, styles).
+- **Useful:** having applied a color style or a text style in Figma at some point.
+- **Optional:** basic CSS, for the In code blocks.
+
+<Takeaways>
+
+## Key takeaways
+
+- The course is made for Figma Professional, or for another plan that allows variable modes.
+- The code track is optional and calls for an editor, Node.js, and some use of the terminal.
+- The essential part is being comfortable with Figma: frames, components, and styles.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma: Simple Design System (repository)](https://github.com/figma/sds)

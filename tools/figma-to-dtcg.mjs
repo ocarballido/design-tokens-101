@@ -1,22 +1,25 @@
-// Convierte la exportación de Figma (tokens/figma/, C10) en DTCG 2025.10 estricto (tokens/dtcg/).
-// Motivo y pruebas: proyecto/paso-7-tokens.md §1 y §3 (V06) y proyecto/investigacion-herramientas.md §6 (T21, T22).
-// La herramienta "Normalizar la exportación" de la web usa este mismo archivo (función normalize).
+// Converts the Figma export (tokens/figma/, C10) into strict DTCG 2025.10 (tokens/dtcg/).
+// Reasons and tests: proyecto/paso-7-tokens.md §1 and §3 (V06) and proyecto/investigacion-herramientas.md §6 (T21, T22).
+// The "Normalize the export" tool on the website uses this same file (the normalize function).
 //
-// Lo que Figma exporta y lo que hace este script:
-//   1. Alias a otra colección: valor resuelto, con la referencia solo en $extensions["com.figma.aliasData"]
-//      → referencia DTCG: "color/neutral/950" → "{color.neutral.950}". Un alias dentro de la misma
-//      colección ya sale como referencia DTCG en $value ("{space.100}") y se deja como está.
-//   2. El tipo DTCG sale del scope de Figma (una decisión de diseño, S22), nunca del valor: el Format
-//      Module prohíbe adivinarlo. Qué scope da qué tipo lo dice SCOPE_TYPES, justo debajo.
-//   3. `dimension` lleva unidad: 16 → { "value": 16, "unit": "px" }.
-//   4. Quita $extensions de la raíz (com.figma.modeName): el modo se sabe por el nombre del archivo.
-//   5. Opacidad (alpha) en float32: Figma exporta 90 % como 0.8999999761581421, que en hex da e5
-//      (89,8 %). Se sustituye por el decimal más corto con el mismo float32 (0.9 → e6): es el valor
-//      escrito en Figma, no una aproximación (V31). Si el alpha no es un float32, se deja igual.
-// Si un token no tiene un tipo decidido en SCOPE_TYPES, o una referencia no tiene destino, el script
-// lo dice todo de una vez y no escribe nada.
+// What Figma exports and what this script does:
+//   1. Alias to another collection: resolved value, with the reference only in $extensions["com.figma.aliasData"]
+//      → DTCG reference: "color/neutral/950" → "{color.neutral.950}". An alias within the same
+//      collection already comes out as a DTCG reference in $value ("{space.100}") and is left as is.
+//   2. The DTCG type comes from the Figma scope (a design decision, S22), never from the value: the Format
+//      Module forbids guessing it. SCOPE_TYPES, right below, says which scope gives which type.
+//   3. `dimension` has a unit: 16 → { "value": 16, "unit": "px" }.
+//   4. It removes the root $extensions (com.figma.modeName): the file name already tells the mode.
+//   5. Opacity (alpha) in float32: Figma exports 90% as 0.8999999761581421, which in hex gives e5
+//      (89.8%). It is replaced with the shortest decimal with the same float32 (0.9 → e6): it is the value
+//      typed in Figma, not an approximation (V31). If the alpha isn't a float32, it is left as is.
+// If a token has no type decided in SCOPE_TYPES, or a reference has no target, the script
+// reports everything at once and writes nothing.
 //
-// Uso: node tools/figma-to-dtcg.mjs (o npm run tokens)
+// Usage: node tools/figma-to-dtcg.mjs (or npm run tokens). Messages in Spanish or English: --lang es, --lang en.
+
+// Language of the messages when --lang isn't given. The website writes the language of the page here (V76).
+export const LANG = 'es';
 
 // <scope-types>
 // Para cada tipo de Figma, qué scope (tal como lo escribe la exportación) da qué tipo DTCG.
@@ -39,19 +42,52 @@ export const SCOPE_TYPES = {
 };
 // </scope-types>
 
-// Tipos DTCG que se pueden elegir para cada tipo de Figma (investigacion-herramientas.md §6.3).
+// DTCG types that can be chosen for each Figma type (investigacion-herramientas.md §6.3).
 export const TYPE_OPTIONS = {
   number: ['dimension', 'number', 'fontWeight', 'exclude'],
   string: ['fontFamily', 'exclude'],
   boolean: ['number', 'exclude'],
 };
 
-const NO_SCOPES = '(sin scopes)';
+// The key of a token without scopes, in each language. SCOPE_TYPES accepts both.
+const NO_SCOPES = { es: '(sin scopes)', en: '(no scopes)' };
 
-// Una referencia DTCG: el valor entero entre llaves (Format Module 2025.10, Aliases / References).
+// Everything the user reads: the messages of the command line and the note above SCOPE_TYPES.
+const TEXTS = {
+  es: {
+    note: `// Para cada tipo de Figma, qué scope (tal como lo escribe la exportación) da qué tipo DTCG.
+// Añade aquí tus decisiones. La clave puede ser un scope ('LINE_HEIGHT'), varios scopes unidos
+// con "+" en orden alfabético ('FONT_STYLE+GAP') o '(sin scopes)'. Tipos posibles en TYPE_OPTIONS;
+// 'exclude' deja el token fuera de la salida.`,
+    files: 'archivos',
+    excluded: 'excluidos',
+    unresolved: 'Tokens sin tipo DTCG decidido:',
+    without: 'sin scopes',
+    with: (key) => `con ${key}`,
+    decide: 'Decide el tipo de cada uno y añádelo a SCOPE_TYPES, al principio de este archivo. Por ejemplo:',
+    missingRefs: 'Referencias sin destino (el token al que apuntan no está en los archivos):',
+    nothingWritten: 'No se ha escrito nada en tokens/dtcg/.',
+  },
+  en: {
+    note: `// For each Figma type, which scope (as the export writes it) gives which DTCG type.
+// Add your decisions here. The key can be one scope ('LINE_HEIGHT'), several scopes joined
+// with "+" in alphabetical order ('FONT_STYLE+GAP'), or '(no scopes)'. Possible types in TYPE_OPTIONS;
+// 'exclude' leaves the token out of the output.`,
+    files: 'files',
+    excluded: 'excluded',
+    unresolved: 'Tokens without a decided DTCG type:',
+    without: 'without scopes',
+    with: (key) => `with ${key}`,
+    decide: 'Decide the type of each one and add it to SCOPE_TYPES, at the top of this file. For example:',
+    missingRefs: "References without a target (the token they point to isn't in the files):",
+    nothingWritten: 'Nothing has been written to tokens/dtcg/.',
+  },
+};
+
+// A DTCG reference: the whole value in braces (Format Module 2025.10, Aliases / References).
 const isReference = (value) => typeof value === 'string' && /^\{[^{}]+\}$/.test(value);
 
-// Decimal más corto que Figma guarda como el mismo float32 (punto 5).
+// Shortest decimal that Figma stores as the same float32 (point 5).
 function float32Decimal(value) {
   if (Math.fround(value) !== value) return value;
   for (let digits = 1; digits <= 9; digits++) {
@@ -61,22 +97,23 @@ function float32Decimal(value) {
   return value;
 }
 
-// Tipo de Figma: un Boolean sale como `number` con com.figma.type "boolean" (comprobado el 2026-10-08).
+// Figma type: a Boolean comes out as `number` with com.figma.type "boolean" (checked on 2026-10-08).
 function figmaType(token) {
   const declared = token.$extensions?.['com.figma.type'];
   return token.$type === 'number' && declared === 'boolean' ? 'boolean' : token.$type;
 }
 
-export function scopeKey(scopes) {
-  return scopes.length ? [...scopes].sort().join('+') : NO_SCOPES;
+export function scopeKey(scopes, lang = LANG) {
+  return scopes.length ? [...scopes].sort().join('+') : NO_SCOPES[lang];
 }
 
-// El tipo decidido para estos scopes, o null si no hay decisión (sin scopes, ALL_SCOPES, un scope
-// sin tipo en el mapa o scopes que darían tipos distintos).
+// The type decided for these scopes, or null if there is no decision (no scopes, ALL_SCOPES, a scope
+// without a type in the map, or scopes that would give different types).
 export function typeFor(type, scopes, map = SCOPE_TYPES) {
   const byScope = map[type] ?? {};
-  const key = scopeKey(scopes);
-  if (key in byScope) return byScope[key];
+  const keys = scopes.length ? [scopeKey(scopes)] : Object.values(NO_SCOPES);
+  const key = keys.find((item) => item in byScope);
+  if (key) return byScope[key];
   const types = [...new Set(scopes.map((scope) => byScope[scope]).filter(Boolean))];
   return types.length === 1 && !scopes.includes('ALL_SCOPES') ? types[0] : null;
 }
@@ -100,7 +137,7 @@ function convertToken(token, id, ctx) {
     if (!dtcgType || !(TYPE_OPTIONS[type] ?? ['exclude']).includes(dtcgType)) {
       const key = `${type}|${scopeKey(scopes)}`;
       const entry = ctx.unresolved.get(key) ?? { type, key: scopeKey(scopes), scopes, ids: [] };
-      if (!entry.ids.includes(id)) entry.ids.push(id); // una vez por variable, aunque esté en varios modos
+      if (!entry.ids.includes(id)) entry.ids.push(id); // once per variable, even if it is in several modes
       ctx.unresolved.set(key, entry);
       return undefined;
     }
@@ -143,8 +180,8 @@ function convertGroup(group, pathParts, ctx) {
 }
 
 /**
- * Función pura: sin sistema de archivos, sin red, sin estado global. La usan el script y la web.
- * @param {{ path: string, text: string }[]} files  rutas relativas a la exportación ("Primitives/Value.tokens.json")
+ * Pure function: no file system, no network, no global state. Used by the script and the website.
+ * @param {{ path: string, text: string }[]} files  paths relative to the export ("Primitives/Value.tokens.json")
  * @param {{ map?: typeof SCOPE_TYPES }} options
  * @returns {{
  *   files: { path: string, text: string }[],
@@ -174,57 +211,65 @@ export function normalize(files, { map = SCOPE_TYPES } = {}) {
   return { files: out, count: ctx.count, unresolved: [...ctx.unresolved.values()], missingRefs };
 }
 
-// Resumen de una línea, el mismo en el script y en la web.
-export function summary(count) {
-  const extra = [count.number ? `${count.number} number` : '', count.excluded ? `${count.excluded} excluidos` : '']
+// One-line summary of the output.
+export function summary(count, lang = LANG) {
+  const text = TEXTS[lang];
+  const extra = [count.number ? `${count.number} number` : '', count.excluded ? `${count.excluded} ${text.excluded}` : '']
     .filter(Boolean)
-    .map((text) => ` · ${text}`)
+    .map((item) => ` · ${item}`)
     .join('');
   return (
-    `tokens/dtcg: ${count.files} archivos · ${count.alias} alias · ${count.dimension} dimension · ` +
+    `tokens/dtcg: ${count.files} ${text.files} · ${count.alias} alias · ${count.dimension} dimension · ` +
     `${count.fontWeight} fontWeight · ${count.fontFamily} fontFamily · ${count.color} color · ` +
     `${count.alpha} alpha float32${extra}`
   );
 }
 
-// Lo que falta, en texto, para el script (la web lo muestra con sus componentes).
-export function problems({ unresolved, missingRefs }) {
+// What is missing, as text, for the script (the website shows it with its components).
+export function problems({ unresolved, missingRefs }, lang = LANG) {
+  const text = TEXTS[lang];
   const lines = [];
   if (unresolved.length) {
-    lines.push('Tokens sin tipo DTCG decidido:');
+    lines.push(text.unresolved);
     for (const entry of unresolved) {
-      const scopes = entry.key === NO_SCOPES ? 'sin scopes' : `con ${entry.key}`;
+      const scopes = entry.scopes.length ? text.with(entry.key) : text.without;
       const n = entry.ids.length;
       lines.push(`- ${entry.type} ${scopes}: ${n} ${n === 1 ? 'token' : 'tokens'} (${entry.ids.slice(0, 3).join(', ')}${n > 3 ? '…' : ''})`);
     }
-    lines.push('', 'Decide el tipo de cada uno y añádelo a SCOPE_TYPES, al principio de este archivo. Por ejemplo:');
+    lines.push('', text.decide);
     for (const entry of unresolved) {
-      lines.push(`  ${entry.type}: { '${entry.key}': ${(TYPE_OPTIONS[entry.type] ?? ['exclude']).map((type) => `'${type}'`).join(' | ')} }`);
+      lines.push(`  ${entry.type}: { '${scopeKey(entry.scopes, lang)}': ${(TYPE_OPTIONS[entry.type] ?? ['exclude']).map((type) => `'${type}'`).join(' | ')} }`);
     }
   }
   if (missingRefs.length) {
     if (lines.length) lines.push('');
-    lines.push('Referencias sin destino (el token al que apuntan no está en los archivos):');
+    lines.push(text.missingRefs);
     for (const ref of missingRefs) lines.push(`- ${ref.id} → ${ref.ref} (${ref.file})`);
   }
   return lines.join('\n');
 }
 
-// Para la web: el mismo script con las decisiones del usuario escritas en SCOPE_TYPES.
-export function withScopeTypes(source, map) {
+// For the website: the same script with the user's decisions written in SCOPE_TYPES and, from LANG
+// onward, in the language of the page (V76).
+export function withScopeTypes(source, map, lang = LANG) {
   const body = Object.entries(map)
     .map(([type, scopes]) => {
-      const entries = Object.entries(scopes).map(([key, value]) => `    ${/^[A-Z_]+$/.test(key) ? key : `'${key}'`}: '${value}',`);
+      const entries = Object.entries(scopes).map(([key, value]) => {
+        const name = Object.values(NO_SCOPES).includes(key) ? NO_SCOPES[lang] : key;
+        return `    ${/^[A-Z_]+$/.test(name) ? name : `'${name}'`}: '${value}',`;
+      });
       return entries.length ? `  ${type}: {\n${entries.join('\n')}\n  },` : `  ${type}: {},`;
     })
     .join('\n');
-  return source.replace(
-    /(\/\/ <scope-types>[\s\S]*?export const SCOPE_TYPES = \{\n)[\s\S]*?(\n\};\n\/\/ <\/scope-types>)/,
-    `$1${body}$2`,
-  );
+  return source
+    .replace(/^export const LANG = '\w+';$/m, () => `export const LANG = '${lang}';`)
+    .replace(
+      /(\/\/ <scope-types>\n)[\s\S]*?(\nexport const SCOPE_TYPES = \{\n)[\s\S]*?(\n\};\n\/\/ <\/scope-types>)/,
+      (_, start, open, end) => `${start}${TEXTS[lang].note}${open}${body}${end}`,
+    );
 }
 
-// --- Línea de comandos: solo con `node tools/figma-to-dtcg.mjs` ------------------------------
+// --- Command line: only with `node tools/figma-to-dtcg.mjs` ----------------------------------
 const isCli =
   typeof process !== 'undefined' &&
   process.argv?.[1] &&
@@ -236,6 +281,13 @@ if (isCli) {
   const IN_DIR = path.join(process.cwd(), 'tokens/figma');
   const OUT_DIR = path.join(process.cwd(), 'tokens/dtcg');
 
+  const option = process.argv.indexOf('--lang');
+  const lang = option === -1 ? LANG : process.argv[option + 1];
+  if (!(lang in TEXTS)) {
+    console.error(`--lang: ${Object.keys(TEXTS).join(' | ')}`);
+    process.exit(1);
+  }
+
   const files = [];
   for (const collection of fs.readdirSync(IN_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
     for (const name of fs.readdirSync(path.join(IN_DIR, collection.name)).filter((item) => item.endsWith('.tokens.json'))) {
@@ -245,7 +297,7 @@ if (isCli) {
 
   const result = normalize(files);
   if (result.unresolved.length || result.missingRefs.length) {
-    console.error(`No se ha escrito nada en tokens/dtcg/.\n\n${problems(result)}`);
+    console.error(`${TEXTS[lang].nothingWritten}\n\n${problems(result, lang)}`);
     process.exitCode = 1;
   } else {
     fs.rmSync(OUT_DIR, { recursive: true, force: true });
@@ -253,6 +305,6 @@ if (isCli) {
       fs.mkdirSync(path.dirname(path.join(OUT_DIR, file.path)), { recursive: true });
       fs.writeFileSync(path.join(OUT_DIR, file.path), file.text);
     }
-    console.log(summary(result.count));
+    console.log(summary(result.count, lang));
   }
 }

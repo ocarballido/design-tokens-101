@@ -1,0 +1,165 @@
+---
+title: States in the name
+meta_title: "States in a token name"
+description: Why a token with states carries an explicit default, which alternative DTCG 2025.10 offers with $root and why Figma doesn't accept it, and where the state goes within the name in DesignToken101.
+nav_title: States in the name
+lastReviewed: 2026-10-04
+---
+
+In module 3 you saw that every state that changes a color is a token: hover, active, focus. This lesson settles where that state goes within the name. It looks like a detail, but it touches a DTCG rule that, if you don't know it, breaks your system's export.
+
+**On this page**
+
+- [A token can't also be a group](#a-token-cant-also-be-a-group)
+- [The explicit leaf](#the-explicit-leaf)
+- [The DTCG alternative](#the-dtcg-alternative)
+- [The state in place of the emphasis](#the-state-in-place-of-the-emphasis)
+- [Where the state goes](#where-the-state-goes)
+- [State vocabulary outside tokens](#state-vocabulary-outside-tokens)
+- [Key takeaways](#key-takeaways)
+
+## A token can't also be a group
+
+Imagine your system has the main button background as `color/background/accent/strong`. Later you need its hover. The natural thing would be to add `color/background/accent/strong/hover`.
+
+In DTCG, each `/` is a group. With those two names, `strong` would be both a token (it has a value) and a group (it contains `hover`):
+
+```json filename="Not valid in DTCG"
+{
+  "color": {
+    "background": {
+      "accent": {
+        "strong": {
+          "$type": "color",
+          "$value": "{color.emerald.500}",
+          "hover": {
+            "$value": "{color.emerald.400}"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+The specification forbids it: an object with `$value` is a token, and if it also contains other tokens or groups, the structure isn't valid. Tools have to report the error ([Format Module: Group structure](https://www.designtokens.org/TR/2025.10/format/#group-structure)).
+
+<Callout variant="warning">
+
+**Figma doesn't prevent it.** We checked it on 2026-10-04 with the Figma plugin API: it accepts a `…/default` variable and a `…/default/hover` one in the same collection, with no error. The convention has to prevent it for you.
+
+</Callout>
+
+## The explicit leaf
+
+The DesignToken101 solution is rule 4 of the convention: **if a name would be both a token and a group, the token takes `/default`**. The main button has three sibling tokens, none inside another:
+
+| Token | Light |
+|---|---|
+| `color/background/accent/strong/default` | `emerald/500` |
+| `color/background/accent/strong/hover` | `emerald/400` |
+| `color/background/accent/strong/active` | `emerald/600` |
+
+Now `strong` is only a group, and `default`, `hover`, and `active` are tokens. Figma's SDS does the same: `--sds-color-background-brand-default` and `--sds-color-background-brand-hover` ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+The sources don't entirely agree:
+
+- **Nathan Curtis's article** advises against adding redundant modifiers, such as a `default` state that distinguishes nothing ([Naming Tokens in Design Systems](https://medium.com/eightshapes-llc/naming-tokens-in-design-systems-9e86c7444676), an author's article). It is good advice when a token has no siblings.
+- **DTCG** requires separating the token from the group when it does.
+
+In DesignToken101, `default` has two uses, and neither is filler:
+
+- **As emphasis**, it is the normal emphasis of a role, as opposed to `subtle` and `strong`. It is written even if the role has a single token (`color/text/info/default`), so that all roles read the same and can grow without renaming.
+- **As a state**, it is the resting token, as opposed to `hover` and `active` (`…/strong/default`).
+
+When a token has neither emphasis nor states to tell it apart, the level isn't written: `color/text/on-accent` doesn't take `/default`.
+
+## The DTCG alternative
+
+DTCG 2025.10 has another way out: a group can contain a token with the reserved name `$root`, which acts as the value of the group itself ([Format Module: Root tokens in groups](https://www.designtokens.org/TR/2025.10/format/#root-tokens-in-groups)):
+
+```json filename="Valid in DTCG 2025.10"
+{
+  "color": {
+    "background": {
+      "accent": {
+        "strong": {
+          "$root": {
+            "$type": "color",
+            "$value": "{color.emerald.500}"
+          },
+          "hover": {
+            "$type": "color",
+            "$value": "{color.emerald.400}"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+To point to the root token you write `{color.background.accent.strong.$root}`. With `$root`, the name of the token without a state doesn't need the word `default`.
+
+<Callout variant="recommendation">
+
+DesignToken101 doesn't use `$root`, for a practical reason: **Figma doesn't accept a level that starts with `$`**. We checked it on 2026-10-04 with the Figma plugin API: creating a variable called `$root`, or with a level that starts with `$`, gives the error "invalid variable name". Since variables are born in Figma, DesignToken101 uses `/default`, which works the same in Figma and in DTCG.
+
+</Callout>
+
+## The state in place of the emphasis
+
+One case remains. The link color is `color/text/accent/default`, with `default` emphasis. When you add its hover there are two options:
+
+| Option | Hover | What it forces you to do |
+|---|---|---|
+| A new state level | `color/text/accent/default/hover` | Rename the existing token to `…/default/default`, because otherwise it would be both a token and a group |
+| The state takes the place of the emphasis | `color/text/accent/hover` | Nothing: the existing token doesn't change |
+
+DesignToken101 uses the second: **when a final token with the default emphasis needs states, the state takes the place of the emphasis**. It is the pattern of Figma's SDS, which has `--sds-color-background-neutral-default` next to `--sds-color-background-neutral-hover` ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+The consequence is that emphasis words (`default`, `subtle`, `strong`) and state words (`hover`, `active`) live at that level together. There is no ambiguity, because the two lists share no words except `default`, which in both cases means "at rest, unmodified".
+
+## Where the state goes
+
+With both rules together, the state goes in one of two places:
+
+| If the token… | The state goes… | Example |
+|---|---|---|
+| Has the default emphasis | In place of the emphasis | `color/text/accent/default` → `color/text/accent/hover` |
+| Has another emphasis (`strong`, `subtle`) | At its own level, with an explicit `/default` | `color/background/accent/strong/default` → `…/strong/hover` |
+
+The DesignToken101 state tokens follow this table:
+
+| Token | Pattern |
+|---|---|
+| `color/background/neutral/hover`, `…/neutral/active` | Place of the emphasis |
+| `color/text/accent/hover` | Place of the emphasis |
+| `color/background/accent/strong/hover`, `…/strong/active` | Own level |
+
+`disabled` isn't a state in this convention. If it were needed, it would be added as a role (`color/background/disabled/default`), as the SDS does, instead of one `disabled` per role. You saw this in [Why there is no disabled](/relations/states#why-there-is-no-disabled).
+
+## State vocabulary outside tokens
+
+State words mean the same across the whole system, in components too. In DesignToken101, `active` means "pressed", like the CSS `:active` pseudo-class ([MDN: :active](https://developer.mozilla.org/en-US/docs/Web/CSS/:active)).
+
+That is why, when the sidebar section that contains the current lesson had to be marked, the component variant was called `current` and not `active`. With `active`, someone reading the component wouldn't know whether the section is pressed or is the current one. `current` is also ARIA's word for that case, `aria-current` ([MDN: aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current)).
+
+<Takeaways>
+
+## Key takeaways
+
+- In DTCG a token can't also be a group; that is why a token with states takes `/default`.
+- DTCG 2025.10 allows `$root`, but Figma doesn't accept names with `$`, so DesignToken101 uses `/default`.
+- If the token has the default emphasis, the state takes its place; if not, it goes at its own level.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Group structure](https://www.designtokens.org/TR/2025.10/format/#group-structure)
+- [Design Tokens Format Module 2025.10: Root tokens in groups](https://www.designtokens.org/TR/2025.10/format/#root-tokens-in-groups)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- Nathan Curtis, [Naming Tokens in Design Systems](https://medium.com/eightshapes-llc/naming-tokens-in-design-systems-9e86c7444676) (EightShapes, 2020; an author's article)
+- [MDN: :active](https://developer.mozilla.org/en-US/docs/Web/CSS/:active)
+- [MDN: aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current)

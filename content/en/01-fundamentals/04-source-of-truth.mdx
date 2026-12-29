@@ -1,0 +1,156 @@
+---
+title: A single source of truth
+meta_title: "A single source of truth for your tokens"
+description: Each token is defined in a single place and everything else is generated from it. Where that source is in DesignToken101, which tokens live in code, and why.
+nav_title: Source of truth
+lastReviewed: 2026-10-09
+---
+
+A token loses its value if it exists in two places that can contradict each other. In this lesson you will see what having a single source of truth means, where it is in DesignToken101, and why some tokens are defined in code instead of in Figma.
+
+**On this page**
+
+- [What is a source of truth](#what-is-a-source-of-truth)
+- [Where the source lives in DesignToken101](#where-the-source-lives-in-designtoken101)
+- [Why Figma and not the code](#why-figma-and-not-the-code)
+- [Tokens that live in code](#tokens-that-live-in-code)
+- [How we keep a single name](#how-we-keep-a-single-name)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## What is a source of truth
+
+In [What is a token](/fundamentals/what-is-a-token) you saw that the same token has several representations: the Figma variable, the JSON, the CSS variable, the Tailwind CSS class. The **source of truth** is the representation where the decision is made. The others are generated from it, and nobody edits them by hand.
+
+The DTCG specification comes from that problem: many tools export tokens, but each one does it its own way, and teams end up maintaining their own code to connect them ([Format Module: Introduction](https://www.designtokens.org/TR/2025.10/format/#introduction)). A common format makes it possible to generate every representation from the same source.
+
+<Callout variant="warning">
+
+If the same token is edited in Figma **and** in the CSS, sooner or later the two values won't match, and nobody will know which one is right. It is the same problem as with hard-coded values, one level up.
+
+</Callout>
+
+## Where the source lives in DesignToken101
+
+<Callout variant="recommendation">
+
+The DesignToken101 rule: **each token has a single source**, and the source can be different depending on the token.
+
+- **Figma variables** for the tokens used when designing: colors, spacing, radii, border widths, font families, weights, and sizes.
+- **System specification** for the tokens that Figma can't store the way we need, and for the combinations in the text styles, which are not exported ([Composite types and styles](/fundamentals/composite-types#what-is-not-exported)).
+
+</Callout>
+
+What the sources say: neither DTCG nor Figma dictates where the source of truth has to be. Choosing Figma variables as the main source is our own decision, because the course's main audience designs in Figma.
+
+What is generated from those sources, and nobody edits by hand:
+
+| What | Generated from |
+|---|---|
+| Normalized DTCG files | The Figma export |
+| CSS variables for the tokens | The DTCG files |
+| Tailwind CSS theme | The CSS variables |
+
+## Why Figma and not the code
+
+There are two common ways to organize the source of truth: decide in Figma and generate the code, or decide in files in the repository and bring the tokens into Figma.
+
+| | Design first | Repository first |
+|---|---|---|
+| Where decisions are made | Figma variables | DTCG files in the repository |
+| How they reach the other side | You export from Figma and generate the code | You generate the code and write the variables into Figma |
+| What it requires | Completing the Figma export | A way to write variables into Figma |
+
+To write variables into Figma from outside, Figma offers two paths. The Variables REST API reads and writes them, but only with a Full seat in an Enterprise organization ([Figma: Variables REST API](https://developers.figma.com/docs/rest-api/variables)). Without Enterprise, what is left is importing: in an existing collection, right-click a mode → *Import mode*, and Figma updates the variables that match in name and type ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). It is a manual step, one mode at a time, and Figma only imports `px` and color in sRGB or HSL ([What is DTCG](/start-here/what-is-dtcg#dtcg-in-figma)).
+
+<Callout variant="recommendation">
+
+DesignToken101 decides in Figma for three reasons. The course's audience designs in Figma. Without Enterprise, the opposite path is a manual import for each mode of each collection. And this website's CSS uses `rem`, which Figma doesn't import: with the repository as the source we would need a conversion step, just like now but in the other direction. The cost of our choice is the step that completes the export and the few tokens that live in code. If your team works mostly in code, repository first may suit you better: it changes the direction of the journey, not the layers or the names.
+
+</Callout>
+
+## Tokens that live in code
+
+These tokens are defined in code and don't exist as Figma variables:
+
+| Token | Why it isn't in Figma |
+|---|---|
+| **Line height** (`line-height/tight`, `snug`, `normal`) | Figma reads a line height variable as pixels, not as a multiplier. We verified this in Figma ([Simple types](/fundamentals/simple-types#line-height)) |
+| **Negative spacing** (`space/negative/*`) | We verified this in the Figma plugin API: the same scope (`GAP`) covers gap and padding, and Figma accepts negative padding. Negative padding is not valid in CSS ([MDN: padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding)), so we can't limit the token to gap |
+| **Breakpoints** (`breakpoint/desktop`, 64rem, and the Tailwind CSS ones, `breakpoint/sm` to `2xl`) | In Figma Design, the mode is assigned to layers and frames ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)) and doesn't change with the width; the Figma forum has a request for it as an improvement ([forum thread, 2025](https://forum.figma.com/suggest-a-feature-11/automatic-variable-mode-switching-for-true-responsive-previews-44209)). In CSS, the breakpoint goes in a media query, and media queries don't accept CSS variables ([MDN: Using CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties)). Figma does store widths, such as `size/content/max-width`, but a width is not a breakpoint: it doesn't change the mode. |
+| **Duration and easing** (`duration/200`, `easing/standard`) | Figma has Timing and Easing variables, but they apply to Figma Motion animations, and this website doesn't design animations in Figma ([Simple types](/fundamentals/simple-types#duration-and-easing-curve)) |
+
+<Callout variant="recommendation">
+
+A token lives in code when Figma can't store it in a way that works the same in the design and in the CSS, or when it isn't used when designing. If Figma allows it one day, the token can move to Figma, but **it is moved, not copied**: it is never in both places.
+
+</Callout>
+
+<Callout variant="note">
+
+A token that lives in code doesn't necessarily live in handwritten CSS. On this website, these tokens are written in a DTCG file of their own, and the CSS variables are generated from it just like the rest ([Code-only tokens](/figma-to-code/code-only-tokens)).
+
+</Callout>
+
+## How we keep a single name
+
+A single source is not enough if each representation has a different name. Figma lets you give each variable a **code syntax**: the name it will have in code, one per platform (Web, Android, or iOS). That name appears in Dev Mode's code snippets when you inspect an element that uses the variable ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+
+| Representation | Name |
+|---|---|
+| Figma variable | `space/400` |
+| Web code syntax | `var(--t101-space-400)` |
+| Generated CSS variable | `--t101-space-400` |
+
+When the code syntax matches the generated CSS variable, whoever inspects the design in Dev Mode sees the same name they will find in the code.
+
+<Callout variant="recommendation">
+
+In DesignToken101 every variable has a Web code syntax, including the hidden ones. The format is `var(--t101-` plus the variable's path with hyphens. We explain the `--t101-` prefix in [the From Figma to code module](/figma-to-code/tailwind-theme#why-the-prefix).
+
+</Callout>
+
+## In Figma
+
+To add the code syntax to a variable ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+1. Open the variable for editing (*Edit variable*).
+2. In the *Code syntax* section, click *Add code syntax*.
+3. Choose the *Web* platform and type the name, for example `var(--t101-space-400)`.
+
+You will do this with every variable in the system from the Primitives module on.
+
+<InCode title="Don't edit the generated CSS">
+
+In this website's repository, the CSS variables are in generated files. If you change a value in them, the next change in Figma will overwrite it. The flow is always the same:
+
+```txt
+1. Change the variable in Figma (or the code-only token in its DTCG file)
+2. Export from Figma again
+3. Generate the CSS again
+4. Check that everything matches
+```
+
+You will see how each step is automated in [the From Figma to code module](/figma-to-code/check-and-update#the-cycle-of-a-change).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Each token has a single source.
+- In DesignToken101 that source is the Figma variables, except for the tokens that Figma can't store the way we need, which are written in their own DTCG file according to the specification.
+- If a token changes places, it is moved, not copied.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma: Variables REST API](https://developers.figma.com/docs/rest-api/variables)
+- Figma forum: [Automatic variable mode switching for true responsive previews](https://forum.figma.com/suggest-a-feature-11/automatic-variable-mode-switching-for-true-responsive-previews-44209) (2025, community thread)
+- [MDN: padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding)
+- [MDN: Using CSS custom properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties)

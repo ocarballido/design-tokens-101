@@ -1,0 +1,108 @@
+---
+title: One axis per collection
+meta_title: "Modes: one axis of change per collection"
+description: Why DesignToken101 splits collections by axis of change, what happens if you mix the theme and the screen width in a single collection, and when two variations are really the same axis.
+nav_title: One axis per collection
+lastReviewed: 2026-10-05
+---
+
+In module 3 you saw that the DesignToken101 semantic collections are split by **axis of change**: color changes with the theme; text sizes, with the screen width. In this lesson you will see why one collection per axis is better than a single collection with every mode, and how to tell whether two variations make up one axis or two.
+
+**On this page**
+
+- [What is an axis](#what-is-an-axis)
+- [Two axes in a single collection](#two-axes-in-a-single-collection)
+- [One collection per axis](#one-collection-per-axis)
+- [When two variations are the same axis](#when-two-variations-are-the-same-axis)
+- [The DesignToken101 collections](#the-designtoken101-collections)
+- [Key takeaways](#key-takeaways)
+
+## What is an axis
+
+An **axis** is a reason why some tokens change, with its possible values. DesignToken101 has two:
+
+| Axis | Values | Which tokens it changes |
+|---|---|---|
+| Theme | Light, Dark | Semantic colors |
+| Screen width | Desktop, Mobile | Text sizes |
+
+The two axes are **independent**: any theme can be combined with any width. A screen can be in Dark and Mobile, or in Light and Desktop. And each axis changes different tokens: the theme doesn't touch text sizes, and the width doesn't touch colors.
+
+## Two axes in a single collection
+
+Imagine you put all the DesignToken101 semantic tokens in a single collection. Each mode would have to be a combination of the two axes:
+
+| Mode | Theme | Width |
+|---|---|---|
+| Light Desktop | Light | Desktop |
+| Light Mobile | Light | Mobile |
+| Dark Desktop | Dark | Desktop |
+| Dark Mobile | Dark | Mobile |
+
+Count the cells. With 33 colors and 9 text sizes, that is 42 variables times 4 modes: **168 values**. And half of them are repeated:
+
+- Each color has the same value in Light Desktop and Light Mobile, and in Dark Desktop and Dark Mobile: the width doesn't change it.
+- Each text size has the same value in Light Desktop and Dark Desktop, and in Light Mobile and Dark Mobile: the theme doesn't change it.
+
+A repeated value is a value that someone has to keep identical by hand. If you change the Dark background, you have to change it in two columns. If you forget one, the screen in Dark Mobile will have a different background from the one in Dark Desktop, and nothing will warn you.
+
+The problem grows with each axis. The modes of a collection with several axes are the **product** of their values: adding a high contrast theme would turn 4 modes into 6, and a third width (tablet), into 9.
+
+## One collection per axis
+
+With one collection per axis, each variable is in the collection of the axis that changes it:
+
+| Collection | Modes | Variables | Values |
+|---|---|---|---|
+| `Semantic color` | Light, Dark | 33 | 66 |
+| `Layout` | Desktop, Mobile | 9 | 18 |
+
+That is **84 values**, none repeated. Modes no longer multiply, they add up: a high contrast theme would add one mode to `Semantic color`, and a tablet width, one to `Layout`.
+
+An element of the design chooses one mode from each collection separately. A screen in Dark and Mobile chooses Dark in `Semantic color` and Mobile in `Layout`. You will see this in [Apply the modes to the design](/modes/apply-modes).
+
+<Callout variant="recommendation">
+
+In DesignToken101, **each token changes on one axis at most, and each axis has its collection**. The arithmetic in this lesson is ours: it is the reason we prefer separate collections, not a rule from Figma or DTCG.
+
+</Callout>
+
+## When two variations are the same axis
+
+The rule doesn't say "one collection for each thing that varies", but "a token changes on a single axis". If two variations change **the same tokens**, they are one axis with more values.
+
+An example: high contrast. It changes colors, just like the theme. If you split it into another collection, each color would have to change in two collections at once, and a variable can't do that. That is why high contrast goes on the same axis as the theme, as new values: light, dark, light with high contrast, and dark with high contrast.
+
+It is what the references do:
+
+- **DTCG.** The Resolver's theme example has a single modifier with four contexts: `light`, `lightHighContrast`, `dark`, and `darkHighContrast` ([Resolver Module: theme modifier example](https://www.designtokens.org/TR/2025.10/resolver/#example-color-theme-modifier)). Other axes, such as size, go in other modifiers ([Resolver Module: Inputs](https://www.designtokens.org/TR/2025.10/resolver/#inputs)).
+- **Figma's SDS.** In the token file of its repository, the color collection has three modes: light, dark, and a light one for a second brand (`sds_light`, `sds_dark`, and `brand_b_light`). Device size goes in another collection, with desktop, tablet, and mobile, and the remaining collections have a single mode ([figma/sds: tokens.json](https://github.com/figma/sds/blob/main/scripts/tokens/tokens.json), consulted on 2026-10-05).
+
+The SDS puts two color variations, theme and brand, in the same collection, and creates only the combination it needs (there is no `brand_b_dark`). It is the same criterion: all of them change the same tokens, the colors.
+
+## The DesignToken101 collections
+
+| Collection | Axis | Modes |
+|---|---|---|
+| `Primitives` | None | `Value` |
+| `Semantic color` | Theme | Light, Dark |
+| `Semantic size` | None | `Value` |
+| `Layout` | Screen width | Desktop, Mobile |
+
+`Primitives` and `Semantic size` have a single mode because they don't change with anything: a primitive is a fixed value, and the DesignToken101 radii and layout measurements are the same in every context. They don't have a Dark mode "just in case": if a radius ever changed with the width, it would move to that axis's collection.
+
+<Takeaways>
+
+## Key takeaways
+
+- An axis is a reason for change with its values; DesignToken101 has two, theme and screen width.
+- Mixing axes in one collection multiplies modes and repeats values; splitting them adds them up.
+- If two variations change the same tokens, such as theme and high contrast, they are one axis.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)
+- [figma/sds: scripts/tokens/tokens.json](https://github.com/figma/sds/blob/main/scripts/tokens/tokens.json)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)

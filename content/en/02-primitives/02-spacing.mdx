@@ -1,0 +1,160 @@
+---
+title: Spacing
+meta_title: "Spacing tokens"
+description: The DesignToken101 spacing scale, with a 4 px base, where it comes from, how to fit the values in your inventory into it, and why negative spacing lives in code.
+nav_title: Spacing
+lastReviewed: 2026-10-04
+---
+
+Spacing applies to padding, gap, and the separation between blocks. In this lesson you will see the DesignToken101 scale, where it comes from, and how to fit your own values into it.
+
+**On this page**
+
+- [The DesignToken101 scale](#the-designtoken101-scale)
+- [Where the 4 px base comes from](#where-the-4-px-base-comes-from)
+- [Fit your inventory to the scale](#fit-your-inventory-to-the-scale)
+- [Negative spacing](#negative-spacing)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The DesignToken101 scale
+
+Thirteen steps. The number in the name is proportional to the value: `100` = 4 px.
+
+| Token | px (Figma) | rem (CSS) |
+|---|---|---|
+| `space/0` | 0 | 0 |
+| `space/050` | 2 | 0.125 |
+| `space/100` | 4 | 0.25 |
+| `space/150` | 6 | 0.375 |
+| `space/200` | 8 | 0.5 |
+| `space/300` | 12 | 0.75 |
+| `space/400` | 16 | 1 |
+| `space/600` | 24 | 1.5 |
+| `space/800` | 32 | 2 |
+| `space/1200` | 48 | 3 |
+| `space/1600` | 64 | 4 |
+| `space/2400` | 96 | 6 |
+| `space/4000` | 160 | 10 |
+
+Notice how the jumps grow: 2 px at a time at the start, and 32, 48, or 64 px at the end. Between two small elements, 2 px are noticeable; between two sections of a page, they aren't. That is why the scale has more steps at the bottom than at the top.
+
+Figma stores the value in pixels and the CSS writes it in `rem`. You saw why in [Simple types](/fundamentals/simple-types#dimensions-in-px-and-rem).
+
+## Where the 4 px base comes from
+
+The scale is that of Figma's Simple Design System (SDS), step by step: `--sds-size-space-100` measures 0.25rem (4 px) and `--sds-size-space-4000`, 10rem (160 px) ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+It matches Tailwind CSS. Its `--spacing` variable is `0.25rem` by default, and the spacing utilities multiply it: `p-4` is `calc(var(--spacing) * 4)`, 16 px ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme), [Padding](https://tailwindcss.com/docs/padding)). So `space/400` measures the same as `p-4`.
+
+Other systems use a different base. Atlassian starts from 8 px and its number is a percentage of that base: `space.100` measures 8 px and `space.200`, 16 px ([Atlassian: Spacing](https://atlassian.design/foundations/spacing)).
+
+<Callout variant="recommendation">
+
+DesignToken101 uses the SDS 4 px base because it allows fine steps in components (2, 4, 6 px) and matches that of Tailwind CSS. If your team already works with an 8 px base, keep it: what matters is that the number in the name is proportional to the value.
+
+</Callout>
+
+## Fit your inventory to the scale
+
+Take the spacing values from your [module 1](/fundamentals/exercise-inventory) inventory, sorted from smallest to largest, and move each one to the closest step:
+
+| Inventory value | Times | Scale step | What changes |
+|---|---|---|---|
+| 15 px | 3 | `space/400` (16 px) | +1 px, imperceptible |
+| 16 px | 22 | `space/400` (16 px) | Nothing |
+| 20 px | 4 | `space/400` or `space/600` | You have to decide |
+| 40 px | 1 | `space/1200` (48 px) | Review the design |
+
+- **Near duplicates merge** into one step. That is the case of 15 and 16 px.
+- **A value between two steps** forces you to decide. Look at where it appears and which step its neighbors have.
+- **A value that appears once** rarely justifies a new step. It is more likely to be a mistake in the design.
+
+<Callout variant="recommendation">
+
+Add a step to the scale when a value repeats across several components and no existing step works. If you add one, follow the number rule: 20 px would be `space/500`.
+
+</Callout>
+
+## Negative spacing
+
+Negative spacing overlaps elements: two avatars that overlap, for example. Systems name it in a level of its own: `--sds-size-space-negative-100` in the SDS ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)) and `space.negative.100` in Atlassian ([Atlassian: Spacing](https://atlassian.design/foundations/spacing)).
+
+In CSS, overlapping is done with negative margins, which are valid ([MDN: margin](https://developer.mozilla.org/en-US/docs/Web/CSS/margin)). `gap` and padding don't accept negative values ([MDN: gap](https://developer.mozilla.org/en-US/docs/Web/CSS/gap), [MDN: padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding)).
+
+Figma accepts variables with negative values ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)). We tested it in the DesignToken101 file:
+
+- A variable of −8 on the gap of an auto layout works: the elements overlap.
+- The same variable can be applied to padding, and Figma accepts a padding of −8.
+- In the plugin API there is a single scope, `GAP`, for gap and padding. You can't limit the variable to one use.
+
+<Callout variant="warning">
+
+In Figma, negative spacing is applied to gap or padding. In CSS, neither of those properties accepts it: you have to translate it into a negative margin. A negative token in Figma invites you to draw something that the code can't copy as is.
+
+</Callout>
+
+<Callout variant="recommendation">
+
+In DesignToken101, negative spacing values (`space/negative/100`, `200`, `300`, `400`, and `600`) are code-only tokens. They don't exist in Figma. It is the same criterion you saw in [A single source of truth](/fundamentals/source-of-truth#tokens-that-live-in-code).
+
+</Callout>
+
+## In Figma
+
+In the `Primitives` collection, create one Number variable per step ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+1. Name it with the full path, for example `space/400`. Figma creates the `space` group when you type the slash.
+2. Type the value in pixels, without a unit: `16`.
+3. In *Edit variable*, open the scope and leave auto layout spacing checked. The Figma help center lists it as *Gap* and *Padding*; in the export it appears as a single scope, `GAP`.
+4. Add the Web code syntax: `var(--t101-space-400)`.
+5. **Don't** hide it from publishing.
+
+<Callout variant="recommendation">
+
+Spacing is published because designers apply it directly: DesignToken101 has no semantic spacing tokens. Colors, on the other hand, are hidden, because when designing you use their semantic tokens. The full criterion is in [The complete collection](/primitives/primitives-collection).
+
+</Callout>
+
+<InCode title="Spacing in this website's CSS">
+
+The thirteen steps come from Figma; the negative ones, from the code-only token file. When the CSS is generated, they end up together:
+
+```css
+:root {
+  --t101-space-400: 1rem;            /* Figma: space/400 = 16 */
+  --t101-space-negative-200: -0.5rem; /* code: space/negative/200 */
+}
+```
+
+In the Tailwind CSS theme, each step has its utility with the same number: `p-400`, `gap-400`.
+
+```css
+@theme inline {
+  --spacing-400: var(--t101-space-400);
+}
+```
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Spacing is a scale with a 4 px base where the number is proportional to the value: `space/400` measures 16 px.
+- Each inventory value moves to the closest step; a new step is added only if the value repeats.
+- Negative spacing lives in code, because neither CSS gap nor padding accepts it.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)
+- [Tailwind CSS: Padding](https://tailwindcss.com/docs/padding)
+- [Atlassian Design System: Spacing](https://atlassian.design/foundations/spacing)
+- [MDN: margin](https://developer.mozilla.org/en-US/docs/Web/CSS/margin)
+- [MDN: gap](https://developer.mozilla.org/en-US/docs/Web/CSS/gap)
+- [MDN: padding](https://developer.mozilla.org/en-US/docs/Web/CSS/padding)

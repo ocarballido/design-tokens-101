@@ -1,0 +1,201 @@
+---
+title: What comes out of Figma
+meta_title: "What Figma exports from variables"
+description: "How to read the files Figma exports: what each token carries, what each piece of data is for when generating code, and what the export leaves out."
+nav_title: What comes out of Figma
+lastReviewed: 2026-10-08
+---
+
+You finished module 5 with your collections exported, one folder per collection. In this module those files become CSS variables and a Tailwind CSS theme. The first step is knowing how to read them: what each token carries, which piece of data is used for what, and what is missing.
+
+<Callout variant="note">
+
+**From this module on, the course also works with code.** You will read JSON and CSS files, and in the In code blocks you will find configurations, scripts, and terminal commands. The main text still explains what you need as a designer: what comes out of Figma, what it is missing, and what happens to each token. The In code blocks are for whoever implements, and you can skip them; if you want to follow them, check the [code track](/start-here/requirements#code-track) first.
+
+</Callout>
+
+**On this page**
+
+- [The files](#the-files)
+- [Inside a token](#inside-a-token)
+- [What each piece of data is for](#what-each-piece-of-data-is-for)
+- [Why the value comes resolved](#why-the-value-comes-resolved)
+- [What the export leaves out](#what-the-export-leaves-out)
+- [Key takeaways](#key-takeaways)
+
+## The files
+
+The DesignToken101 export has six files, one per mode, in four folders, one per collection ([Export the modes](/modes/create-modes#export-the-modes)):
+
+| Folder | Collection | Files | Variables per file |
+|---|---|---|---|
+| `primitives/` | `Primitives` | `Value.tokens.json` | 97 |
+| `semantic-color/` | `Semantic color` | `Light.tokens.json`, `Dark.tokens.json` | 33 |
+| `semantic-size/` | `Semantic size` | `Value.tokens.json` | 4 |
+| `layout/` | `Layout` | `Desktop.tokens.json`, `Mobile.tokens.json` | 9 |
+
+Each file is a complete DTCG document: the group tree of the collection, with that mode's value in each token. The mode name goes in `$extensions`, at the root of the file (checked in the 2026-10-04 export).
+
+## Inside a token
+
+This is the main text token in the Light file, as Figma writes it:
+
+```json filename="tokens/figma/semantic-color/Light.tokens.json (abridged)"
+"default": {
+  "$type": "color",
+  "$value": {
+    "colorSpace": "srgb",
+    "components": [0.062745101749897, 0.10196078568696976, 0.08235294371843338],
+    "alpha": 1,
+    "hex": "#101A15"
+  },
+  "$description": "Main text",
+  "$extensions": {
+    "com.figma.variableId": "VariableID:13:104",
+    "com.figma.scopes": ["SHAPE_FILL", "TEXT_FILL"],
+    "com.figma.codeSyntax": { "WEB": "var(--t101-color-text-neutral-default)" },
+    "com.figma.aliasData": {
+      "targetVariableName": "color/neutral/900",
+      "targetVariableSetName": "Primitives"
+    }
+  }
+}
+```
+
+It has two parts:
+
+- **What DTCG defines:** `$type`, `$value`, and `$description` ([Format Module: Design token](https://www.designtokens.org/TR/2025.10/format/#design-token-0)).
+- **What Figma adds**, in `$extensions`. DTCG reserves that property so that each tool can store its data without breaking the format ([Format Module: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)). You saw what each piece of data is in [What the export keeps](/primitives/primitives-collection#what-the-export-keeps).
+
+## What each piece of data is for
+
+Not all the data reaches CSS. This is what DesignToken101 does with each one when generating the code:
+
+| Data | What is done with it |
+|---|---|
+| `$type` | It is the starting point, but sometimes it isn't a valid DTCG type and has to be corrected ([Completing the export](/figma-to-code/normalize-the-export)) |
+| `$value` | The value of the CSS variable when the token isn't an alias. If it is, it is replaced by the reference |
+| `$description` | It is written as a comment above the CSS variable |
+| `com.figma.aliasData` | It becomes the DTCG reference, and then `var()` |
+| `com.figma.scopes` | Decides the DTCG type of numbers and strings |
+| `com.figma.codeSyntax` | It is the name of the CSS variable. A check requires it to match the token path |
+| `com.figma.hiddenFromPublishing` | Not used. Which tokens are exposed in Tailwind CSS is decided separately ([The Tailwind CSS theme](/figma-to-code/tailwind-theme#what-is-not-exposed)) |
+| `com.figma.variableId` | Not used |
+| `com.figma.modeName` | Not used: the mode is known from the file name |
+
+Two pieces of design data now work in code: the **scope**, which you set to limit where each variable is applied, decides its type; and the **code syntax**, which you wrote on each variable, is the name of the CSS variable.
+
+<Callout variant="recommendation">
+
+Before moving to code, check these two pieces of data in your Figma file. A variable without a scope, or with a code syntax that doesn't match its path, is an error that doesn't show in Figma but does in code.
+
+</Callout>
+
+## Why the value comes resolved
+
+At the end of module 5 you were wondering why the `$value` of the main text is a color, `#101A15`, and not a reference to `color/neutral/900`.
+
+What the source says: the Figma help center documents `com.figma.aliasData` as the way to point to variables **in another collection**, with the name of the variable and that of its collection ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). It doesn't explain why the `$value` also carries the resolved value.
+
+What we checked in the DesignToken101 export:
+
+- All 82 aliases cross collections: the semantic color, size, and `Layout` tokens point to `Primitives`.
+- All of them carry both the resolved value in `$value` and the target in `com.figma.aliasData`.
+- The `hex` of each semantic color token is that of its primitive: we compared it in the 62 Light and Dark aliases, with no difference (2026-10-05).
+
+The consequence matters more than the reason. A tool that reads the file as is sees a color, not an alias. It would generate `--t101-color-text-neutral-default: #101a15`, and the CSS would lose the alias layer: changing `color/neutral/900` would no longer change the text. That is why, before generating the code, the reference has to be recovered ([Completing the export](/figma-to-code/normalize-the-export#recover-the-aliases)).
+
+**An alias within the same collection is exported differently.** DesignToken101 has none, so we tested it with a trial collection (October 2026): Figma writes the DTCG reference directly in `$value`, without `com.figma.aliasData`.
+
+```json
+"$value": "{space.100}"
+```
+
+That alias is already in DTCG and doesn't need to be recovered. If your system has both kinds, you will see both forms in the same file.
+
+## What the export leaves out
+
+Two things the code needs aren't in these files:
+
+- **Text styles.** The DTCG export works with the variables of each mode. No file in the DesignToken101 export brings text styles. You will see how they reach code in [Text styles in code](/figma-to-code/text-styles-in-code).
+- **The tokens that don't exist in Figma**, such as line height or the cut between mobile and desktop. You will see them in [Code-only tokens](/figma-to-code/code-only-tokens).
+
+<InCode title="Four tokens as they come out of Figma">
+
+A size, a weight, a family, and a `Layout` text size. Look at the `$type` of each one and at the scope: in the next lesson you will see why they matter.
+
+```json filename="tokens/figma/primitives/Value.tokens.json (abridged)"
+"space": {
+  "400": {
+    "$type": "number",
+    "$value": 16,
+    "$extensions": {
+      "com.figma.scopes": ["GAP"],
+      "com.figma.codeSyntax": { "WEB": "var(--t101-space-400)" }
+    }
+  }
+},
+"font-weight": {
+  "600": {
+    "$type": "number",
+    "$value": 600,
+    "$extensions": {
+      "com.figma.hiddenFromPublishing": true,
+      "com.figma.scopes": ["FONT_STYLE"],
+      "com.figma.codeSyntax": { "WEB": "var(--t101-font-weight-600)" }
+    }
+  }
+},
+"font-family": {
+  "sans": {
+    "$type": "string",
+    "$value": "Inter",
+    "$extensions": {
+      "com.figma.hiddenFromPublishing": true,
+      "com.figma.scopes": ["FONT_FAMILY"],
+      "com.figma.codeSyntax": { "WEB": "var(--t101-font-family-sans)" },
+      "com.figma.type": "string"
+    }
+  }
+}
+```
+
+```json filename="tokens/figma/layout/Mobile.tokens.json (abridged)"
+"font-size": {
+  "heading": {
+    "1": {
+      "$type": "number",
+      "$value": 32,
+      "$extensions": {
+        "com.figma.scopes": ["FONT_SIZE"],
+        "com.figma.codeSyntax": { "WEB": "var(--t101-font-size-heading-1)" },
+        "com.figma.aliasData": {
+          "targetVariableName": "font-size/06",
+          "targetVariableSetName": "Primitives"
+        }
+      }
+    }
+  }
+}
+```
+
+The scope names are those of the Figma plugin API ([Plugin API: VariableScope](https://developers.figma.com/docs/plugins/api/VariableScope/)).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- The export has one file per mode, with all the variables in the collection and that mode's value.
+- Each token carries the DTCG data and Figma's data in `$extensions`; the scope and code syntax start working in code.
+- The value of an alias to another collection comes resolved and its target goes separately, so the reference has to be recovered before generating the CSS.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma Plugin API: VariableScope](https://developers.figma.com/docs/plugins/api/VariableScope/)
+- [Design Tokens Format Module 2025.10: Design token](https://www.designtokens.org/TR/2025.10/format/#design-token-0)
+- [Design Tokens Format Module 2025.10: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)

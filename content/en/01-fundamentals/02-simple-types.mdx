@@ -1,0 +1,206 @@
+---
+title: Simple types
+meta_title: "Simple token types in DTCG and Figma"
+description: The single-value token types that DTCG defines, Figma's variable types, and how they map to each other in DesignToken101, with their exceptions.
+nav_title: Simple types
+lastReviewed: 2026-10-09
+---
+
+Every token has a type, and the type decides how each tool handles it. In this lesson you will see the single-value types that DTCG defines, the ones Figma has, and how they fit together. Some don't fit completely; those exceptions determine which tokens live in code.
+
+**On this page**
+
+- [The DTCG simple types](#the-dtcg-simple-types)
+- [Figma's variable types](#figmas-variable-types)
+- [How they map to each other](#how-they-map-to-each-other)
+- [Color](#color)
+- [Dimensions in px and rem](#dimensions-in-px-and-rem)
+- [Font weight and font family](#font-weight-and-font-family)
+- [Line height](#line-height)
+- [Duration and easing curve](#duration-and-easing-curve)
+- [Opacity](#opacity)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The DTCG simple types
+
+The DTCG specification defines seven single-value types ([Format Module: Types](https://www.designtokens.org/TR/2025.10/format/#types)):
+
+| Type | What it stores | Example of `$value` |
+|---|---|---|
+| `color` | A color, with its color space | `{ "colorSpace": "srgb", "components": [0.2, 0.8, 0.6] }` |
+| `dimension` | A measurement with a unit: `px` or `rem` | `{ "value": 16, "unit": "px" }` |
+| `fontFamily` | A font name or a list of names | `"Inter"` |
+| `fontWeight` | A weight from 1 to 1000, or a name such as `"bold"` | `600` |
+| `duration` | A time in `ms` or `s` | `{ "value": 200, "unit": "ms" }` |
+| `cubicBezier` | An easing curve: four numbers | `[0.2, 0, 0, 1]` |
+| `number` | A number without a unit | `1.5` |
+
+Each type has its own section in the specification: [color](https://www.designtokens.org/TR/2025.10/format/#color), [dimension](https://www.designtokens.org/TR/2025.10/format/#dimension), [fontFamily](https://www.designtokens.org/TR/2025.10/format/#font-family), [fontWeight](https://www.designtokens.org/TR/2025.10/format/#font-weight), [duration](https://www.designtokens.org/TR/2025.10/format/#duration), [cubicBezier](https://www.designtokens.org/TR/2025.10/format/#cubic-bezier), and [number](https://www.designtokens.org/TR/2025.10/format/#number). As examples of how to use `number`, the specification cites gradient stop positions and unitless line heights.
+
+## Figma's variable types
+
+Figma has six variable types ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)). Each one applies to specific properties ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)):
+
+| Type | Applies to (selection) |
+|---|---|
+| **Color** | Fills, strokes, gradient stops, shadow color |
+| **Number** | Font size, line height, letter spacing, gap and padding, width and height, radius, stroke width, layer opacity |
+| **String** | Text content, font family, weight and style |
+| **Boolean** | Layer visibility |
+| **Timing** | Delay and duration of an animation (Figma Motion) |
+| **Easing** | Easing curve of an animation (Figma Motion) |
+
+<Callout variant="note">
+
+The types don't match one to one. DTCG has no `string` or `boolean`, and Figma has no dedicated type for dimensions, weights, or families: it stores them as Number or String.
+
+</Callout>
+
+## How they map to each other
+
+This table summarizes which DTCG type corresponds to each kind of value, how it is stored in Figma, and what we do in DesignToken101:
+
+| What it stores | DTCG type | In Figma | In DesignToken101 |
+|---|---|---|---|
+| Color | `color` | Color variable | Color variable, with values in sRGB |
+| Spacing, radius, border width, font size, widths | `dimension` | Number variable, without a unit (Figma works in pixels) | Number variable; in code it is converted to `rem` |
+| Font weight | `fontWeight` | String or Number variable | **Number variable** (`font-weight/400` … `700`) |
+| Font family | `fontFamily` | String variable, with a single name | String variable; the fallback fonts are added in code |
+| Line height | `number` | Number variable, but Figma reads it as pixels | **In code, not in Figma.** In Figma, text styles use a percentage |
+| Duration | `duration` | Timing variable (Figma Motion) | **In code** |
+| Easing curve | `cubicBezier` | Easing variable (Figma Motion) | **In code** |
+| Opacity | Has no type of its own | Number variable (layer opacity) | No opacity variables in Figma; transparency goes inside the color |
+
+The cells with bold text are decisions made for this website's system. The following sections explain each one.
+
+<Callout variant="recommendation">
+
+DesignToken101 decisions in this table: weight as a Number, line height in code, and duration and easing in code. The first two come from tests in Figma; the third is a choice to keep motion next to the code that uses it. We explain them below.
+
+</Callout>
+
+## Color
+
+A color token in DTCG is an object with two required properties, `colorSpace` and `components`, and two optional ones: `alpha` (if missing, it is 1, fully opaque) and `hex`, a fallback value ([Color Module 2025.10](https://www.designtokens.org/tr/2025.10/color)). The Color Module supports fourteen color spaces, among them sRGB, Display P3, and oklch.
+
+When importing, Figma accepts color in sRGB and HSL ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). When exporting, it writes sRGB with the `hex` added.
+
+<Callout variant="recommendation">
+
+In DesignToken101, colors are stored in sRGB, which is what Figma imports and exports without conversions. The scales are built in oklch and stored in sRGB. We explain why, and how, in [Color space](/primitives/color-space).
+
+</Callout>
+
+## Dimensions in px and rem
+
+DTCG allows two units in `dimension`: `px` and `rem`. One `rem` equals the system's default font size ([Format Module: Dimension](https://www.designtokens.org/TR/2025.10/format/#dimension)). Figma imports dimensions in `px` and stores them as a Number without a unit ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+
+What the accessibility sources say:
+
+- MDN explains that many people increase their browser's default font size, that absolute lengths such as `px` don't adapt to that setting, and it recommends relative lengths such as `rem` for font size ([MDN: length](https://developer.mozilla.org/en-US/docs/Web/CSS/length)).
+- WCAG 2.2 asks for text that can be resized up to 200% without losing content (criterion 1.4.4). You can meet it with browser zoom, so the criterion doesn't require a specific unit. Its sufficient techniques include font sizes in percentages and in `em` ([Understanding 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)).
+
+<Callout variant="recommendation">
+
+In Figma we design in pixels, because that is what Figma supports. In the CSS we convert font sizes and spacing to `rem` (16 px = 1rem), so that the interface respects the font size each person has chosen in their browser. Applying it to spacing as well is our own decision, so that text and the space around it grow in proportion.
+
+</Callout>
+
+## Font weight and font family
+
+**Weight.** DTCG accepts a number from 1 to 1000 or a predefined name, such as `"bold"` (700) ([Format Module: Font weight](https://www.designtokens.org/TR/2025.10/format/#font-weight)). CSS works with numbers. In Figma, weight accepts two types of variable:
+
+- **String**, with the name of the font's style, for example `Semi Bold` ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)).
+- **Number**: weight appears among the scopes of Number variables ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+
+We tested it: a Number variable with the value `600` applied to the weight gives Inter Semi Bold. Also, in Dev Mode a weight with a String variable appears without a reference to the variable.
+
+<Callout variant="recommendation">
+
+In DesignToken101, weights are Number variables: `font-weight/400`, `500`, `600`, and `700`. That way the value in Figma is the same number the CSS needs.
+
+</Callout>
+
+**Family.** DTCG accepts a font name or a list of names ([Format Module: Font family](https://www.designtokens.org/TR/2025.10/format/#font-family)). Figma imports a single name ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). That is why we store `Inter` in Figma, and the fallback fonts (`system-ui`, `sans-serif`…) are added in the CSS.
+
+## Line height
+
+DTCG treats line height as a `number`: a multiplier of the font size, without a unit ([Format Module: Number](https://www.designtokens.org/TR/2025.10/format/#number)). `1.5` means 1.5 times the font size. Figma lets you apply a Number variable to line height ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)).
+
+<Callout variant="warning">
+
+We tested it in Figma: a variable with the value `1.5` applied to line height gives 1.5 **pixels**, and one with `150` gives 150 pixels, even in text styles defined as a percentage. Figma reads the variable as pixels, not as a multiplier.
+
+</Callout>
+
+<Callout variant="recommendation">
+
+In DesignToken101, the line height tokens (`line-height/tight` 1.2, `snug` 1.4, and `normal` 1.5) live in code. In Figma, the text styles use 120%, 140%, and 150% written by hand, without a variable.
+
+</Callout>
+
+## Duration and easing curve
+
+DTCG defines `duration`, in `ms` or `s`, and `cubicBezier`, four numbers that describe a curve ([Format Module: Duration](https://www.designtokens.org/TR/2025.10/format/#duration), [Cubic Bézier](https://www.designtokens.org/TR/2025.10/format/#cubic-bezier)). Figma has Timing and Easing variables, which apply to Figma Motion animations ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)).
+
+<Callout variant="recommendation">
+
+DesignToken101 doesn't design animations in Figma, so the `duration/200` (200 ms) and `easing/standard` tokens live in code, next to the transitions that use them.
+
+</Callout>
+
+## Opacity
+
+DTCG doesn't define a type for opacity. A color's transparency goes in its `alpha` property ([Color Module 2025.10](https://www.designtokens.org/tr/2025.10/color)). Figma lets you apply a Number variable to a layer's opacity and shows it as a percentage (40%), while CSS expects it as a decimal (`0.4`).
+
+<Callout variant="recommendation">
+
+In Figma, DesignToken101 has no opacity variables. When transparency is needed, the token is a color with `alpha`. There are two: the layer that darkens the page when the menu opens on mobile (`color/background/overlay`, black with `alpha` 0.5) and the header background (`color/background/neutral/translucent`, white with `alpha` 0.96). The only layer opacity is `opacity/inactive`, code-only, for the out-of-date result in Generate scales.
+
+</Callout>
+
+## In Figma
+
+You choose the type when you create the variable ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)). As you create each variable, already think about two things:
+
+- **The type**, according to the table in [How they map to each other](#how-they-map-to-each-other).
+- **Where it can be applied** (its *scope*). A Number variable can be used for the radius, the padding, or the font size; the scope limits the properties it can be applied to (same source). We will set it up in the [Primitives module](/primitives/primitives-collection#what-the-scope-is-for).
+
+<InCode title="Types in the generated CSS">
+
+This is how some of the types in this lesson end up in this website's CSS:
+
+```css
+:root {
+  --t101-color-emerald-500: #3c9;       /* color, in hexadecimal */
+  --t101-space-400: 1rem;               /* dimension: 16 px in Figma */
+  --t101-font-weight-600: 600;          /* fontWeight */
+  --t101-line-height-normal: 1.5;       /* number, defined in code */
+}
+```
+
+CSS doesn't keep the type: a CSS variable is text. That is why the type has to be well defined **beforehand**, in the DTCG file, so that the tool knows to convert `16` to `1rem` and not to `16`.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- A simple type stores a single value: color, dimension, family, weight, duration, curve, or number.
+- DTCG types and Figma variables don't match one to one.
+- That is why weight is a Number variable, and line height and motion live in code.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Design Tokens Color Module 2025.10](https://www.designtokens.org/tr/2025.10/color)
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [MDN: length](https://developer.mozilla.org/en-US/docs/Web/CSS/length)
+- [WCAG 2.2: Understanding 1.4.4 Resize Text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)

@@ -1,0 +1,183 @@
+---
+title: What is DTCG
+description: DTCG is the W3C group that defines a common JSON format for exchanging design tokens between tools. What it is, what status it has, and what we use it for.
+nav_title: What is DTCG
+lastReviewed: 2026-10-09
+---
+
+DTCG stands for **Design Tokens Community Group**, a W3C community group. "DTCG" is also used to refer to the specification the group publishes: a file format that lets different tools read and write the same tokens.
+
+**On this page**
+
+- [The problem it solves](#the-problem-it-solves)
+- [What the specification defines](#what-the-specification-defines)
+- [A token in DTCG format](#a-token-in-dtcg-format)
+- [Current status](#current-status)
+- [DTCG in Figma](#dtcg-in-figma)
+- [How we use it in DesignToken101](#how-we-use-it-in-designtoken101)
+- [Key takeaways](#key-takeaways)
+
+## The problem it solves
+
+The specification names three types of tools that work with tokens ([Format Module: Terminology](https://www.designtokens.org/TR/2025.10/format/#terminology)):
+
+| Type | What it does | Examples cited |
+|---|---|---|
+| Design tool | Create and edit visual designs | Figma, Sketch, Adobe XD |
+| Translation tool | Convert tokens from one format to another, for example to code | Style Dictionary, Terrazzo |
+| Documentation tool | Document how tokens are used | Storybook, Zeroheight, Supernova |
+
+Each tool used to have its own format. The goal of DTCG is to improve interoperability between them by defining **a standard format** for token data, so that teams don't have to write their own code to connect them ([Format Module: Introduction](https://www.designtokens.org/TR/2025.10/format/#introduction)).
+
+## What the specification defines
+
+The current version, **2025.10**, is divided into modules:
+
+- **[Format Module](https://www.designtokens.org/TR/2025.10/format/)**: the structure of the file. What a token, a group, and an alias are, and the value types.
+- **[Color Module](https://www.designtokens.org/tr/2025.10/color)**: how a color is represented (color space and components).
+- **[Resolver Module](https://www.designtokens.org/TR/2025.10/resolver/)**: how to work with tokens in several contexts, such as light mode and dark mode.
+
+Key concepts in the Format Module:
+
+- **Token**: information associated with a human-readable name; at minimum, a name/value pair.
+- **Type** (`$type`): the category of the value, so that tools know how to handle it.
+- **Group**: a set of tokens, used to organize them. The specification says that groups are arbitrary and that tools should not infer a token's type or purpose from them.
+- **Alias** (or reference): a token whose value is another token.
+- **Composite token**: a token whose value has several named parts, such as a shadow or a typography style.
+
+Source: [Format Module: Terminology](https://www.designtokens.org/TR/2025.10/format/#terminology).
+
+The simple types it defines are `color`, `dimension`, `fontFamily`, `fontWeight`, `duration`, `cubicBezier`, and `number`. The composite types are `strokeStyle`, `border`, `transition`, `shadow`, `gradient`, and `typography` ([Format Module: Types](https://www.designtokens.org/TR/2025.10/format/#types)).
+
+## A token in DTCG format
+
+A DTCG file is a JSON file. The properties defined by the specification start with `$`. This example defines the brand color, a semantic token that points to it, and a composite token: this website's focus ring, written as a single token. In the DesignToken101 system, the ring is two tokens, `color/border/focus` and `border-width/200`.
+
+<AnnotatedCode>
+
+```json filename="tokens.json" marks="2,4,5,6,18,27"
+{
+  "color": {
+    "emerald": {
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2, 0.8, 0.6],
+          "hex": "#33cc99"
+        }
+      }
+    },
+    "background": {
+      "accent": {
+        "strong": {
+          "default": {
+            "$type": "color",
+            "$value": "{color.emerald.500}"
+          }
+        }
+      }
+    }
+  },
+  "border": {
+    "focus": {
+      "$type": "border",
+      "$value": {
+        "color": "{color.border.focus}",
+        "width": "{border-width.200}",
+        "style": "solid"
+      }
+    }
+  }
+}
+```
+
+1. **Group.** Organizes tokens. Tools should not infer the token's type or use from it.
+2. **Token.** A name with a value. Its full name joins the groups with dots: `color.emerald.500`.
+3. **Type.** `$type` tells tools how to handle the value.
+4. **Value.** `$value` holds the value. Here it is explicit: color space and components.
+5. **Alias.** The value is another token: its full name in curly braces. Curly braces can only point to complete tokens, not to groups ([Format Module: Curly brace syntax](https://www.designtokens.org/TR/2025.10/format/#curly-brace-syntax-token-references)).
+6. **Composite token.** The value has several named parts: color, width, and style. The example is abridged: the two tokens it points to, `color.border.focus` and `border-width.200`, would have to be defined in the file too.
+
+</AnnotatedCode>
+
+Some rules that affect how you will name your tokens ([Format Module: Character restrictions](https://www.designtokens.org/TR/2025.10/format/#character-restrictions)):
+
+- Names can't start with `$`.
+- Names can't contain `{`, `}`, or `.`.
+- Names are case-sensitive, but the specification warns that two names that differ only in case can produce duplicates when they are converted to code.
+
+The specification recommends the `.tokens` or `.tokens.json` file extensions ([Format Module: File extensions](https://www.designtokens.org/TR/2025.10/format/#file-extensions)).
+
+## Current status
+
+- **Version:** 2025.10, published on October 28, 2025 as a *Final Community Group Report*.
+- **It is not a W3C standard**, nor is it on the W3C standards track. It is published by a community group.
+- **It is stable.** The document says that it is considered stable and that updates will come in new specifications that supersede it.
+
+Source: [Format Module: Status of this document](https://www.designtokens.org/TR/2025.10/format/#sotd).
+
+<Callout variant="note">
+
+"It is not a W3C standard" doesn't mean it isn't reliable. It means it hasn't gone through the formal W3C standards process. The document itself says that, after broad consensus, it is intended for tools to implement.
+
+</Callout>
+
+## DTCG in Figma
+
+Figma imports and exports variables in DTCG format ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)):
+
+- **Export one mode:** Variables view → right-click the mode → *Export mode*.
+- **Export all the modes in a collection:** right-click the collection → *Export modes*.
+- **Import:** create a new collection and drag one or more JSON files into the Variables view. Each file creates a mode.
+- **Update a collection:** right-click a mode in an existing collection → *Import mode*. Variables that match in name and type are updated.
+
+There are import restrictions worth knowing from the start:
+
+| DTCG type | Figma variable | Import restriction |
+|---|---|---|
+| `color` | Color | Only sRGB and HSL color spaces |
+| `dimension` | Number | Only the `px` unit |
+| `fontFamily` | String | A single font name, not a list |
+| `duration` | Number | Only the `s` unit |
+| `number` | Number or Boolean | Boolean if it has the extension `com.figma.type: "boolean"` |
+| `string` | String | Not an official DTCG type, but Figma accepts it |
+
+In addition, Figma turns the dots between groups into slashes (`color.accent.light` becomes `color/accent/light`) and, if two tokens end up with the same name, it imports only the first one (same source).
+
+When exporting, Figma doesn't undo those conversions: sizes come out as `number` without a unit, and the font family as `string`. Also, aliases that point to another collection come out with their value already resolved. We explain it in [What Figma exports is almost DTCG](/start-here/figma-dtcg-tailwind#2-what-figma-exports-is-almost-dtcg).
+
+<Callout variant="warning">
+
+DTCG allows `rem` units and other color spaces, but Figma only imports `px` and sRGB or HSL. A valid DTCG file doesn't always import completely into Figma. We will keep this in mind when we design our scales.
+
+</Callout>
+
+## How we use it in DesignToken101
+
+DTCG is the **midpoint** between Figma and the code. We export the variables from Figma, normalize them to strict DTCG, and a translation tool converts them to CSS variables. You will see the whole process in [How Figma, DTCG, and Tailwind fit together](/start-here/figma-dtcg-tailwind).
+
+<InCode title="Modes are not in the Format Module">
+
+The Format Module doesn't define modes. To express light and dark there is the Resolver Module, which organizes tokens into *sets* (always loaded) and *modifiers* (axes of variation) with *contexts* (the possible values, such as `light` and `dark`). Its documents use the `.resolver.json` extension ([Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)).
+
+Figma, for its part, exports one file per mode. In DesignToken101 we join those files with a Resolver Module document; we will see it in [the From Figma to code module](/figma-to-code/css-variables#the-modes).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- DTCG is the common format for moving tokens between tools: a JSON file with `$value`, `$type`, and aliases in curly braces.
+- Version 2025.10 is stable, although it is not a W3C standard.
+- Figma imports and exports DTCG with limitations: only `px`, sRGB or HSL, and aliases to another collection come out resolved.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Design Tokens Color Module 2025.10](https://www.designtokens.org/tr/2025.10/color)
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/TR/2025.10/resolver/)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)

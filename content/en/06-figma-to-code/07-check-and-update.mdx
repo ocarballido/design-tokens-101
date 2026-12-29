@@ -1,0 +1,149 @@
+---
+title: Check and update
+meta_title: "Check and update tokens in code"
+description: "What to do when a variable changes in Figma: the cycle of exporting, generating, and checking. What the automated check watches, which design errors it catches, and what it can't see."
+nav_title: Check and update
+lastReviewed: 2026-10-05
+---
+
+Token code is generated: nobody writes it by hand. That has a practical consequence: when you change something in Figma, the code doesn't change until you generate it again, and it pays to know whether the result is the expected one. In this lesson you will see the cycle of a change and what DesignToken101 checks on each round.
+
+**On this page**
+
+- [The cycle of a change](#the-cycle-of-a-change)
+- [What the check watches](#what-the-check-watches)
+- [The design errors it catches](#the-design-errors-it-catches)
+- [What it can't see](#what-it-cant-see)
+- [Key takeaways](#key-takeaways)
+
+## The cycle of a change
+
+<Flow caption="The cycle of a change in the DesignToken101 tokens, from Figma to the published code.">
+  <FlowStep title="Change the variable" meta="In Figma, or the code token in its file" />
+  <FlowStep title="Export" meta="Export modes on the collection" />
+  <FlowStep title="Replace the files" meta="The folder of that collection" />
+  <FlowStep title="Generate" meta="npm run tokens" />
+  <FlowStep title="Check" meta="npm run check:tokens" />
+  <FlowStep title="Review and save" meta="The CSS changes, in a commit" />
+</Flow>
+
+1. **Change the variable.** In Figma, as always. If the token is a code one, in `tokens/code-only.tokens.json` and in the system specification; if it is a text style, in the specification table and in `text-styles.css`.
+2. **Export.** Right-click the collection and **Export modes** ([Export the modes](/modes/create-modes#export-the-modes)).
+3. **Replace the files.** Those in that collection's folder, whole, without editing them.
+4. **Generate.** A command normalizes the export and generates the two layers.
+5. **Check.** Another command reviews the result and fails if something doesn't add up.
+6. **Review and save.** Look at what has changed in the generated CSS. If you changed one alias, one line should change; if twenty change, something else moved in Figma.
+
+<Callout variant="recommendation">
+
+Export the whole collection, not a single mode, and replace the complete folder. That way the files are always a snapshot of Figma at one moment, and never a mix of two exports.
+
+</Callout>
+
+Step 6 is the one that teaches a designer the most: the CSS change is the exact reflection of what you changed in Figma. If it isn't, the difference tells you what you touched by accident.
+
+## What the check watches
+
+The check compares what is generated with its sources: the Figma export, the system specification, and Tailwind CSS. There are nine groups of rules:
+
+| What it compares | What it requires |
+|---|---|
+| The code syntax of each Figma variable | That it is its path with hyphens: `var(--t101-` + path + `)`, and that the variable exists in CSS |
+| The CSS references | That each `var(--t101-…)` points to a variable that exists |
+| The mode blocks | That each Dark block has exactly the `Semantic color` tokens, and the Desktop one, those of `Layout` |
+| The color primitives | That the CSS hexadecimal is that of the Figma export |
+| The code tokens | That their values are those in the specification. And that the three that moved from code to Figma are in the export and give the same CSS as before |
+| The descriptions of the semantic tokens | That each one has its own and that it doesn't cite internal references, such as a decision number |
+| The text styles | That each `type-*` class has the family, size, line height, and weight in the table ([Text styles in code](/figma-to-code/text-styles-in-code)) |
+| The Tailwind CSS classes | That the token ones exist, such as `bg-neutral-default` or `desktop:`, and that those of the default theme don't, such as `bg-red-500` or `p-4` |
+| The components | That they have no arbitrary values, such as `p-[13px]`, except for the justified exceptions, and that the variable syntax in parentheses points to a token that exists ([Square brackets](/components/variants-to-classes#square-brackets)) |
+
+The row for Tailwind CSS classes also watches the namespaces per property, which work but aren't documented ([One namespace per property](/figma-to-code/tailwind-theme#one-namespace-per-property)). If a version of Tailwind CSS stops generating `bg-neutral-default`, the check fails before publishing.
+
+<Callout variant="note">
+
+A check is as good as the errors it catches. Each rule was also tested in the negative: with a copy of the project, the error was introduced on purpose and it was checked that the rule failed.
+
+</Callout>
+
+## The design errors it catches
+
+Several errors that start in Figma, and that Figma doesn't warn about, show up here:
+
+- **Renaming a variable without changing its code syntax.** When renaming, Figma keeps aliases and bindings, but doesn't change the code syntax ([If you have to rename](/naming/create-variables#if-you-have-to-rename)). The CSS variable would keep the old name. The check catches it because the code syntax is no longer the path.
+- **Duplicating a variable and not changing its code syntax.** Two variables with the same name in CSS. The same rule catches it: the copy's code syntax isn't its path. Before that rule existed, the check only looked at whether the code syntax had its variable in CSS, and this error got through, because the copied name exists (negative test of 2026-10-04).
+- **A value that changes along the way.** When the backgrounds with transparency moved from code to Figma, the CSS had to stay the same. Without correcting the float32 opacity, it didn't, and the check caught the `e5` ([Opacity in float32](/figma-to-code/normalize-the-export#opacity-in-float32)).
+
+<Callout variant="warning">
+
+The most common mistake when going from Figma to code is expecting the export to keep everything: aliases, units, text styles. It doesn't keep them. If your chain has no step that recovers them and no check that watches it, the CSS can look right and have lost the alias layer.
+
+</Callout>
+
+## What it can't see
+
+The check compares texts and values. It doesn't look at the design:
+
+- **Contrast.** That a text and background pair reads well in Light and in Dark is checked separately; you will see it in the Accessibility module ([Text contrast](/accessibility/text-contrast#how-to-check-a-pair)).
+- **Usage.** It doesn't know whether a component uses `text-neutral-subtle` where it should use `text-neutral-default`.
+- **Dev Mode.** It doesn't see how Figma shows the code syntax in the inspect panel.
+
+That is why step 6 of the cycle, reviewing the change, is still yours.
+
+<InCode title="The commands of the cycle">
+
+From the project root, after replacing the files in `tokens/figma/`:
+
+```bash
+npm run tokens
+npm run check:tokens
+```
+
+`npm run tokens` runs normalization (`node tools/figma-to-dtcg.mjs`) and Terrazzo (`tz build`). `npm run check:tokens` runs `tools/check-tokens.mjs`, which uses the Tailwind CSS compiler to generate the classes it checks. Without errors, it ends like this:
+
+```txt
+tokens.css: 163 in :root · 33 in [data-theme="dark"] · 33 in prefers-color-scheme · 9 in Desktop
+theme.css: 95 Tailwind variables
+src/: 73 files · 9 arbitrary values (5 exceptions)
+Semantic tokens: 89 valid descriptions (per mode)
+No errors.
+```
+
+With an error, it names it and ends with a non-zero exit code, so that an automated process can stop. This is the result with the old code syntax from [If you have to rename](/naming/create-variables#if-you-have-to-rename). In Figma, the code syntax belongs to the variable, not to the mode, so the new export brings it the same in `Light.tokens.json` and in `Dark.tokens.json`:
+
+```txt
+6 error(s):
+- Missing --t101-color-text-accent (Figma code syntax) in :root
+- color/text/accent/default: code syntax var(--t101-color-text-accent) ≠ var(--t101-color-text-accent-default) (variable path)
+- Missing --t101-color-text-accent (Figma code syntax) in :root
+- color/text/accent/default: code syntax var(--t101-color-text-accent) ≠ var(--t101-color-text-accent-default) (variable path)
+- The darkAttr block doesn't match Semantic color
+- The darkMedia block doesn't match Semantic color
+```
+
+A single design error gives six messages. They read like this:
+
+- **The first two, repeated:** one for each mode file. The first says that the code syntax variable doesn't exist in CSS; the second, that the code syntax isn't the path. The second is the one that points to the cause.
+- **The last two:** the CSS Dark blocks no longer match the collection, because the collection says it has a variable with a name the CSS doesn't have. They are a consequence of the same error.
+
+Once the code syntax is fixed in Figma and the collection exported again, all six disappear. The development session checked it on 2026-10-05, with the complete project and the Tailwind CSS rule included. The `theme.css` count includes the two variables for the default family, in addition to the 93 from the tokens.
+
+The script is in the repository: [tools/check-tokens.mjs](https://github.com/ocarballido/design-tokens-101/blob/main/tools/check-tokens.mjs).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- A change in Figma reaches code in a cycle: export the collection, replace its folder, generate, check, and review.
+- The check compares what is generated with Figma, with the specification, and with Tailwind CSS, and catches errors Figma doesn't warn about, such as an old code syntax.
+- It doesn't see the design: contrast and the use of each token are reviewed separately.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma Plugin API: Variable](https://developers.figma.com/docs/plugins/api/Variable/)
+- [DesignToken101 repository: tools/check-tokens.mjs](https://github.com/ocarballido/design-tokens-101/blob/main/tools/check-tokens.mjs)

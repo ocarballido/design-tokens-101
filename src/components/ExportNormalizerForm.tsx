@@ -1,7 +1,7 @@
 'use client';
 
 import { Download } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   SCOPE_TYPES,
@@ -59,6 +59,7 @@ let nextKey = 0;
 
 export function ExportNormalizerForm({ source }: { source: string }) {
   const t = useTranslations('ToolNormalize');
+  const locale = useLocale();
   const [collections, setCollections] = useState<Collection[]>([]);
   const [choices, setChoices] = useState<Record<string, string>>({});
   const [status, setStatus] = useState('');
@@ -148,7 +149,7 @@ export function ExportNormalizerForm({ source }: { source: string }) {
   );
   useEffect(() => () => links.forEach((link) => URL.revokeObjectURL(link.url)), [links]);
 
-  const script = useMemo(() => withScopeTypes(source, map), [source, map]);
+  const script = useMemo(() => withScopeTypes(source, map, locale), [source, map, locale]);
   const scopeTypesBlock = /\/\/ <scope-types>[\s\S]*?\/\/ <\/scope-types>/.exec(script)?.[0] ?? '';
 
   const legend = (entry: Unresolved, key: 'decisionLegend' | 'errorDecision') =>

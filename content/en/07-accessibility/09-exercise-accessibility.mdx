@@ -1,0 +1,121 @@
+---
+title: "Exercise: review your tokens"
+meta_title: "Exercise: review the accessibility of your tokens"
+description: "With the table of color pairs from module 6, check the contrast of your system in each mode, review states, focus, sizes, and user preferences, and write an accessibility decision log."
+nav_title: Exercise
+lastReviewed: 2026-10-07
+---
+
+In this exercise you review your token system with the module's criteria. You start from the table of pairs you prepared in module 6 and end with a decision log: what complies, what you have fixed, and what you accept, with its reason. That log is the basis of the [course's final exercise](/final-exercise/exercise-final#step-1-gather-your-decisions).
+
+**On this page**
+
+- [What you need](#what-you-need)
+- [Step 1 Complete the text table](#step-1-complete-the-text-table)
+- [Step 2 Add the non-text pairs](#step-2-add-the-non-text-pairs)
+- [Step 3 Review the states without color](#step-3-review-the-states-without-color)
+- [Step 4 Review the focus](#step-4-review-the-focus)
+- [Step 5 Add up the size of two controls](#step-5-add-up-the-size-of-two-controls)
+- [Step 6 Review the preferences](#step-6-review-the-preferences)
+- [Step 7 Write the decision log](#step-7-write-the-decision-log)
+- [Check your review](#check-your-review)
+- [Key takeaways](#key-takeaways)
+
+## What you need
+
+- The table of text and background pairs from [step 7 of the module 6 exercise](/figma-to-code/exercise-figma-to-code#step-7-prepare-the-color-pairs), with the hex of each mode.
+- Your Figma file, with the collections and the components.
+- A contrast checker that uses the WCAG 2.2 formula: the one in Figma's color picker, or a script like the one in [Text contrast](/accessibility/text-contrast#in-figma).
+- If you have your interface in code, Chrome and its Rendering panel ([Motion and transparency](/accessibility/motion-and-transparency#how-to-test-it)).
+
+Decide before you start which level you are aiming at. In this exercise we use WCAG 2.2 level AA, like DesignToken101.
+
+## Step 1 Complete the text table
+
+Add to your table a contrast ratio column and a result column for each mode:
+
+| Text | Background | Light | Dark | Result |
+|---|---|---|---|---|
+| `color/text/neutral/default` | `color/background/neutral/default` | 17.79 | 18.89 | AA and AAA in both modes |
+
+The row is DesignToken101's. For each of your pairs:
+
+1. Calculate the ratio with the hex of each mode, without rounding.
+2. Compare it with 4.5:1. If you use the large text exception, note at which size the pair is used and check that that size doesn't change with your modes.
+3. If a pair falls short, write it down: you will decide on it in step 7.
+
+If a background has transparency, calculate the pair with the lightest and the darkest thing that can pass underneath ([Backgrounds with transparency](/accessibility/text-contrast#backgrounds-with-transparency)).
+
+## Step 2 Add the non-text pairs
+
+Make a second table with what isn't text and has to contrast 3:1:
+
+- **The focus ring**, against **every background where there is a control**: the page, the surfaces, the messages with links, the header.
+- **The selected or current option mark**, against the background around it.
+- **The borders that identify a control**, such as that of a text field.
+- **The icons that identify a control.**
+
+Leave out hover, decorative borders, and the background of a control already identified by its text ([What doesn't need 3:1](/accessibility/non-text-contrast#what-doesnt-need-31)).
+
+## Step 3 Review the states without color
+
+For each state and each message in your design that changes color (current option, selected, link, error, success), answer the three questions of [Review your states](/accessibility/use-of-color#review-your-states):
+
+1. Is there another cue besides color?
+2. If not, do the two colors contrast 3:1 with each other, in each mode?
+3. If not that either, do you fix it or accept it?
+
+## Step 4 Review the focus
+
+Choose two components operated with the keyboard, one with a background and one without, and answer the three questions of [Focus](/accessibility/focus#three-questions):
+
+1. **Is it visible?** Its `focus` variant has a ring with a color token and a width token.
+2. **Is it entirely visible?** If your interface has a fixed header or footer, can the component end up underneath?
+3. **Is it visible enough?** If the ring is 2 px and goes outside or against the edge on the inside, it meets the 2.4.13 size. Check that it doesn't match the color of another stroke of the component.
+
+## Step 5 Add up the size of two controls
+
+Choose your two smallest controls and add up their tokens: padding on each side plus the content (an icon, or a line of text with its line height). Check that both are over 24 × 24 px. If one falls short, note which token you would change ([A size is a sum of tokens](/accessibility/size-and-spacing#a-size-is-a-sum-of-tokens)).
+
+## Step 6 Review the preferences
+
+- **Motion.** List your duration tokens and where they are used. For each animation, note whether it is motion and whether it is removed with `prefers-reduced-motion`.
+- **Transparency.** For each token with transparency, write down which opaque semantic token replaces it with `prefers-reduced-transparency`.
+- **Forced colors.** If you have the interface in code, emulate `forced-colors: active` and go through the page with the Tab key ([How to test it](/accessibility/forced-colors-and-contrast#how-to-test-it)). If you only have it in Figma, review in each state what would tell it apart without color: a width, an underline, an icon, a border.
+
+## Step 7 Write the decision log
+
+For each thing that doesn't comply, make a decision and write it down. There are two ways out:
+
+- **Fix:** you change an alias or a value, and check the affected pairs again in all modes.
+- **Accept the risk:** you leave it as it is, with the reason and the alternative written down, so that whoever inherits it can change it.
+
+Use a table like this one. The two rows are real DesignToken101 decisions:
+
+| What fails | Criterion and level | Decision | Reason | Alternative | Date |
+|---|---|---|---|---|---|
+| Focus ring on the translucent header in Light: 2.74:1 | 1.4.11, AA | Fixed: `translucent` at 96% in Light | The fix is in one token and doesn't change the design | Opaque header; two-color ring | 2026-10-05 |
+| Current option of the language and theme selectors with no cue besides color: 1.09:1 | 1.4.1, A | Accepted risk | Design chosen for the header; the screen reader does announce the current option | 1 px border with `border/accent/strong` | 2026-10-03, reviewed on 2026-10-05; the language selector, 2026-12-29 |
+
+Also note what complies above your level (an AAA criterion), so as not to lose it in a future change.
+
+## Check your review
+
+Your review is ready if you can answer yes to these questions:
+
+- Does each text pair have its ratio in each mode, without rounding?
+- Is the focus ring checked against every background where there is a control?
+- Does each state have a cue besides color, or a written decision?
+- Are your smallest controls over 24 × 24 px as a sum of tokens?
+- Does each token with transparency have its opaque fallback?
+- Does each thing that doesn't comply have a decision, a reason, and a date?
+
+<Takeaways>
+
+## Key takeaways
+
+- You have the contrast of your system checked pair by pair and mode by mode, for text and for what isn't text.
+- You have reviewed your states, your focus, your sizes, and your preferences with the module's criteria.
+- You have an accessibility decision log, the basis of the course's final exercise.
+
+</Takeaways>

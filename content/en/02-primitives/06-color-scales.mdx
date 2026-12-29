@@ -1,0 +1,199 @@
+---
+title: Color scales
+meta_title: "Color scales for tokens"
+description: The method DesignToken101 uses to build the accent scale and the neutral scale from the brand color, the result with its contrast, and how to create the variables in Figma.
+nav_title: Color scales
+lastReviewed: 2026-10-08
+---
+
+With the color space decided, you can build the scales. DesignToken101 starts from a single brand color, `#33CC99`, and generates two scales of eleven steps: the accent one and the neutral one. In this lesson you will see the method step by step, the result, and what it says about the use of each color.
+
+**On this page**
+
+- [The method](#the-method)
+- [The accent scale](#the-accent-scale)
+- [The neutral scale](#the-neutral-scale)
+- [What the scale says about its use](#what-the-scale-says-about-its-use)
+- [Palette names](#palette-names)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The method
+
+<Flow caption="The seven steps to build the accent scale from the brand color.">
+  <FlowStep title="Convert the brand color to oklch" meta="#33CC99 → L 0.755 · C 0.145 · H 165.4" />
+  <FlowStep title="Choose a reference curve" meta="L and C of Tailwind CSS green" />
+  <FlowStep title="Place the brand color at its step" meta="The one with the closest L: 500" />
+  <FlowStep title="Scale the chroma" meta="0.145 ÷ 0.219 ≈ 0.66 at every step" />
+  <FlowStep title="Keep the hue" meta="H 165.4 at all eleven steps" />
+  <FlowStep title="Fit to sRGB" meta="Reduce the chroma if it doesn't fit" />
+  <FlowStep title="Check the contrast" meta="WCAG 2.2 on the hex code" />
+</Flow>
+
+**1. Convert the brand color to oklch.** `#33CC99` is oklch(0.755 0.145 165.4). You saw why oklch in [Color space](/primitives/color-space).
+
+**2. Choose a reference curve.** A scale of eleven steps needs eleven lightness values (L) and eleven chroma values (C). You can decide them by eye, but it is hard to keep the jumps even. The method copies those figures from a scale that is already proven: the **reference curve**.
+
+"Curve" means how L and C change across the steps. In a scale like Tailwind CSS's, L goes down from `50` (almost white) to `950` (almost black), and C goes up toward the middle steps and down again at the ends, because very light or very dark colors allow less chroma (you can see it in [oklch.com](https://oklch.com/): the gamut narrows at the top and bottom).
+
+DesignToken101 takes the curve of Tailwind CSS v4 `green`, because its hue (≈150) is close to the brand's (165.4) ([Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)). The script values match the source CSS of Tailwind CSS 4.3.3 ([theme.css](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.3/packages/tailwindcss/theme.css)). The one with the closest hue is `emerald` (162.5), so the [Generate scales](/tools/color-scales) tool, which suggests the curve with the most similar hue, gives a different scale for `#33CC99`: the brand color lands on `400`. Two columns are taken from `green`, L and C; the hue is the brand's. Taking these figures doesn't force you to use Tailwind CSS in your code: what comes out is hex colors, which work just the same in CSS, in Tailwind, or in any other tool. This is the reference and what comes out of it:
+
+| Step | L of `green` | C of `green` | L of `emerald` | C of `emerald` |
+|---|---|---|---|---|
+| 50 | 0.982 | 0.018 | 0.982 | 0.012 |
+| 100 | 0.962 | 0.044 | 0.962 | 0.029 |
+| 200 | 0.925 | 0.084 | 0.925 | 0.056 |
+| 300 | 0.871 | 0.150 | 0.871 | 0.099 |
+| 400 | 0.792 | 0.209 | 0.792 | 0.139 |
+| 500 | 0.723 | 0.219 | 0.755 | 0.145 (brand) |
+| 600 | 0.627 | 0.194 | 0.627 | 0.129 |
+| 700 | 0.527 | 0.154 | 0.527 | 0.102 |
+| 800 | 0.448 | 0.119 | 0.448 | 0.079 |
+| 900 | 0.393 | 0.095 | 0.393 | 0.063 |
+| 950 | 0.266 | 0.065 | 0.266 | 0.043 |
+
+The L of `emerald` is that of `green` at every step except `500`, which is the brand's. The C of `emerald` is that of `green` multiplied by 0.66 (step 4).
+
+**3. Place the brand color at its step.** The brand color goes exactly as it is, without touching it, at the step whose L is closest to its own. Its L is 0.755; on the `green` curve, `400` has 0.792 and `500`, 0.723. The closest is `500`.
+
+**4. Scale the chroma.** The brand color is less intense than the reference: at step `500`, 0.145 versus 0.219. The chroma of every step is multiplied by that ratio, 0.66. That way the whole scale has the intensity of the brand.
+
+**5. Keep the hue.** Every step uses the brand's hue, 165.4. L and C are taken from the reference, never the hue.
+
+**6. Fit to sRGB.** If a step doesn't fit in sRGB, its chroma is reduced and L and H are kept. With this brand color no step needs it.
+
+**7. Check the contrast.** It is calculated with the WCAG 2.2 formula on the hex code of each step ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)).
+
+<Callout variant="recommendation">
+
+The method is ours, not a standard. We chose it because it can be reproduced with a script and because the brand color appears in the scale exactly as it is. If your brand has a different hue, use as a reference the Tailwind CSS curve whose hue is closest to yours: the method works the same, because it takes L and C from the reference, not the hue. Each curve is tuned for its color (the `yellow` one, for example, is lighter in the middle steps), so a curve close to your brand's hue usually forces you to clip less chroma when converting to sRGB.
+
+</Callout>
+
+## The accent scale
+
+<ColorScale palette="emerald" highlight="500" highlightLabel="Brand color" caption="Emerald scale: the DesignToken101 accent, from step 50 to 950." />
+
+| Step | oklch | Hex | Contrast with white | Contrast with `neutral/950` |
+|---|---|---|---|---|
+| 50 | 0.982 0.012 165.4 | `#F2FCF7` | 1.05 | 18.86 |
+| 100 | 0.962 0.029 165.4 | `#E1F9EE` | 1.11 | 17.86 |
+| 200 | 0.925 0.056 165.4 | `#C4F3DD` | 1.22 | 16.19 |
+| 300 | 0.871 0.099 165.4 | `#93EAC5` | 1.42 | 13.94 |
+| 400 | 0.792 0.139 165.4 | `#4FD7A6` | 1.81 | 10.92 |
+| **500** | **0.755 0.145 165.4** | **`#33CC99`** (brand) | 2.05 | 9.63 |
+| 600 | 0.627 0.129 165.4 | `#0EA075` | 3.33 | 5.93 |
+| 700 | 0.527 0.102 165.4 | `#1A7D5C` | 5.08 | 3.89 |
+| 800 | 0.448 0.079 165.4 | `#1F624A` | 7.23 | 2.73 |
+| 900 | 0.393 0.063 165.4 | `#1F503E` | 9.23 | 2.14 |
+| 950 | 0.266 0.043 165.4 | `#0D2C20` | 15.02 | 1.32 |
+
+Look at `500`: its L (0.755) isn't the reference's (0.723), because it is the brand's. It is the only step that doesn't follow the curve.
+
+## The neutral scale
+
+Neutrals are the grays of the interface: backgrounds, text, and borders. Tailwind CSS has several gray scales. The method uses two: `neutral`, with no chroma, and `gray`, with a slight bluish tint ([theme.css](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.3/packages/tailwindcss/theme.css)). It mixes them and gives them the brand's hue:
+
+- **L** from `neutral`.
+- **C** from `gray` multiplied by 0.5: a gentle tint.
+- **H** from the brand, 165.4.
+
+<ColorScale palette="neutral" caption="Neutral scale: grays with a gentle tint of the brand's hue." />
+
+| Step | oklch | Hex | Contrast with white | Contrast with `neutral/950` |
+|---|---|---|---|---|
+| 50 | 0.985 0.001 165.4 | `#F9FAFA` | 1.05 | 18.89 |
+| 100 | 0.970 0.002 165.4 | `#F4F5F5` | 1.09 | 18.09 |
+| 200 | 0.922 0.003 165.4 | `#E3E6E5` | 1.26 | 15.73 |
+| 300 | 0.870 0.005 165.4 | `#D1D5D3` | 1.48 | 13.33 |
+| 400 | 0.708 0.011 165.4 | `#9BA39F` | 2.58 | 7.65 |
+| 500 | 0.556 0.013 165.4 | `#6C7671` | 4.70 | 4.20 |
+| 600 | 0.439 0.015 165.4 | `#4B5550` | 7.74 | 2.55 |
+| 700 | 0.371 0.017 165.4 | `#38433E` | 10.29 | 1.92 |
+| 800 | 0.269 0.017 165.4 | `#1F2924` | 14.99 | 1.32 |
+| 900 | 0.205 0.017 165.4 | `#101A15` | 17.79 | 1.11 |
+| 950 | 0.145 0.014 165.4 | `#050C09` | 19.76 | 1.00 |
+
+<Callout variant="recommendation">
+
+Neutrals tinted with the brand's hue, with a gentle tint. A pure gray also works; the tint aims to make the grays and the accent look like they belong to the same family. It is an aesthetic decision: if your brand doesn't need it, use `tint=0`.
+
+</Callout>
+
+## What the scale says about its use
+
+WCAG 2.2 asks for a minimum contrast of 4.5:1 for normal text and 3:1 for large text ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). The tables already tell you which combinations work:
+
+- **The brand color doesn't take white text:** 2.05:1. With dark text (`neutral/950`) it reaches 9.63:1.
+- **For white text on the accent** you need `700` or darker: 5.08:1.
+- **For a link on a white background** `500` doesn't work either. `700` does.
+- **The lightest gray that works for text on white** is `neutral/500`: 4.70:1.
+
+Which combination the website uses for each thing is decided in the semantic tokens ([Semantic color tokens](/relations/semantic-color)), and contrast is studied in depth in the Accessibility module ([Text contrast](/accessibility/text-contrast)).
+
+## Palette names
+
+The accent palette is called **`emerald`**: its hue, 165.4, is close to that of Tailwind CSS `emerald`, between 162 and 173 depending on the step ([theme.css](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.3/packages/tailwindcss/theme.css)). It isn't called `brand` or `accent`, because of the rule you saw in [What is a primitive](/primitives/what-is-a-primitive#the-name-says-what-the-value-is).
+
+The neutral palette is called **`neutral`**, like the Tailwind CSS gray scale: it is named after its nature, not a hue.
+
+## In Figma
+
+In the `Primitives` collection, create one Color variable per step: `color/emerald/50` … `color/emerald/950` and `color/neutral/50` … `color/neutral/950` ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+
+1. Type the value in hex, the one from the table or the one the script gives you.
+2. In the scope, uncheck every property.
+3. Check *Hide from publishing* ([Figma: Hide styles, components, and variables when publishing](https://help.figma.com/hc/en-us/articles/360039238193)).
+4. Add the Web code syntax: `var(--t101-color-emerald-500)`.
+
+<Callout variant="recommendation">
+
+Color primitives have no scope and are hidden from publishing: nobody applies them to a design. Their only purpose is to be the target of the semantic tokens. That way, whoever designs with the library picks `color/text/neutral/default`, not `neutral/900`. We expand on this in [The complete collection](/primitives/primitives-collection).
+
+</Callout>
+
+So that you don't have to calculate the scales by hand, [Generate scales](/tools/color-scales) applies this method to your color and its neutrals and gives you a file to import into Figma.
+
+<InCode title="Generate your scales with tools/scales.py">
+
+From the root of the repository:
+
+```bash
+python3 tools/scales.py
+```
+
+The script prints each scale with its oklch, its hex code, and its contrast with white and with `neutral/950`, and it marks the brand step and the steps where fitting to sRGB clips the chroma. It also writes `tools/scales.json`.
+
+To generate the scales for another brand, change the input values at the end of the script. The color goes in hex, the value you will store in Figma:
+
+```python filename="tools/scales.py"
+ACCENT_HEX = '#33CC99'  # DesignToken101 brand color (S8)
+TINT = 0.5              # chroma of the neutrals: gray × 0.5 (S11); 0 = pure gray
+REFERENCE = 'green'     # reference curve: one of TW_CURVES (S10)
+out = build(ACCENT_HEX, TINT, REFERENCE)
+```
+
+`build` applies the method of this lesson. `TINT` is the chroma multiplier for the neutrals. `REFERENCE` is the curve: the script has the 17 color palettes of Tailwind CSS 4.3.3 (`red`, `orange`, `amber`, `yellow`, `lime`, `green`, `emerald`, `teal`, `cyan`, `sky`, `blue`, `indigo`, `violet`, `purple`, `fuchsia`, `pink`, and `rose`).
+
+At the end, the script warns you in three cases: if the brand color has no chroma (a gray; its hue doesn't exist and the neutrals come out without a tint), if it falls on an end step (50, 100, 900, or 950), and if fitting to sRGB clips the chroma at any step.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- A color scale has eleven steps, from 50 to 950, with the lightness and chroma curve of a reference scale.
+- The brand color goes exactly at its step, and the chroma is adjusted to its intensity.
+- The contrast table says which steps work for text and which don't.
+
+</Takeaways>
+
+## Sources
+
+- [Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)
+- [Tailwind CSS: theme.css (source code, v4.3.3)](https://github.com/tailwindlabs/tailwindcss/blob/v4.3.3/packages/tailwindcss/theme.css)
+- [WCAG 2.2: Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Hide styles, components, and variables when publishing](https://help.figma.com/hc/en-us/articles/360039238193)
+- [Björn Ottosson: A perceptual color space for image processing](https://bottosson.github.io/posts/oklab/) (blog by the author of Oklab)

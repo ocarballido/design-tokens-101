@@ -1,0 +1,121 @@
+---
+title: Component accessibility
+meta_title: "The accessibility of a component"
+description: "What accessibility asks of a component and tokens don't solve: the right HTML element, an accessible name that contains the visible text, the states ARIA announces, and a border that shows with forced colors."
+nav_title: Component accessibility
+lastReviewed: 2026-10-06
+---
+
+Tokens solve contrast, the focus ring, and the size of controls: you saw it in [module 7](/accessibility/wcag-and-tokens). The rest depends on the component: which element it is, what it is called for a screen reader, and how it announces its states. In this lesson you will see that part, with DesignToken101's components as an example, and a case in which a component complies with the tokens and still fails.
+
+**On this page**
+
+- [What tokens don't solve](#what-tokens-dont-solve)
+- [The right element](#the-right-element)
+- [A name that contains what you see](#a-name-that-contains-what-you-see)
+- [States that are announced](#states-that-are-announced)
+- [Without relying on color](#without-relying-on-color)
+- [A border for forced colors](#a-border-for-forced-colors)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## What tokens don't solve
+
+Criterion 4.1.2 Name, Role, Value is **level A**: in every user interface component, the name and role can be programmatically determined, and the states that the user changes can be read and are communicated when they change. The criterion's guide adds that standard HTML controls already meet it if used according to their specification; custom controls need ARIA ([Understanding 4.1.2](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)).
+
+No token takes part in that. A button can have perfect contrast and not be a button for a screen reader.
+
+## The right element
+
+A button performs an action; a link takes you somewhere else. The WAI-ARIA patterns guide puts it this way: the actions of a button are distinct from the function of a link, and the appearance and role of a control have to match what it does ([WAI-ARIA APG: Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)).
+
+DesignToken101's `Button` looks the same in both cases, but changes element:
+
+- **With `href`**, it is a link (`<a>`): it takes you to another page.
+- **Without `href`**, it is a button (`<button>`): it performs an action on the page.
+
+In Figma there is no difference: `href` is a prop that has no property, because it doesn't change the drawing. That is why the decision is written in the anatomy table or in the component description, not in a variant.
+
+## A name that contains what you see
+
+Criterion 2.5.3 Label in Name is **level A**: if a control has a text label, its accessible name contains that text ([Understanding 2.5.3](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)). Someone who operates the web by voice says what they see, and the name has to match.
+
+Three DesignToken101 cases:
+
+- **A button with text** is named after its text. Nothing else is needed.
+- **A button with an icon and no text**, such as the one that copies code, needs a written name ("Copy code"). In DesignToken101's anatomy, that name is a required prop, `label`, and the icon has `aria-hidden` so that it isn't read twice.
+- **The side menu sections** show a number before the title. The number is part of the name ("1 Fundamentals"), with a hidden space between the two so that it isn't read as "1Fundamentals".
+
+## States that are announced
+
+A section that opens and closes follows the WAI-ARIA Disclosure pattern: the header is a button with `aria-expanded`, which is `true` when the content is visible and `false` when it isn't; it can have `aria-controls` with the content it opens, and it is activated with Enter and with Space ([WAI-ARIA APG: Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)).
+
+In DesignToken101 two components follow it: the side menu sections and the **In code** blocks. In both, the state has a name on each side:
+
+| In Figma | In React | What the reader announces |
+|---|---|---|
+| `open` variant | `defaultOpen` prop (how it starts) and an internal state | `aria-expanded` |
+| `current` variant | `current` prop | `aria-current` on the current lesson |
+
+The Figma `open` variant doesn't have the same name as the React prop, and that is on purpose: in Figma you draw how it looks, open or closed; in React, the prop says how it starts, and the person changes it afterwards. What is announced is always the state at that moment.
+
+<InCode title="The Disclosure pattern of InCode">
+
+The header of the **In code** block is a `<button>` with `aria-expanded` and `aria-controls`:
+
+```tsx filename="src/components/InCode.tsx (excerpt)"
+<button
+  type="button"
+  aria-expanded={open}
+  aria-controls={contentId}
+  onClick={() => setOpen((value) => !value)}
+```
+
+Because it is a `<button>`, Enter and Space work without code of their own. `open` is the internal state, which starts with the value of `defaultOpen`.
+
+</InCode>
+
+## Without relying on color
+
+The `Callout` variants are told apart by their color, but not only by it: each one has an icon and a fixed label (Note, Warning, Recommendation, Pending). It is what 1.4.1 Use of Color, level A, asks for, which you saw in [Color is not enough](/accessibility/use-of-color). The label isn't a token: it is a part of the component, and that is why it is decided when writing the anatomy table.
+
+## A border for forced colors
+
+With the system's forced colors (Windows contrast themes, for example), the browser replaces the author's colors: color tokens disappear and shape tokens, such as widths, stay ([Forced colors and more contrast](/accessibility/forced-colors-and-contrast#what-is-left-of-the-tokens)).
+
+The `primary` `Button` meets all its contrast pairs, but it is recognized by its colored background and had no border. With forced colors, that background takes the system's background color, the same as the page, and the button looks like loose text, with nothing to delimit it.
+
+The fix is in a shape token: DesignToken101 adds a `border-width/100` border with a transparent color. Without forced colors, the border isn't visible and the button doesn't change its look. With forced colors, the browser paints that border with a system color, and the button has an outline again.
+
+We checked it with this website's component, before and after the change (headless Chrome 154, forced colors emulated with the developer tools, 2026-10-06). Before, the `primary` looked like loose text. After, with forced colors, it shows a solid 1 px border, black with the light scheme and white with the dark one, the same as the `secondary`; without forced colors, the border isn't visible.
+
+<Callout variant="recommendation">
+
+Give a border to every control recognized by its background, even if it is transparent. It costs a token you already have and doesn't change the design. Besides, in DesignToken101 it evens out the two variants: `secondary` already had a `border-width/100` border, so now both measure the same.
+
+</Callout>
+
+`transparent` isn't a token: it is a CSS keyword that means "no color". The width is a token, and it is what stays with forced colors.
+
+## In Figma
+
+In the Figma file, the `primary` border has the same variable as the background of each state: Figma has no transparent variable, and a stroke at 0% opacity would be a hard-coded value ([One stroke per frame](/components/components-in-figma#one-stroke-per-frame)). It looks the same and measures the same; with forced colors, what matters is the code.
+
+What a screen reader perceives isn't drawn, but it can be written down. In the description of each Figma component, note the element (`<a>` or `<button>`), where its accessible name comes from, and which attribute each situation variant announces (`open` → `aria-expanded`). It is the first thing whoever implements it needs, and they will see it next to the component.
+
+<Takeaways>
+
+## Key takeaways
+
+- The component decides what tokens can't: the HTML element, the accessible name, and the states ARIA announces.
+- A Figma situation variant (`open`, `current`) translates into an ARIA attribute in code.
+- A transparent border with a width token makes a control recognized by its background visible with forced colors.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 4.1.2 Name, Role, Value](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)
+- [Understanding 2.5.3 Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html)
+- [WAI-ARIA APG: Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
+- [WAI-ARIA APG: Disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)

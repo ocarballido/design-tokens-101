@@ -1,0 +1,111 @@
+---
+title: What is DesignToken101
+meta_title: "A design tokens course with Figma and DTCG"
+description: A course on planning, creating, and implementing design tokens with Figma, DTCG, and Tailwind CSS, step by step and with sources you can check.
+nav_title: What is DesignToken101
+lastReviewed: 2026-10-06
+---
+
+DesignToken101 is a course on working with **design tokens**: from deciding which values exist in your system to seeing them run in code. It is made for UI designers and builds a complete token system, lesson by lesson.
+
+**On this page**
+
+- [What you will build](#what-you-will-build)
+- [Who it is for](#who-it-is-for)
+- [A technical course for designers](#a-technical-course-for-designers)
+- [What it is not](#what-it-is-not)
+- [How the course works](#how-the-course-works)
+- [This website is the example](#this-website-is-the-example)
+- [A system as big as the problem it solves](#a-system-as-big-as-the-problem-it-solves)
+- [Key takeaways](#key-takeaways)
+
+## What you will build
+
+A **token system** with the same structure and the same names in Figma and in code. By the end you will have:
+
+- A collection of primitives: the values that exist (colors, spacing, typography, radii).
+- The collections of semantic tokens: the values you use and what they are for. The color collection has two modes, Light and Dark, and the text size collection has one for desktop and one for mobile.
+- The text styles, which are the semantic layer for typography.
+- A naming convention written down in a few rules.
+- The tokens exported in [DTCG](/start-here/what-is-dtcg) format and converted to CSS variables and a Tailwind CSS theme.
+
+The exercises start from a design of your own. Your system will have the same structure, the same method, and the same naming convention as this website's, with the values from your design. If you want the DesignToken101 values, every lesson gives them; if you prefer to make other decisions, every lesson explains the reasons behind ours so that you can adapt them.
+
+## Who it is for
+
+- **UI and UX designers**, the main audience. You can follow every lesson entirely in Figma.
+- **Designers who also write code** and turn interfaces into React components. For them, many lessons include an optional **In code** block.
+- **Developers** who want to understand where the tokens they receive come from and why they have the names they have.
+
+<InCode title="What an In code block looks like">
+
+Blocks like this one show how to carry what you have learned over to CSS, Tailwind CSS, or React. If you only work in Figma, you can skip them: the rest of the lesson doesn't depend on them.
+
+</InCode>
+
+## A technical course for designers
+
+Although it is made for designers, DesignToken101 has a fair amount of technical content: color spaces, the DTCG JSON format, how Figma exports, or what CSS does with each token. We do this on purpose.
+
+<Callout variant="recommendation">
+
+We believe that part of the design process should rest on logic and on knowing **how** the things we design work. A designer who understands why a color is stored in sRGB, or why a line height doesn't work as a variable in Figma, makes better decisions and speaks the same language as the person who implements the design.
+
+</Callout>
+
+You don't need to know how to program. Every technical concept is explained from scratch, and the code is in optional blocks.
+
+## What it is not
+
+DesignToken101 focuses on design tokens. **It is not:**
+
+- A guide to creating a complete design system (components, documentation, governance).
+- An interface design course.
+- A Figma course.
+
+What we leave out is covered in more detail in [What we don't teach](/start-here/what-we-teach#what-we-dont-teach).
+
+## How the course works
+
+- **From less to more.** First the concept, then how to do it in Figma, and finally how it reaches the code. The phases of the course are in [How it is organized](/start-here/what-we-teach#how-it-is-organized).
+- **Verifiable.** Every claim about Figma, the DTCG specification, or a tool links to its official documentation. You can check any detail.
+- **Honest.** We always distinguish between what a source says and what we recommend. When something isn't verified, we say so.
+- **Practical.** Every block of lessons ends with an exercise that moves your system forward.
+
+<Callout variant="recommendation">
+
+This is **our** methodology, not the only possible one. It is based on the Figma documentation, the DTCG specification, and well-known design systems, but you can take only the parts that work for you.
+
+</Callout>
+
+## This website is the example
+
+The design of DesignToken101 uses the token system that you build in the course. The colors, spacing, and typography you see on this page, in light mode and in dark mode, come from the same tokens you are going to create.
+
+When a lesson talks about a token, you will be able to see its effect in the interface itself.
+
+## A system as big as the problem it solves
+
+This website's token system doesn't try to cover everything it might need one day. It has the tokens its design uses today, and none beyond that.
+
+<Callout variant="recommendation">
+
+We believe that a design system, and its tokens with it, should be as extensive as the problem it solves. Creating tokens for use cases that don't exist yet looks like planning ahead, but it adds decisions without data, names nobody uses, and values that are hard to remove later. When a new case comes up, you add its token. For example, this website has no tokens for a disabled state, because no control needs it.
+
+</Callout>
+
+You will see this criterion throughout the course: short scales, a component layer only when it is justified, and tokens that are added when a real design calls for them.
+
+<Takeaways>
+
+## Key takeaways
+
+- DesignToken101 teaches you to plan, create, and implement design tokens with Figma, DTCG, and, if you want, Tailwind CSS.
+- It is a technical course for designers: understanding how the things you design work helps you make better decisions.
+- This website uses the system the course teaches, and that system is as big as the problem it solves, no more and no less.
+
+</Takeaways>
+
+## Sources
+
+This page introduces the course and contains no technical claims. The sources for each topic are in its lesson and in [Sources consulted](/resources/sources).

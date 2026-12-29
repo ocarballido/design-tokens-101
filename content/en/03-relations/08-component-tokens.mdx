@@ -1,0 +1,96 @@
+---
+title: The component layer
+meta_title: "Component tokens"
+description: What a component token is, when it is justified, how much it costs, and why DesignToken101 has none in its first version. How to add one without breaking what already exists.
+nav_title: The component layer
+lastReviewed: 2026-10-07
+---
+
+You already know the two layers DesignToken101 uses. The third one, the component layer, appears in many systems and in Figma's course, but this website doesn't have it. In this lesson you will see what a component token is, what criterion we use to decide whether it is needed, and how one would be added if it is ever justified.
+
+**On this page**
+
+- [What is a component token](#what-is-a-component-token)
+- [When it is justified](#when-it-is-justified)
+- [What it costs](#what-it-costs)
+- [Why DesignToken101 doesn't have one](#why-designtoken101-doesnt-have-one)
+- [How it would be added](#how-it-would-be-added)
+- [Key takeaways](#key-takeaways)
+
+## What is a component token
+
+A component token says **in which component** a decision is used. It points to a semantic token, not to a primitive. Figma's course gives this example ([Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)):
+
+```txt
+button-primary-background-default  →  surface/brand-contrast  →  pink/400
+```
+
+What the course says about this layer:
+
+- **It is applied to the design**, just like semantic tokens.
+- **Not every system needs it.** It is a detailed layer and more common in large, enterprise systems.
+
+## When it is justified
+
+The DTCG specification doesn't talk about layers, and Figma's course gives no criterion for deciding. This is ours.
+
+<Callout variant="recommendation">
+
+In DesignToken101, a component token is justified in two cases:
+
+1. **The component departs from the semantic token.** Its value isn't that of any existing semantic token, and it isn't a general use that deserves a new semantic token either.
+2. **The component has to be able to change separately.** There is a foreseeable reason to change it without touching the other uses of the semantic token.
+
+If neither applies, the component uses the semantic token directly.
+
+</Callout>
+
+An example of the second case: a library used by several brands, where each one can change the main button without changing the other accent elements. There, a `button/primary/background` token keeps a brand from unintentionally altering links or success messages.
+
+## What it costs
+
+Each component token is one more variable to name, document, and maintain. And they multiply: a component with three color properties and three states is already nine tokens, and that is for a single component.
+
+Also, with component tokens, a decision can be in two places. If someone changes `color/background/accent/strong/default` and the button doesn't change, you have to know that the button has its own token, and which one.
+
+## Why DesignToken101 doesn't have one
+
+No component in the first version meets either of the two cases:
+
+- **The main button** uses `color/background/accent/strong/{default,hover,active}` and `color/text/on-accent`. It shares them with the skip to content link (`SkipLink`), and nothing today calls for one to change without the other.
+- **The recommendation `Callout`** needed a border in the accent color, and there was no token. A semantic token was created, `color/border/accent/default`, and not a component token, because an accent border is a general use that other components may need ([Semantic color tokens](/relations/semantic-color#a-new-token-when-you-need-one)).
+- **A single brand, a single product.** There is no second theme that changes a component separately.
+
+<Callout variant="recommendation">
+
+DesignToken101 will add the component layer when a component justifies it, not before. It is the criterion behind the whole website: [a system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves). Adding tokens ahead of time leads to mistakes that are hard to undo; adding them when they are needed costs little, as you will see now.
+
+</Callout>
+
+## How it would be added
+
+If a component justifies it, the change breaks nothing:
+
+1. You create the component token as an alias of the semantic token the component already uses. The value doesn't change.
+2. You change the component so that it applies the new token.
+3. From then on, you can change the alias of the component token without touching the semantic token.
+
+The chain stays at two hops, component → semantic → primitive, the maximum DesignToken101 allows ([The layers](/relations/layers#the-designtoken101-layers)). A component token never points directly to a primitive: if it did, the component would stop following the changes of its semantic token.
+
+You will apply both criteria to a component of your own in the [module 9 exercise](/components/exercise-components#step-7-decide-on-component-tokens).
+
+In Figma, a component token is one more variable, with its alias. You will see how to name it in the Naming module: Figma's course proposes a pattern with the component first, and DesignToken101 adopts it provisionally ([Component tokens](/naming/naming-convention#component-tokens)).
+
+<Takeaways>
+
+## Key takeaways
+
+- A component token says in which component a decision is used and points to a semantic token.
+- It is justified if the component departs from the semantic token or has to change separately.
+- DesignToken101 has none: they will be added when a component needs them.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Update 1, Tokens, variables, and styles](https://help.figma.com/hc/en-us/articles/18490793776023-Update-1-Tokens-variables-and-styles)

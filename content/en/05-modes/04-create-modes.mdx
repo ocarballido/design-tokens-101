@@ -1,0 +1,174 @@
+---
+title: Create the modes in Figma
+description: How to add the Dark mode to Semantic color and which values it has when created, how to change the default mode, how to create the Layout collection with Desktop and Mobile, bind the text styles, and export each mode.
+nav_title: Create the modes
+lastReviewed: 2026-10-05
+---
+
+You already know what a mode is and why each axis has its collection. In this lesson you create them in Figma: the Dark mode of `Semantic color` and the `Layout` collection with Desktop and Mobile. You will also see what the default mode is, what happens if you delete a mode, and what comes out when you export each one.
+
+**On this page**
+
+- [Add the Dark mode](#add-the-dark-mode)
+- [Change the Dark aliases](#change-the-dark-aliases)
+- [Change the default mode](#change-the-default-mode)
+- [Create the Layout collection](#create-the-layout-collection)
+- [Bind the text styles](#bind-the-text-styles)
+- [Delete a mode](#delete-a-mode)
+- [Export the modes](#export-the-modes)
+- [Key takeaways](#key-takeaways)
+
+## Add the Dark mode
+
+According to the Figma help center ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)):
+
+1. Open the **Variables** view and choose the `Semantic color` collection.
+2. Click **New variable mode**, to the right of the column names.
+3. Rename the new mode to Dark.
+
+You can also right-click a mode name and choose **Duplicate mode**.
+
+**Which values the new mode has.** Figma copies the values of the first column into it. We checked it on 2026-10-05 with the Figma plugin API, in a temporary collection: an alias was copied as an alias to the same primitive, and a direct value, as is. In other words, right after it is created, Dark mode is an exact copy of Light: your design in Dark looks the same as in Light until you change the aliases.
+
+## Change the Dark aliases
+
+With your alias map at hand, go down the Dark column and change the alias in each cell to the primitive on your map, as you did for Light in module 4 ([Create a complete variable](/naming/create-variables#create-a-complete-variable)).
+
+| Token | Light | Dark |
+|---|---|---|
+| `color/background/neutral/default` | `color/white` | `color/neutral/950` |
+| `color/text/neutral/default` | `color/neutral/900` | `color/neutral/50` |
+| `color/text/accent/default` | `color/emerald/700` | `color/emerald/400` |
+
+The tokens with the same value in both modes, such as `color/text/on-accent`, keep the copy ([Tokens that don't change](/modes/light-and-dark#tokens-that-dont-change)). Direct values are typed by hand in the Dark column: in DesignToken101, `color/background/neutral/translucent` changes to `#050C09` at 90%.
+
+<Callout variant="warning">
+
+Since the new mode is a copy of Light, a cell you forget to change gives no error: it keeps the Light value. Compare the Dark column with your map row by row before considering it finished.
+
+</Callout>
+
+## Change the default mode
+
+The default mode is the **leftmost column**. To change it, in the Variables view, right-click a mode and choose **Set as default**, or drag it to the first column ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)).
+
+What the help center says about the change:
+
+- Elements in **Auto** or with the default mode start using the new default mode.
+- Elements with a chosen mode keep that mode, even if it is no longer the default one.
+
+In DesignToken101, Light is the default mode of `Semantic color` and Desktop, that of `Layout`. There is no need to change them.
+
+## Create the Layout collection
+
+`Layout` stores one text size per style, with a value for Desktop and another for Mobile. Create it like the others ([Create the variables in Figma](/naming/create-variables)):
+
+1. Create the `Layout` collection and rename its first mode to Desktop.
+2. Add a mode with **New variable mode** and call it Mobile.
+3. Create a Number variable per text style, with the name `font-size/{style}`.
+4. In each mode, set the alias to the `font-size/*` primitive from the table.
+5. Add the description, the *Font size* scope, and the Web code syntax: `var(--t101-font-size-heading-1)`.
+
+| Token | Desktop | Mobile |
+|---|---|---|
+| `font-size/heading/1` | `font-size/07` (40) | `font-size/06` (32) |
+| `font-size/heading/2` | `font-size/06` (32) | `font-size/05` (24) |
+| `font-size/heading/3` | `font-size/05` (24) | `font-size/04` (20) |
+| `font-size/heading/4` | `font-size/04` (20) | `font-size/04` (20) |
+| `font-size/body/default` | `font-size/03` (16) | `font-size/03` (16) |
+| `font-size/body/small` | `font-size/02` (14) | `font-size/02` (14) |
+| `font-size/label/default` | `font-size/02` (14) | `font-size/02` (14) |
+| `font-size/caption/default` | `font-size/01` (12) | `font-size/01` (12) |
+| `font-size/code/default` | `font-size/02` (14) | `font-size/02` (14) |
+
+On Mobile, headings go down one step of the scale, except `heading/4`, and the rest don't change. Reading text stays at 16 px.
+
+<Callout variant="recommendation">
+
+In DesignToken101, **all text styles have their token in `Layout`**, even though six have the same value in both modes. That way all styles are bound to the same layer, and if reading text ever had to change on mobile, you would change an alias in `Layout`, not the style.
+
+</Callout>
+
+`body/strong` has no token of its own: it uses `font-size/body/default`, because it has the same size as `body/default`.
+
+## Bind the text styles
+
+In [Text styles as a layer](/relations/text-styles#in-figma) you bound the size of each style to a primitive, `font-size/07` for example, because you didn't have `Layout` yet. Now change it: edit each text style and apply its `Layout` variable to the size (`font-size/heading/1` in `heading/1`) ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)).
+
+With the size bound to `Layout`, the style changes with the mode of the frame the text is in. We checked it twice in the DesignToken101 file:
+
+- On 2026-09-30, with the `heading/1` style: 40 px in Desktop and 32 px in Mobile.
+- On 2026-10-05, with the plugin API and a temporary text with its size bound to `font-size/heading/1`: 40 px with no mode chosen (Desktop is the default mode), 32 px in Mobile, and 40 px in Desktop.
+
+You will see how to choose a frame's mode in [Apply the modes to the design](/modes/apply-modes).
+
+## Delete a mode
+
+If you delete a mode that some frame uses, that frame isn't left without values. We checked it on 2026-10-05 with the Figma plugin API: we deleted the mode that a frame had chosen, and its elements started showing the default mode.
+
+Before deleting a mode, look for the screens that use it: after deletion, they will be shown with another mode without warning.
+
+## Export the modes
+
+The Figma help center documents two ways to export ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)):
+
+- **One mode:** right-click the mode and **Export mode**.
+- **All the modes of a collection:** right-click the collection and **Export modes**.
+
+When you export the modes of a collection, Figma delivers one file per mode, with the mode's name: `Light.tokens.json` and `Dark.tokens.json` for `Semantic color` (checked with the DesignToken101 export, on 2026-10-03). What is inside each file we checked in that same export:
+
+- **All the variables in the collection**, including those with the same value in both modes.
+- **The value in that mode**, already resolved: the color, not the alias. The alias goes separately, in `$extensions`.
+- **The mode name**, in the file's `$extensions`.
+
+`Primitives` and `Semantic size` have the same mode name, `Value`, so their files would be called the same. In DesignToken101, each collection is saved in its own folder.
+
+<InCode title="A token in the Dark file">
+
+The same token in `Dark.tokens.json` carries the Dark value and the Dark alias:
+
+```json filename="tokens/figma/semantic-color/Dark.tokens.json (abridged)"
+{
+  "color": {
+    "text": {
+      "neutral": {
+        "default": {
+          "$type": "color",
+          "$value": { "colorSpace": "srgb", "hex": "#F9FAFA" },
+          "$description": "Main text",
+          "$extensions": {
+            "com.figma.codeSyntax": { "WEB": "var(--t101-color-text-neutral-default)" },
+            "com.figma.aliasData": { "targetVariableName": "color/neutral/50" }
+          }
+        }
+      }
+    }
+  },
+  "$extensions": { "com.figma.modeName": "Dark" }
+}
+```
+
+In `Light.tokens.json`, the same token has `#101A15` and points to `color/neutral/900`. You will see what is missing in this export to use it in code, and how it is completed, in [the From Figma to code module](/figma-to-code/normalize-the-export).
+
+</InCode>
+
+<Callout variant="note">
+
+Figma also lets you import a DTCG file into a mode (**Import mode**): it updates the variables that match in name and type ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). We don't use it in this course: you create the modes by hand from your map.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- A new mode copies the values of the first column, aliases included: until you change its aliases, Dark is the same as Light.
+- `Layout` has one text size per style, and each text style binds its size to that collection.
+- When exporting, each mode is a file with all the variables in the collection and their value in that mode.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)
+- [Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)

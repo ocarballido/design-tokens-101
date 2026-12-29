@@ -4,7 +4,7 @@ type: pattern
 status: stable
 components: [SiteHeader, Sidebar, LessonHeader, Prose, Callout, InCode, CodeBlock, Takeaways, PageNav, SiteFooter]
 figma: https://www.figma.com/design/yAIMfySdLHo6hyNg8E1F6O/TokensDS?node-id=35-843
-code: src/app/[section]/[lesson]/page.tsx
+code: src/app/[locale]/[section]/[lesson]/page.tsx
 ---
 
 # Patrón: página de lección
@@ -15,7 +15,7 @@ El lector abre una página de contenido largo y tiene que saber dónde está, qu
 
 ## Receta
 
-1. **Estructura de la página** (`src/app/layout.tsx`, común a todas las páginas): `SkipLink`, `SiteHeader`, `Sidebar` a la izquierda desde `breakpoint/desktop` (por debajo, dentro del panel de `MobileNav`), `main` y `SiteFooter`. La columna de la lección tiene el ancho máximo `size/content/max-width`, centrada, con relleno `space/400` en horizontal y `space/600` en vertical, y `space/600` entre bloques.
+1. **Estructura de la página** (`src/app/[locale]/layout.tsx`, común a todas las páginas): `SkipLink`, `SiteHeader`, `Sidebar` a la izquierda desde `breakpoint/desktop` (por debajo, dentro del panel de `MobileNav`), `main` y `SiteFooter`. La columna de la lección tiene el ancho máximo `size/content/max-width`, centrada, con relleno `space/400` en horizontal y `space/600` en vertical, y `space/600` entre bloques.
 2. **`LessonHeader`**, con las props del frontmatter: `section` (nombre de la sección), `title`, `description` y `lastReviewed`. Contenedor con borde `border/neutral/default`, `border-width/100` y `radius/container`; título en `heading/1` y `text/neutral/default`; sección, descripción y fecha en `text/neutral/subtle`.
 3. **Introducción**: dos o tres frases en párrafos de Markdown (`body/default`, `text/neutral/default`).
 4. **"En esta página"**: un párrafo en negrita (`**En esta página**`) y una lista de enlaces a los `##` de la página, incluido el del resumen final. No tiene componente propio.

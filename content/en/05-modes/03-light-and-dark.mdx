@@ -1,0 +1,124 @@
+---
+title: Light and Dark
+meta_title: "Light and dark mode with tokens"
+description: How the Dark mode of the DesignToken101 semantic color tokens is built, why it isn't a mirror of Light mode, which backgrounds were chosen, which tokens don't change, and what stays outside tokens, such as logos.
+nav_title: Light and Dark
+lastReviewed: 2026-10-05
+---
+
+In module 3 you read the two columns of the semantic color tables. In this lesson you will see how the Dark column was decided: which patterns it follows, why it isn't Light mode turned upside down, which backgrounds were chosen, and what stays outside tokens.
+
+**On this page**
+
+- [The patterns in the Dark column](#the-patterns-in-the-dark-column)
+- [It is not a mirror](#it-is-not-a-mirror)
+- [The backgrounds in each mode](#the-backgrounds-in-each-mode)
+- [Tokens that don't change](#tokens-that-dont-change)
+- [Direct values per mode](#direct-values-per-mode)
+- [What tokens don't change](#what-tokens-dont-change)
+- [Key takeaways](#key-takeaways)
+
+## The patterns in the Dark column
+
+The complete tables, with the use of each token, are in [Semantic color tokens](/relations/semantic-color#the-designtoken101-semantic-color-tokens). Grouped by function, they follow these patterns:
+
+| Function | Light | Dark |
+|---|---|---|
+| Page background | `white` | `neutral/950` |
+| Neutral surfaces and states (`subtle`, `strong`, `hover`, `active`) | `neutral/50` to `neutral/200` | `neutral/900` to `neutral/700` |
+| Neutral text (`default`, `subtle`) | `neutral/900`, `neutral/600` | `neutral/50`, `neutral/400` |
+| Decorative border | `neutral/200` | `neutral/800` |
+| Accent text (`default`, `hover`) | `emerald/700`, `emerald/800` | `emerald/400`, `emerald/300` |
+| Tinted background of messages | Step 50 of its scale | Step 950 |
+| Border of messages | Step 300 | Step 700 |
+| Text of messages | Step 700 | Step 300 |
+
+The general idea is what you would expect: what is in the light part of the scale in Light moves to the dark part in Dark, and vice versa. Backgrounds are almost white in Light and almost black in Dark; text, the opposite.
+
+## It is not a mirror
+
+If the Dark column were an exact mirror of the scale (50 ↔ 950, 100 ↔ 900, 300 ↔ 700…), one rule would be enough to generate it. It isn't. Three examples:
+
+- **Accent text.** In Light it points to `emerald/700`. The mirror would be `emerald/300`, but Dark uses `emerald/400`: it is the step that contrast picks. On `neutral/950`, `emerald/700` only reaches 3.89:1, and `emerald/400` reaches 10.92:1 ([Contrast decides the step](/relations/semantic-color#contrast-decides-the-step)).
+- **Surfaces.** In Light, `strong` points to `neutral/100`; in Dark, to `neutral/800`, not to `neutral/900`, which `subtle` already uses in Dark.
+- **The main button.** It doesn't change. You will see this in [Tokens that don't change](#tokens-that-dont-change).
+
+Each alias in the Dark column was chosen like those in Light: thinking about its function and checking the contrast against the background it is used with ([Semantic color tokens](/relations/semantic-color#contrast-decides-the-step)). You will see contrast in depth in the Accessibility module ([Text contrast](/accessibility/text-contrast)).
+
+<Callout variant="recommendation">
+
+Don't generate Dark mode by inverting the scale. Use that as a starting point if you like, but decide each alias by its function and check each text and background pair in Dark, just as you did in Light.
+
+</Callout>
+
+## The backgrounds in each mode
+
+The page background is the most visible decision in each mode. In DesignToken101, two options per mode were compared, looking at the design:
+
+| Mode | Options | Chosen | Main text on the background |
+|---|---|---|---|
+| Light | `white` or `neutral/50` | `white` (`#FFFFFF`) | 17.79:1 |
+| Dark | `neutral/950` or `neutral/900` | `neutral/950` (`#050C09`) | 18.89:1 |
+
+With the other option, the main text gave 17.01:1 in both modes. Both easily met the 4.5:1 of WCAG 2.2 ([Understanding 1.4.3](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)). The choice was visual, and it can be reopened: you only need to change the alias of `color/background/neutral/default` and check the pairs that use it again.
+
+<ColorScale palette="neutral" highlight="950" highlightLabel="Page background in Dark" caption="Neutral scale: in Dark, the page background points to step 950, the darkest on the scale." />
+
+The page background decides the rest of the surfaces. The `subtle` surfaces are one step beyond the background: `neutral/50` in Light (next to `white`) and `neutral/900` in Dark (next to `neutral/950`). If the Light background were `neutral/50`, `subtle` would have to move to another step.
+
+<Callout variant="note">
+
+`neutral/950` is an almost black with a tint of the brand hue, not `color/black`. It comes from the neutral scale in module 2, which has a soft tint of the accent ([Color scales](/primitives/color-scales)). `color/black` is reserved for the layer with transparency that darkens the content.
+
+</Callout>
+
+## Tokens that don't change
+
+Some semantic tokens in `Semantic color` point to the same primitive in Light and in Dark:
+
+| Token | Light and Dark | Why |
+|---|---|---|
+| `color/background/accent/strong/default` | `emerald/500` | The main button shows the brand color in both modes |
+| `color/background/accent/strong/hover` and `…/active` | `emerald/400` and `emerald/600` | The states of the same button |
+| `color/text/on-accent` | `neutral/950` | Dark text on the brand color gives 9.63:1 in both modes |
+| `color/border/neutral/strong` | `neutral/500` | It meets 3:1 on the background of both modes (4.70:1 and 4.20:1) |
+
+A value that doesn't change doesn't take the token out of the collection. A mode stores one value for each variable in the collection ([What is a mode](/modes/what-is-a-mode#a-column-of-values)), so these tokens have one value in Light and another in Dark, even if they match. If the button ever had to change in Dark, you would change an alias, not the structure.
+
+The same happens in code: each mode block carries all the tokens of its collection, including the ones that don't change ([Modes in code](/modes/modes-in-code#one-block-per-mode)).
+
+## Direct values per mode
+
+Two DesignToken101 semantic tokens aren't aliases, because they need transparency and a Figma alias can't change opacity ([When a semantic token is not an alias](/relations/direct-values)). With modes, each one has its value typed in each column:
+
+| Token | Light | Dark |
+|---|---|---|
+| `color/background/overlay` | Black at 50% | Black at 50% |
+| `color/background/neutral/translucent` | White at 96% | `#050C09` at 90% |
+
+`translucent` is the background of the fixed header. It has to be the page background with transparency, so its value changes with the mode just as the background does. `overlay` is the layer that darkens the page when the mobile navigation panel is open, and it is the same in both modes.
+
+A direct value doesn't follow its primitive: if you changed `neutral/950`, you would have to change the value of `translucent` in Dark by hand. That is why the description of those variables says they are direct values and why.
+
+## What tokens don't change
+
+Modes change what is bound to variables. What isn't stays the same in both modes:
+
+- **Images and screenshots.** A screenshot of a light interface looks the same on a dark background.
+- **Exported logos.** In the DesignToken101 Figma file, the logo uses variables and changes with the mode. Exported as SVG, the color is written into the file. That is why the website has **one version of the logo per mode**: the text goes from `#101A15` in Light to `#F9FAFA` in Dark, and it shows one or the other depending on the theme.
+- **Hard-coded values.** A color typed by hand in the design, without a variable, doesn't respond to the mode. When you apply Dark to a screen, it is the most direct way to find them: they are what doesn't change.
+
+<Takeaways>
+
+## Key takeaways
+
+- The Dark column follows the idea of the inverted scale, but each alias is decided by its function and its contrast.
+- Tokens that don't change stay in the collection, with their value in each mode; direct values are typed in each mode.
+- What isn't bound to variables, such as an exported SVG, needs its own version per mode.
+
+</Takeaways>
+
+## Sources
+
+- [WCAG 2.2: Understanding 1.4.3 Contrast (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)

@@ -1,0 +1,110 @@
+---
+title: Anatomy of a name
+meta_title: "Anatomy of a token name"
+description: Which parts make up a token name, what each level says, which reference taxonomy exists, and why each system has to set its own convention.
+nav_title: Anatomy of a name
+lastReviewed: 2026-10-07
+---
+
+In the module 3 exercise you described each function of your design in words: its property, its role, and its emphasis. In this module you turn those words into token names and create the semantic variables in Figma. This first lesson explains which parts make up a name and what each one says.
+
+**On this page**
+
+- [A name is read in levels](#a-name-is-read-in-levels)
+- [A reference taxonomy](#a-reference-taxonomy)
+- [The levels you need and no more](#the-levels-you-need-and-no-more)
+- [What doesn't belong in the name](#what-doesnt-belong-in-the-name)
+- [DTCG doesn't set a convention](#dtcg-doesnt-set-a-convention)
+- [Key takeaways](#key-takeaways)
+
+## A name is read in levels
+
+The name of a DesignToken101 semantic token is read from left to right, from the general to the specific. Each segment, separated by `/`, is a **level** and answers a question:
+
+| Level | Segment | Question it answers |
+|---|---|---|
+| Category | `color` | What kind of decision is it? |
+| Property | `text` | What does it apply to? |
+| Role | `accent` | What part does it play in the interface? |
+| Emphasis | `default` | How strongly? |
+
+Together they make `color/text/accent/default`: text in the accent color, with normal emphasis. It is the color of the links on this website.
+
+In Figma, levels are separated with `/`. When exporting to DTCG, each level is a group in the JSON, as you saw in [What is a token](/fundamentals/what-is-a-token). And when importing a DTCG file, Figma does the opposite: it turns the dots in names into `/` ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)). So the order of the levels decides how tokens are grouped in the file.
+
+Primitives follow another pattern, which you already know from module 2: category / palette / step ([The name says what the value is](/primitives/what-is-a-primitive#the-name-says-what-the-value-is)). This module is mainly about semantic tokens, which are the ones that carry the function in their name.
+
+## A reference taxonomy
+
+There is no specification that says which levels a name must have. An author reference is an article by Nathan Curtis, which sorts the parts of a name into four groups ([Naming Tokens in Design Systems](https://medium.com/eightshapes-llc/naming-tokens-in-design-systems-9e86c7444676), EightShapes, 2020; an author's article, not a standard):
+
+| Group | Levels it proposes | Examples from the article |
+|---|---|---|
+| **Base** | Category, property, and concept | `color`, `space`; `text`, `background`; `feedback`, `action` |
+| **Modifiers** | Variant, state, scale, and mode | `primary`, `success`; `hover`, `disabled`; sizes or numbers; light and dark |
+| **Object** | Component, element, and component group | A button, the icon of a button, form fields |
+| **Namespace** | System, theme, and domain | A prefix with the system's name |
+
+This is how the DesignToken101 levels fit that taxonomy:
+
+| DesignToken101 level | Equivalent in the article |
+|---|---|
+| Category (`color`, `space`, `size`) | Category |
+| Property (`background`, `text`, `border`) | Property |
+| Role (`neutral`, `accent`, `danger`) | Variant |
+| Emphasis (`default`, `subtle`, `strong`) | It has no level of its own: it is a modifier that orders intensity |
+| State (`hover`, `active`) | State |
+
+DesignToken101 uses neither concept nor object: it has no component tokens (you saw this in [The component layer](/relations/component-tokens)). The namespace exists, but not in Figma: it is the `--t101-` prefix that each variable carries in CSS. You will see this in the lesson [One name in Figma, DTCG, and CSS](/naming/name-constraints).
+
+## The levels you need and no more
+
+Curtis's article advises using the levels needed for the name to say its purpose, and no more. DesignToken101 follows that criterion. A level that adds no information isn't written:
+
+| Token | Levels | Why |
+|---|---|---|
+| `color/text/neutral/default` | Category, property, role, emphasis | There are other neutral texts with another emphasis (`subtle`) |
+| `color/text/on-accent` | Category, property, role | There is only one text on the accent: emphasis distinguishes nothing |
+| `color/border/focus` | Category, property, role | The focus ring has no variants |
+| `radius/control` | Category, element | Radius needs no property: it always applies to the corners |
+| `size/content/max-width` | Category, element, dimension | An area can have several dimensions: the name says which one |
+
+That a level isn't needed today doesn't mean it won't be needed tomorrow. If a second text on the accent appeared, the name would have to grow. You will see how a name grows without breaking in [States in the name](/naming/states-in-names).
+
+The consequence is that not all names have the same length. That isn't a flaw: a long name is a name that needs more levels to stand apart from its neighbors.
+
+## What doesn't belong in the name
+
+There are three things a DesignToken101 semantic name doesn't carry:
+
+- **The value.** `color/text/accent/default` doesn't say `emerald-700` or `#1A7D5C`. If the value changes, the name is still true. The exception is font weights (`font-weight/600`), because the number is the standard name of the weight in CSS and DTCG ([Typography](/primitives/typography)).
+- **The theme.** Curtis's article, from 2020, includes the mode (light or dark) among the name's modifiers. In Figma, the theme goes in the collection's **modes** ([Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)): the same token points to one primitive in Light and to another in Dark. You will see this in [What is a mode](/modes/what-is-a-mode), in the Modes and themes module.
+- **The component**, in semantic tokens. `color/background/neutral/hover` is used by the sidebar, the theme selector, and the `InCode` header. If the name said `sidebar`, it wouldn't work for the others.
+
+## DTCG doesn't set a convention
+
+The DTCG specification regulates the syntax of names, not their meaning. It says that groups are arbitrary and that tools must not use them to infer a token's type or purpose ([Format Module: Group](https://www.designtokens.org/TR/2025.10/format/#group)).
+
+To DTCG, `color/text/accent/default` and `thing/blue/7` are equally valid names. Whether the first one is understood depends on a **convention**: a set of rules that the team writes and follows. Curtis's article confirms it from practice: the systems it analyzes don't all follow the same order of levels.
+
+<Callout variant="recommendation">
+
+Write your convention before creating the variables, not after. In DesignToken101 it is in the system specification, with its rules and its vocabulary. You will see it in [The DesignToken101 convention](/naming/naming-convention), and in the module exercise you will write your own.
+
+</Callout>
+
+<Takeaways>
+
+## Key takeaways
+
+- A semantic name is read in levels, from the general to the specific, and each level answers a question.
+- You write the levels you need and no more, without the value, the theme, or the component.
+- DTCG gives names no meaning: a written convention does.
+
+</Takeaways>
+
+## Sources
+
+- Nathan Curtis, [Naming Tokens in Design Systems](https://medium.com/eightshapes-llc/naming-tokens-in-design-systems-9e86c7444676) (EightShapes, 2020; an author's article)
+- [Design Tokens Format Module 2025.10: Group](https://www.designtokens.org/TR/2025.10/format/#group)
+- [Figma: Modes for variables](https://help.figma.com/hc/en-us/articles/15343816063383-Modes-for-variables)

@@ -1,0 +1,130 @@
+---
+title: The anatomy table
+meta_title: "The anatomy table of a component"
+description: "A table with one row per part of the component and one column per state or variant, with the token of each cell: it is written before drawing and links Figma to the code."
+nav_title: The anatomy table
+lastReviewed: 2026-10-06
+---
+
+Before drawing a component or coding it, DesignToken101 writes a table: which token each part has in each state. It is the bridge between Figma and the code, and you can make all of it without leaving Figma. In this lesson you will see how it is written, how it is read with two real examples, and why it pays to write it first.
+
+**On this page**
+
+- [Part, state, and token](#part-state-and-token)
+- [The Button table](#the-button-table)
+- [The Callout table](#the-callout-table)
+- [Every cell has its contrast](#every-cell-has-its-contrast)
+- [The table first](#the-table-first)
+- [The method of this module](#the-method-of-this-module)
+- [Key takeaways](#key-takeaways)
+
+## Part, state, and token
+
+The table has three ingredients:
+
+- **The parts** of the component, one per row: background, border, text, icon, focus ring, radius.
+- **The states or variants**, one per column: `default`, `hover`, `active`, and `focus` in a control; `note`, `warning`… in a callout.
+- **A token in each cell**, always a semantic one. If a part has nothing in a state, the cell says so ("No background"); if it repeats the value of the previous column, it has an arrow (←).
+
+## The Button table
+
+This is the table of the `primary` variant of DesignToken101's `Button`:
+
+| Part | `default` | `hover` | `active` | `focus` |
+|---|---|---|---|---|
+| Background | `background/accent/strong/default` | `background/accent/strong/hover` | `background/accent/strong/active` | `background/accent/strong/default` |
+| Border | Transparent, `border-width/100` | ← | ← | ← |
+| Text and icon | `text/on-accent` | `text/on-accent` | `text/on-accent` | `text/on-accent` |
+| Focus ring | None | None | None | `border/focus`, `border-width/200`, outside |
+| Radius | `radius/control` | ← | ← | ← |
+
+And that of `secondary`:
+
+| Part | `default` | `hover` | `active` | `focus` |
+|---|---|---|---|---|
+| Background | No background | `background/neutral/hover` | `background/neutral/active` | No background |
+| Border | `border/neutral/strong`, `border-width/100` | ← | ← | ← |
+| Text and icon | `text/neutral/default` | `text/neutral/default` | `text/neutral/default` | `text/neutral/default` |
+| Focus ring | None | None | None | `border/focus`, `border-width/200`, outside |
+| Radius | `radius/control` | ← | ← | ← |
+
+Notice four things:
+
+- **In `primary`, the text is the same in all four states**: what changes is the background. In `secondary`, the background doesn't exist in `default` and appears with the pointer.
+- **The `focus` state repeats the `default` background** and adds the ring. Focus is marked with the ring, not with another color.
+- **The state tokens already existed** in the system (`…/hover`, `…/active`): you saw them in [States](/relations/states). The component doesn't make up any.
+- **The `primary` border is transparent** in code and has the background variable in Figma: it isn't visible, but it makes the button visible with the system's forced colors. You will see it in [A border for forced colors](/components/component-accessibility#a-border-for-forced-colors).
+
+## The Callout table
+
+In a component without states, the columns are the variants. This is the table of the `Callout`:
+
+| Part | `note` | `warning` | `recommendation` | `pending` |
+|---|---|---|---|---|
+| Background | `background/info/subtle` | `background/warning/subtle` | `background/accent/subtle` | `background/neutral/subtle` |
+| Border | `border/info/default` | `border/warning/default` | `border/accent/default` | `border/neutral/default` |
+| Icon and label | `text/info/default` | `text/warning/default` | `text/accent/default` | `text/neutral/subtle` |
+| Content | `text/neutral/default` | ← | ← | ← |
+| Radius | `radius/container` | ← | ← | ← |
+
+Each variant uses the tokens of one role (`info`, `warning`, `accent`, `neutral`). The table shows at a glance that the content doesn't change color: what tells one callout from another is the background, the border, the icon, and the label.
+
+<InCode title="The Callout table in code">
+
+In the code, the table becomes an object with one entry per variant. Each class is a token:
+
+```tsx filename="src/components/Callout.tsx (excerpt)"
+const VARIANTS: Record<CalloutVariant, { icon: LucideIcon; box: string; role: string }> = {
+  note: { icon: Info, box: 'bg-info-subtle border-info-default', role: 'text-info-default' },
+  warning: { icon: TriangleAlert, box: 'bg-warning-subtle border-warning-default', role: 'text-warning-default' },
+  recommendation: { icon: ThumbsUp, box: 'bg-accent-subtle border-accent-default', role: 'text-accent-default' },
+  pending: { icon: ClockAlert, box: 'bg-neutral-subtle border-neutral-default', role: 'text-neutral-subtle' },
+};
+```
+
+You will see how to go from the table to the classes in [From variant to class](/components/variants-to-classes).
+
+</InCode>
+
+## Every cell has its contrast
+
+Each text or icon cell forms a pair with the background in its own column. That is why DesignToken101's anatomy table has the contrast of each pair below it, in Light and in Dark. In the `Button`, the text gives 9.63:1 in `default` (in both modes) in `primary`, and 17.79:1 in Light and 18.89:1 in Dark in `secondary`.
+
+The pairs of a component come from your [module 7](/accessibility/exercise-accessibility) table of pairs: if a cell uses a pair you have already checked, you don't have to calculate it again. If it uses a new one (a text on a state background, for example), you add it to the table.
+
+Some cells don't need 3:1. The `primary` background against the page gives 2.05:1 in Light, and that is allowed: according to the 1.4.11 guide, if a control has visible content that identifies it, such as its text, its border doesn't need to contrast ([Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)). You saw this in [What doesn't need 3:1](/accessibility/non-text-contrast#what-doesnt-need-31).
+
+## The table first
+
+<Callout variant="recommendation">
+
+Write the table before drawing the component in Figma. A table takes minutes to write and finds the gaps before they are in a drawing: a state without a token, a pair without checking, two variants told apart only by color.
+
+</Callout>
+
+That is how the state tokens appeared in DesignToken101: when asking what happened to each control in `hover` and `active`, the system had no tokens for it, and they were added with their contrast calculated. The table also serves as documentation: it is what whoever implements the component will see, with or without access to Figma. It can live on your system's documentation page ([Document the system](/final-exercise/document-the-system)).
+
+## The method of this module
+
+The whole module follows the same order, and the exercise does too:
+
+<Flow caption="The method of this module: from the anatomy table to the checked component.">
+  <FlowStep title="Write the table" meta="Part × state → token" />
+  <FlowStep title="Create the component in Figma" meta="A variable in every part" href="/components/components-in-figma" />
+  <FlowStep title="Write it in code" meta="One class per token, optional" href="/components/variants-to-classes" />
+  <FlowStep title="Check" meta="Modes, contrast, and hard-coded values" />
+</Flow>
+
+<Takeaways>
+
+## Key takeaways
+
+- The anatomy table has one row per part, one column per state or variant, and a semantic token in each cell.
+- Each text or icon cell is a contrast pair that is already, or that you add, in your module 7 table.
+- Writing the table before drawing finds the missing tokens when changing still costs nothing.
+
+</Takeaways>
+
+## Sources
+
+- [Understanding 1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)

@@ -1,0 +1,116 @@
+---
+title: Create the variables in Figma
+description: How to create the semantic collections in Figma with their final names, how to work with many variables at once, and what happens if you later have to rename one.
+nav_title: Create the variables
+lastReviewed: 2026-10-05
+---
+
+With the convention written and the names decided, it is time to create the semantic variables in Figma. In this lesson you will see how to create the collections, how to create each variable with everything it needs, and how to work with many at once. At the end, what happens if you one day have to rename one.
+
+**On this page**
+
+- [The collections in this module](#the-collections-in-this-module)
+- [Create a complete variable](#create-a-complete-variable)
+- [Working with many variables](#working-with-many-variables)
+- [If you have to rename](#if-you-have-to-rename)
+- [Key takeaways](#key-takeaways)
+
+## The collections in this module
+
+In this module you create two semantic collections, each with a single mode:
+
+| Collection | Mode | Contents |
+|---|---|---|
+| `Semantic color` | Light | Backgrounds, texts, and borders |
+| `Semantic size` | `Value` | Semantic radii and layout measurements |
+
+Create each collection the way you created `Primitives` in module 2 ([What is a primitive, In Figma](/primitives/what-is-a-primitive#in-figma)) and rename its mode. In `Semantic color`, the mode is called Light: the aliases in this module are those in the Light column of your map.
+
+<Callout variant="note">
+
+The Dark mode of `Semantic color` and the `Layout` collection, with the Desktop and Mobile text sizes, come in the Modes and themes module ([Create the modes in Figma](/modes/create-modes)). We leave them until then for a teaching reason: in this module you learn to name, and in the next, to work with modes.
+
+</Callout>
+
+## Create a complete variable
+
+Each semantic variable needs six things. You write the first two when you create it; the others, in the variable's edit panel ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+1. **The full name, with its `/`.** When you type `color/background/neutral/subtle`, Figma creates the `color`, `background`, and `neutral` groups and puts the variable inside.
+2. **The alias.** Right-click the value and choose *Create alias*. Then search for the primitive in the list: `color/neutral/50`, for example.
+3. **The description.** What the variable is used for, in one sentence: "Background of cards and code blocks". Figma exports it as `$description`.
+4. **The scope.** The one for its property: *Frame fill* and *Shape fill* for backgrounds, *Text fill* and *Shape fill* for texts, *Stroke* for borders ([One scope per property](/relations/semantic-collections#one-scope-per-property)).
+5. **The Web code syntax.** The name in CSS, with the `var(--t101-…)` format and the levels joined with hyphens: `var(--t101-color-background-neutral-subtle)` ([One source of truth](/fundamentals/source-of-truth#how-we-keep-a-single-name)).
+6. **The visibility.** Semantic tokens are published: leave *Hide from publishing* unchecked.
+
+<Callout variant="recommendation">
+
+Create the variables with their final name from the start, written beforehand in your table. Fixing a name in a table costs less than in a collection: the table has no aliases, scopes, or code syntax to review.
+
+</Callout>
+
+## Working with many variables
+
+A semantic collection has dozens of variables. Figma lets you work with several at once ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+| You want to… | How to do it |
+|---|---|
+| Select several variables | ⌘ (Mac) or Ctrl (Windows) to pick them one by one; ⇧ Shift for a range |
+| Give several the same scope | Select them, right-click, *Edit variables* |
+| Hide or publish them at once | The same: *Edit variables* on the selection |
+| Duplicate a variable | Select it and press ⇧ Shift + Enter |
+| Group loose variables | Select them, right-click, *New group with selection* |
+| Rename a group | Double-click the group name, in the side panel of the Variables view |
+| Duplicate, ungroup, or delete a group | Right-click the group name |
+
+If you create a variable by duplicating another, open the copy and go through the six points in [Create a complete variable](#create-a-complete-variable). Each variable has to end up with its own name, alias, description, and code syntax: a repeated code syntax would give two variables the same name in CSS.
+
+## If you have to rename
+
+In the exercise you don't need to rename: you create each variable with its final name. But in a real file renaming happens, for example when a token gets states and needs `/default` ([The explicit leaf](/naming/states-in-names#the-explicit-leaf)), or when a team changes its convention.
+
+What the Figma plugin API documentation says:
+
+- **An alias points to the variable's identifier, not to its name.** An alias is an object with two pieces of data, `type` and `id`, and the `id` is that of the target variable ([Figma Plugin API: VariableAlias](https://developers.figma.com/docs/plugins/api/VariableAlias/)). The same applies to variables applied to an element of the design.
+- **The code syntax is a piece of data separate from the name** ([Figma Plugin API: Variable](https://developers.figma.com/docs/plugins/api/Variable/)).
+
+What we checked on 2026-10-04, renaming variables with that API:
+
+- **Aliases are kept.** When the primitive a semantic token points to was renamed, the semantic token kept pointing to it, now with the new name. When the semantic token was renamed, its alias didn't change.
+- **Bindings in the design are kept.** A rectangle with the variable on its fill kept using it after the name change.
+- **The code syntax doesn't change.** A variable renamed from `color/text/accent` to `color/text/accent/default` kept the code syntax `var(--t101-color-text-accent)`. When you rename, update the code syntax too, or code will keep the old name.
+
+<InCode title="What changes in the export when you rename">
+
+In the DTCG file Figma exports, the name is the groups of the JSON, and the code syntax goes separately, in `$extensions` (you saw this in [The semantic collections](/relations/semantic-collections)). This excerpt, written by hand for the example, shows a variable renamed without updating its code syntax:
+
+```json filename="Example: path and code syntax don't match"
+"accent": {
+  "default": {
+    "$type": "color",
+    "$extensions": {
+      "com.figma.codeSyntax": { "WEB": "var(--t101-color-text-accent)" }
+    }
+  }
+}
+```
+
+The JSON path says `color.text.accent.default`, and the code syntax says something else. In DesignToken101, `npm run check:tokens` checks that the code syntax of each variable is exactly its path: `var(--t101-` + the path with hyphens + `)`. It detects both an old code syntax, after renaming, and one copied from another variable, after duplicating (checked on 2026-10-04 with a copy of the export). The error appears before publishing.
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- In this module you create `Semantic color` with the Light mode and `Semantic size` with the `Value` mode, with the variables already named.
+- Each variable has a name, alias, description, scope, code syntax, and visibility; duplicating and bulk editing save work.
+- Renaming keeps aliases and bindings, but the code syntax has to be changed by hand.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma Plugin API: VariableAlias](https://developers.figma.com/docs/plugins/api/VariableAlias/)
+- [Figma Plugin API: Variable](https://developers.figma.com/docs/plugins/api/Variable/)

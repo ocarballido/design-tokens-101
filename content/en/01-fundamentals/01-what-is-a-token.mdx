@@ -1,0 +1,147 @@
+---
+title: What is a token
+description: A design token is a named design decision. What problem it solves, what parts it has, and how it differs from a Figma variable or a CSS variable.
+nav_title: What is a token
+lastReviewed: 2026-10-09
+---
+
+Before you create tokens, it helps to know what problem they solve and what sets them apart from any other value. In this lesson you will see what parts a token has and why it is not the same as a Figma variable or a CSS variable.
+
+**On this page**
+
+- [The problem with hard-coded values](#the-problem-with-hard-coded-values)
+- [A token is a named decision](#a-token-is-a-named-decision)
+- [The parts of a token](#the-parts-of-a-token)
+- [Token, variable, and class are not the same](#token-variable-and-class-are-not-the-same)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The problem with hard-coded values
+
+Imagine a design where the brand color, `#33CC99`, is written by hand in forty places: fills in Figma, borders, buttons in the code. Three problems appear:
+
+- **Changing it is costly.** You have to find and replace in Figma and in the code, and any instance you miss keeps the old value.
+- **Variants appear by mistake.** `#33CC99` and `#33CC98` look the same on screen, but they are two different colors.
+- **The value doesn't say what it is for.** `#33CC99` doesn't tell you whether it is a button background, a border, or a link color.
+
+The third problem is the most important one: **a hard-coded value loses the intent** behind the choice.
+
+## A token is a named decision
+
+The DTCG specification defines a design token as information associated with a human-readable name; at minimum, a name/value pair ([Format Module: Design token](https://www.designtokens.org/TR/2025.10/format/#design-token)). The same specification presents tokens as a platform-independent way to express design decisions, so that they can be shared across disciplines, tools, and technologies ([Format Module: Introduction](https://www.designtokens.org/TR/2025.10/format/#introduction)).
+
+Put more briefly: **a token is a named design decision**.
+
+| Without a token | With a token |
+|---|---|
+| `#33CC99` in forty places | `color/emerald/500` in forty places, and `#33CC99` in a single one |
+| To change it, find and replace | To change it, edit the token |
+| The value explains nothing | The name says what it is and, in semantic tokens, what it is used for |
+
+<Callout variant="note">
+
+Tokens that name **what the value is** (`color/emerald/500`) and tokens that name **what it is used for** (`color/text/neutral/default`) are two different layers: primitives and semantic tokens. You will see them in the [Primitives](/primitives/what-is-a-primitive) and [Relations](/relations/layers) modules.
+
+</Callout>
+
+## The parts of a token
+
+In the DTCG specification, a token is a JSON object. The properties defined by the specification start with `$` ([Format Module: Design token](https://www.designtokens.org/TR/2025.10/format/#design-token)):
+
+| Property | Required | What it is |
+|---|---|---|
+| Name | Yes | The object's key, for example `500` inside the group `color` → `emerald` |
+| `$value` | Yes | The token's value |
+| `$type` | It must be possible to determine it | The category of the value: `color`, `dimension`… It can be on the token, be inherited from its group, or come from the token it points to ([Format Module: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)) |
+| `$description` | No | A text that explains the token's purpose ([Format Module: Description](https://www.designtokens.org/TR/2025.10/format/#description)) |
+| `$extensions` | No | Data specific to one tool. Figma, for example, stores the code syntax there ([Format Module: Extensions](https://www.designtokens.org/TR/2025.10/format/#extensions)) |
+| `$deprecated` | No | Marks a token as deprecated, with or without an explanation ([Format Module: Deprecated](https://www.designtokens.org/TR/2025.10/format/#deprecated)) |
+
+This is the DesignToken101 brand color written in DTCG:
+
+```json filename="tokens.json"
+{
+  "color": {
+    "emerald": {
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2, 0.8, 0.6],
+          "hex": "#33CC99"
+        },
+        "$description": "DesignToken101 brand color"
+      }
+    }
+  }
+}
+```
+
+- The token's full name is `color.emerald.500`: the groups and the name, joined by dots.
+- The type is what lets a tool know how to handle the value. The specification forbids a tool from guessing the type by looking at the value ([Format Module: Type](https://www.designtokens.org/TR/2025.10/format/#type-0)).
+
+## Token, variable, and class are not the same
+
+The token is the **concept**: the decision with its name, its value, and its type. Each tool represents it in its own way:
+
+| Representation | Example with the 16 px spacing |
+|---|---|
+| The token (the decision) | Spacing `400`: 16 px |
+| Figma variable | `space/400`, of type Number, with the value `16` |
+| DTCG token | `space.400`, of type `dimension`, with the value `{ "value": 16, "unit": "px" }` |
+| CSS variable | `--t101-space-400: 1rem` |
+| Tailwind CSS class | `p-400`, `gap-400` |
+
+These are five representations of **the same decision**. In a well-built system, the decision is made in a single place and the rest is generated from there. You will see which place that is in [A single source of truth](/fundamentals/source-of-truth).
+
+<Callout variant="note">
+
+The Figma help center explains it from the other side: variables store reusable values, and when one variable points to another (an alias) you can implement design tokens ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)). The variable is the tool; the token is the decision.
+
+</Callout>
+
+## In Figma
+
+In Figma, each token is a **variable**. You create variables in the Variables view, inside a **collection**. Each variable has a name, a type, and one value for each **mode** in the collection ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)).
+
+The variable's name uses `/` to group it: `space/400` appears inside the `space` group. When you export to DTCG, each `/` becomes a group level in the JSON.
+
+You will see how to create collections and variables step by step in the [Primitives module](/primitives/what-is-a-primitive), once you have decided on your scales.
+
+<InCode title="The same token in CSS and in Tailwind CSS">
+
+This website generates its CSS variables from the Figma export. The spacing in the example looks like this:
+
+```css
+:root {
+  --t101-space-400: 1rem;
+}
+```
+
+Figma stores `16` (in pixels) and the CSS writes it in `rem`: 16 px divided by 16 = 1rem. We explain why we use `rem` in [Simple types](/fundamentals/simple-types).
+
+Tailwind CSS exposes it as a utility inside `@theme inline`, and the `p-400` class applies that padding ([Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)):
+
+```css
+@theme inline {
+  --spacing-400: var(--t101-space-400);
+}
+```
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- A hard-coded value loses the intent behind the choice.
+- A token is a named design decision: name, value, and type.
+- The Figma variable, the DTCG token, the CSS variable, and the Tailwind CSS class are the same decision in five formats.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10](https://www.designtokens.org/TR/2025.10/format/)
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Tailwind CSS: Theme variables](https://tailwindcss.com/docs/theme)

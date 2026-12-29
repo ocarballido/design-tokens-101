@@ -1,0 +1,187 @@
+---
+title: Typography
+meta_title: "Typography tokens"
+description: The DesignToken101 typography primitives (families, sizes, and weights), where the size scale comes from, and why line height lives in code.
+nav_title: Typography
+lastReviewed: 2026-10-08
+---
+
+Typography has several scales at once: families, sizes, weights, and line heights. In this lesson you will see the DesignToken101 typography primitives and where each scale comes from. You will see how they combine into text styles in [Text styles as a layer](/relations/text-styles).
+
+**On this page**
+
+- [The typography primitives](#the-typography-primitives)
+- [Families](#families)
+- [Sizes](#sizes)
+- [Weights](#weights)
+- [Line height and letter spacing](#line-height-and-letter-spacing)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## The typography primitives
+
+| Scale | Tokens | Variable type in Figma | Where it lives |
+|---|---|---|---|
+| Family | `font-family/sans`, `font-family/mono` | String | Figma |
+| Size | `font-size/01` … `font-size/10` | Number | Figma |
+| Weight | `font-weight/400` … `font-weight/700` | Number | Figma |
+| Line height | `line-height/tight`, `snug`, `normal` | Not created | Code |
+
+You saw why each variable type is what it is in [Simple types](/fundamentals/simple-types#font-weight-and-font-family). Here we focus on the values.
+
+## Families
+
+| Token | Value | Use |
+|---|---|---|
+| `font-family/sans` | Inter | Interface and text |
+| `font-family/mono` | JetBrains Mono | Code and token names |
+
+Both are licensed under the SIL Open Font License 1.1, which allows you to use them, including in commercial projects ([Inter](https://github.com/rsms/inter), [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)).
+
+In Figma, the variable stores a single font name. The fallback fonts (`system-ui`, `sans-serif`…) are added in the CSS.
+
+## Sizes
+
+Ten steps, taken from the scale of Figma's Simple Design System (SDS), which goes from `--sds-typography-scale-01` (0.75rem) to `--sds-typography-scale-10` (4.5rem) ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)):
+
+| Token | px (Figma) | rem (CSS) |
+|---|---|---|
+| `font-size/01` | 12 | 0.75 |
+| `font-size/02` | 14 | 0.875 |
+| `font-size/03` | 16 | 1 |
+| `font-size/04` | 20 | 1.25 |
+| `font-size/05` | 24 | 1.5 |
+| `font-size/06` | 32 | 2 |
+| `font-size/07` | 40 | 2.5 |
+| `font-size/08` | 48 | 3 |
+| `font-size/09` | 64 | 4 |
+| `font-size/10` | 72 | 4.5 |
+
+Here the number is an **order**, not a proportion: `font-size/02` isn't twice the size of `font-size/01`. Font sizes don't grow from a fixed base, so a proportional number would leave meaningless gaps. The leading zero (`01`, `02`) keeps the order when names are sorted as text.
+
+**Body text measures 16 px** (`font-size/03`). It is the size the browser uses by default: with the default value, `1rem` equals 16 px, and `rem` is calculated from the font size of the root element ([MDN: font-size](https://developer.mozilla.org/en-US/docs/Web/CSS/font-size)).
+
+<Callout variant="recommendation">
+
+DesignToken101 doesn't add an 18 px size for body text. At 16 px, the text respects the default size, and anyone who needs it larger can zoom in their browser.
+
+</Callout>
+
+<Callout variant="note">
+
+Headings are smaller on mobile. That isn't solved in the primitives, but with a semantic collection with two modes, Desktop and Mobile, that points to different steps of this scale. You will see it in [Create the Layout collection](/modes/create-modes#create-the-layout-collection), in the Modes and themes module.
+
+</Callout>
+
+### Your scale can be different
+
+DesignToken101 uses the SDS scale because it is proven in a real system and fits with the 4 px base of the spacing. It isn't the only valid one: you can use another system's or create your own.
+
+A common way to create your own scale is the **modular scale**: you start from a base size and multiply each step by the same ratio. [Typescale](https://typescale.com/), a free web tool (with paid features), does it for you: you choose the base size and a ratio from several preset ones, from 1.067 (*Minor Second*) to 1.618 (*Golden Ratio*), by way of 1.2 (*Minor Third*) or 1.25 (*Major Third*), and you see the result with your fonts. It also exports the CSS.
+
+<Callout variant="note">
+
+The SDS scale isn't modular: from 12 to 14 px the jump is ×1.17, and from 24 to 32 px, ×1.33. Its steps are chosen one by one. Both options work; what matters is that the system has few sizes and that each one has a use.
+
+</Callout>
+
+<Callout variant="recommendation">
+
+If you generate your scale with a tool, round each size to a whole number of pixels and, if you can, to a multiple of 2 or 4. That way the sizes fit the spacing and read better in token tables.
+
+</Callout>
+
+## Weights
+
+| Token | Value | In Figma, with Inter |
+|---|---|---|
+| `font-weight/400` | 400 | Regular |
+| `font-weight/500` | 500 | Medium |
+| `font-weight/600` | 600 | Semi Bold |
+| `font-weight/700` | 700 | Bold |
+
+They are Number variables, for the reasons you saw in [Simple types](/fundamentals/simple-types#font-weight-and-font-family).
+
+<Callout variant="recommendation">
+
+For weight, the token's name is its value: `font-weight/600` is 600. It is the only exception to the rule of not putting values in the name, because the number is the standard name for the weight in CSS and in DTCG.
+
+</Callout>
+
+## Line height and letter spacing
+
+| Token | Value | In Figma text styles | Use |
+|---|---|---|---|
+| `line-height/tight` | 1.2 | 120% | Headings |
+| `line-height/snug` | 1.4 | 140% | Interface and short text |
+| `line-height/normal` | 1.5 | 150% | Body text |
+
+All three are **code-only tokens**: Figma reads a line height variable as pixels, not as a multiplier ([Simple types](/fundamentals/simple-types#line-height)). In Figma, text styles write the percentage by hand.
+
+Body text uses 1.5 for accessibility. WCAG 2.2 criterion 1.4.12 Text Spacing (AA) asks for content not to break if the person increases the line height to 1.5 times the font size, along with other spacing ([Understanding 1.4.12](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html)). The criterion doesn't require you to use 1.5: it asks that nothing break when the person changes the spacing. That is why it affects how components are designed: they need flexible heights. You will see how to check this in [Size and spacing](/accessibility/size-and-spacing#text-spacing).
+
+<Callout variant="recommendation">
+
+DesignToken101 has no letter spacing tokens: every style uses 0. If large headings need it, they will be added. Keep in mind that Figma also reads a letter spacing variable as pixels, not as a percentage ([Figma: Overview of variables](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)).
+
+</Callout>
+
+## In Figma
+
+Create the typography variables in the `Primitives` collection ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+| Variables | Type | Scope | When publishing |
+|---|---|---|---|
+| `font-family/*` | String | *Font family* | Hidden |
+| `font-size/*` | Number | *Font size* | Hidden |
+| `font-weight/*` | Number | *Font weight* | Hidden |
+
+Add the Web code syntax to each one, for example `var(--t101-font-size-03)`. Don't create line height variables.
+
+<Callout variant="recommendation">
+
+The typography primitives are hidden from publishing because nobody applies them by hand: text styles use them ([Relations module](/relations/text-styles)), and so do the sizes by context ([Modes and themes module](/modes/create-modes#create-the-layout-collection)). Whoever uses the library picks a text style, not a loose size.
+
+</Callout>
+
+<Callout variant="note">
+
+In Figma, the scope for weights is the font weight one (`FONT_WEIGHT` in the plugin API), but the export writes it as `FONT_STYLE` (verified with the plugin API and this website's export, October 2026). It helps to know what to look for if you read the JSON. You will see it in [The type comes from the scope](/figma-to-code/normalize-the-export#the-type-comes-from-the-scope).
+
+</Callout>
+
+<InCode title="The typography primitives in this website's CSS">
+
+```css
+:root {
+  --t101-font-family-sans: "Inter";
+  --t101-font-size-03: 1rem;
+  --t101-font-weight-600: 600;
+  --t101-line-height-normal: 1.5; /* code-only token */
+}
+```
+
+The family token isn't used as is in the CSS: the website loads Inter with `next/font`, which gives it a different name. You will see how this is solved in [the From Figma to code module](/figma-to-code/tailwind-theme#the-font-family).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Typography is several scales at once: families, sizes, weights, and line heights.
+- Body text uses 16 px, the browser's default size.
+- The typography primitives are hidden: when designing you apply text styles.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- [Figma: Overview of variables, collections, and modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Inter (rsms/inter)](https://github.com/rsms/inter)
+- [JetBrains Mono (JetBrains/JetBrainsMono)](https://github.com/JetBrains/JetBrainsMono)
+- [Typescale](https://typescale.com/) (web tool)
+- [MDN: font-size](https://developer.mozilla.org/en-US/docs/Web/CSS/font-size)
+- [WCAG 2.2: Understanding 1.4.12 Text Spacing](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html)

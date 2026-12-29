@@ -1,0 +1,138 @@
+---
+title: Document the system
+meta_title: "Document a token system"
+description: "What gets documented in a token system and where: the function of each token in its description and the decisions in a log. What a good description includes and how a log for the whole system is written."
+nav_title: Document the system
+lastReviewed: 2026-10-06
+---
+
+A token system without documentation forces people to guess. Whoever uses it doesn't know which token to choose, and whoever maintains it doesn't know why a value is what it is. In the previous modules you have made many decisions; in this lesson you will see where each one is kept so that they aren't lost.
+
+**On this page**
+
+- [Two different things to document](#two-different-things-to-document)
+- [The description of a token](#the-description-of-a-token)
+- [Which tokens have a description](#which-tokens-have-a-description)
+- [The decision log](#the-decision-log)
+- [Where the documentation lives](#where-the-documentation-lives)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## Two different things to document
+
+A token system answers two questions, and each has its place:
+
+| Question | Who asks it | Where it is answered | DesignToken101 example |
+|---|---|---|---|
+| What is this token for? | Whoever designs or codes with the system | In the token's **description** | `color/text/neutral/default`: "Main text" |
+| Why is the system like this? | Whoever maintains or changes the system | In the **decision log** | Why line height lives in code and not in Figma |
+
+The description travels with the token: you see it in Figma and it reaches the code with the export. The log keeps what doesn't fit in a token: the alternatives you ruled out and the reason.
+
+## The description of a token
+
+What the source says:
+
+- **DTCG** defines `$description`, a plain text description of the token's purpose. Groups have it too. Tools can show it next to a preview of the token, as help in an editor, or as a comment in the generated code ([Format Module: Description](https://www.designtokens.org/TR/2025.10/format/#description)).
+- **Figma** has a description field in the edit window of each variable, to explain how it is used ([Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+
+What we checked: the Figma export writes that description as the token's `$description`, next to its value (export of DesignToken101's `Semantic color`, October 6, 2026):
+
+```json filename="tokens/figma/semantic-color/Light.tokens.json (abridged)"
+"focus": {
+  "$type": "color",
+  "$value": { "colorSpace": "srgb", "hex": "#0EA075" },
+  "$description": "Focus ring (2 px, border-width/200)"
+}
+```
+
+A description written once in Figma travels with the token, so any tool that reads the file can use it: DTCG foresees, for example, that it becomes a comment in the generated code.
+
+### What it includes
+
+A good description says **what** the token is for, and **where** it is used if that helps choose it. It doesn't repeat the value, which is already in the token, or tell the story of how it got there.
+
+| Type of token | What the description says | DesignToken101 example |
+|---|---|---|
+| An ordinary semantic token | Its function | `color/text/neutral/subtle`: "Secondary text" |
+| One that gets confused with another | When to use it and when not to | `color/border/neutral/strong`: "Borders that identify a control (≥ 3:1)" |
+| One not used yet | That it isn't used, and why it exists | `color/background/danger/subtle`: "Background of error messages. Not used yet (S31)" |
+| An exception | Its function and the reason for the exception | `color/background/overlay`: "…Direct value: a Figma alias can't change opacity." |
+
+The last two types are the most important ones. An unused token or a direct value looks like a mistake to someone who doesn't know the reason. The description keeps someone from "fixing" them without knowing ([When a semantic token isn't an alias](/relations/direct-values#how-an-exception-is-controlled)).
+
+## Which tokens have a description
+
+What reference systems do:
+
+- **Atlassian** describes each token in its public list with its use, and notes the version in which it was introduced ([Atlassian: Design tokens, All tokens](https://atlassian.design/components/tokens/all-tokens)).
+- **Figma's SDS** leaves its primitive variables without a description, in the `tokens.json` of its repository ([Simple Design System](https://github.com/figma/sds)).
+
+<Callout variant="recommendation">
+
+In DesignToken101, **all semantic tokens have a description and primitives don't need one** (S37). Semantic tokens are what you use when designing and coding: their name says the function, but it isn't always enough to choose between two similar ones. Primitives are hidden from publishing ([The complete collection](/primitives/primitives-collection)) and their name already is their value: `space/400` doesn't need to explain that it measures 16 px. If in your system some primitive is used directly when designing, describe it.
+
+</Callout>
+
+## The decision log
+
+The log keeps what a description can't tell: what alternatives there were, why you chose one, and when. Without it, the next person who looks at the system will repeat the discussion, or will change something that was decided for a good reason.
+
+In the [module 7 exercise](/accessibility/exercise-accessibility#step-7-write-the-decision-log) you wrote an accessibility decision log. The one for the whole system has the same form, with one more column to know where each decision comes from:
+
+| Decision | Reason | Alternatives ruled out | Module | Date |
+|---|---|---|---|---|
+| Negative spacing only in code | In Figma, the gap scope also covers padding, and a negative padding isn't valid in CSS | Figma variables limited to the gap | 2 | 2026-09-30 |
+| Line height only in code | Figma reads a line height variable as pixels | Figma variable as a multiplier | 2 | 2026-09-30 |
+| `translucent` at 96% in Light | The focus ring didn't reach 3:1 on the header | Opaque header; two-color ring | 7 | 2026-10-05 |
+
+The three rows are real DesignToken101 decisions (D02, D01, and S35). The complete log of this website is in its repository, with all the decisions of the course and the system ([proyecto/decisiones.md](https://github.com/ocarballido/design-tokens-101/blob/main/proyecto/decisiones.md), in Spanish).
+
+Three rules to keep the log useful:
+
+1. **One decision per row**, with a date. If you change it, don't delete the row: add the new one and note on the old one what replaces it. That way the history is visible.
+2. **The reason, not the description.** "Line height only in code" is the decision; "Figma reads it as pixels" is the reason.
+3. **The alternatives ruled out**, even if it is only one. It is the first thing that whoever wants to change it will ask.
+
+## Where the documentation lives
+
+What the source says: Figma's design systems course proposes, for a small team, documenting in the same place as the system or in tools such as Storybook or Notion; a website of your own allows more, but it is costly to build and maintain. The same course documents the system's decisions with visual examples of the values, as a reference for whoever uses it ([Figma: Lesson 4, Document and manage your system](https://help.figma.com/hc/en-us/articles/14552804059927-Lesson-4-Document-and-manage-your-system)).
+
+<Callout variant="recommendation">
+
+Keep the documentation **on a page of your Figma file**, next to the variables it describes: the naming convention you wrote in the [module 4 exercise](/naming/exercise-naming#step-1-write-your-convention), the decision log, and the changelog ([Version the system](/final-exercise/version-the-system)). Whoever opens the file to use the system will find it without searching.
+
+</Callout>
+
+<InCode title="The log next to the code">
+
+If your system also lives in a repository, the log can go there, in a text file next to the tokens. That way each change to the tokens and its reason go into the same commit, and the repository history keeps both together. It is what this website does: `proyecto/decisiones.md` records each decision with its status and date, and a project rule requires updating it in the same commit that changes the specification.
+
+If your team designs in Figma and codes in a repository, choose one of the two as the home of the log and link to it from the other. Two logs that are copied end up saying different things.
+
+</InCode>
+
+## In Figma
+
+To write or review the descriptions, open the Variables view. On each row, the edit icon opens the variable's window, where the description field is ([Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+
+Go through a whole collection at once, group by group. That way you see similar tokens side by side, and can write how they differ while you compare them.
+
+<Takeaways>
+
+## Key takeaways
+
+- The description of each token says what it is for; the decision log says why the system is like this.
+- All semantic tokens have a description, and exceptions and unused tokens also have their reason.
+- The documentation lives next to the system, on a page of the Figma file or next to the tokens in the repository.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Description](https://www.designtokens.org/TR/2025.10/format/#description)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Lesson 4, Document and manage your system](https://help.figma.com/hc/en-us/articles/14552804059927-Lesson-4-Document-and-manage-your-system)
+- [Atlassian: Design tokens, All tokens](https://atlassian.design/components/tokens/all-tokens)
+- [Figma's Simple Design System (SDS)](https://github.com/figma/sds)
+- [DesignToken101 repository: proyecto/decisiones.md](https://github.com/ocarballido/design-tokens-101/blob/main/proyecto/decisiones.md) (in Spanish)

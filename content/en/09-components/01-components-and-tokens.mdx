@@ -1,0 +1,114 @@
+---
+title: Components and tokens
+description: "What a component is in Figma and in React, why their properties have the same names on both sides, and what role they play in a token system: consuming tokens, not creating them."
+nav_title: Components and tokens
+lastReviewed: 2026-10-06
+---
+
+So far you have applied your tokens to screens. In this module a component applies them: a button, a callout. In this lesson you will see what a component is in Figma and in React, why it pays for their properties to have the same names on both sides, and what role a component plays in a token system.
+
+**On this page**
+
+- [Components consume tokens](#components-consume-tokens)
+- [A component in Figma](#a-component-in-figma)
+- [A component in React](#a-component-in-react)
+- [The same name on both sides](#the-same-name-on-both-sides)
+- [The two examples in this module](#the-two-examples-in-this-module)
+- [What this module doesn't teach](#what-this-module-doesnt-teach)
+- [Key takeaways](#key-takeaways)
+
+## Components consume tokens
+
+When you finish the [final exercise](/final-exercise/exercise-final) you have a finished system: primitives, semantic tokens, modes, text styles, and its version 1.0.0. A component adds nothing to that system. **It consumes it**: it chooses which token each of its parts has in each state.
+
+That is why the component is the test of the system. If you are missing a token while building it, the gap is in the system, not in the component. And if a component needs a value of its own, the decision follows the two criteria of [The component layer](/relations/component-tokens#when-it-is-justified): a component token is created when one of them is met, not before.
+
+<Callout variant="note">
+
+As in modules 6 to 8, the main text can be followed entirely in Figma. The React and Tailwind CSS code goes in the **In code** blocks, which you can skip.
+
+</Callout>
+
+## A component in Figma
+
+A Figma component has five types of property ([Figma: Explore component properties](https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties)):
+
+| Property | What it is for |
+|---|---|
+| Variant | The different variations of the component, such as its states, sizes, or colors |
+| Boolean | Showing or hiding a layer, such as the icon of a button |
+| Instance swap | Swapping one instance for another, such as one icon for another |
+| Text | Changing the content of a text |
+| Slot | A free area where content is added and arranged inside the instance |
+
+The variant is the one that takes the most work with tokens: each combination of values is a different drawing, and each drawing has its variables.
+
+## A component in React
+
+A React component receives **props**: the information passed to it by whoever uses it. A prop can have a default value, which is used when no other is given. And the content that goes inside the component's tag arrives in a special prop, `children` ([React: Passing props to a component](https://react.dev/learn/passing-props-to-a-component)).
+
+<InCode title="The Button props">
+
+The props of DesignToken101's `Button`, as they are in the code:
+
+```tsx filename="src/components/Button.tsx (excerpt)"
+type ButtonProps = {
+  variant?: 'primary' | 'secondary';
+  children: ReactNode;
+  /** Optional icon, at the end. */
+  icon?: LucideIcon;
+  href?: string;
+} & Omit<ComponentPropsWithoutRef<'button'>, 'children'>;
+```
+
+`variant` is a closed list of values, with `primary` as the default in the component function. `children` is the button text. The last line adds the attributes of an HTML `<button>`, such as `type`.
+
+</InCode>
+
+## The same name on both sides
+
+In DesignToken101, each property of a Figma component has the same name as its React prop, and the variant values are those of the code. That way, whoever designs and whoever codes talk about the same `variant="primary"`.
+
+This is the correspondence between the two sides:
+
+| In React | In Figma |
+|---|---|
+| Closed list of values (`'primary' \| 'secondary'`) | Variant |
+| Boolean that changes the appearance | Variant |
+| Boolean that only shows or hides something | Boolean |
+| Short text (a label) | Text |
+| `children` or free content | Slot |
+
+<Callout variant="recommendation">
+
+Give each Figma property the exact name of the prop, in camelCase and in English, and use the code values as the variant values. If the code doesn't exist yet, decide the names in Figma with it in mind: changing them later means touching both sides.
+
+</Callout>
+
+There is one exception, and you will see it in [States](/components/component-states): the interaction state (`hover`, `focus`) is a variant in Figma, but it isn't a prop in code.
+
+## The two examples in this module
+
+The module uses two real DesignToken101 components:
+
+- **`Button`**: two variants (`primary` and `secondary`) and four interaction states. It shows how a token changes with the state.
+- **`Callout`**: four variants (`note`, `warning`, `recommendation`, and `pending`) and no states, because it can't be pressed. It shows how a token changes with the variant. It is the callout you have been seeing throughout the course.
+
+## What this module doesn't teach
+
+DesignToken101 isn't a course on design systems or on components ([What we teach](/start-here/what-we-teach#what-we-dont-teach)). This module doesn't teach how to design a component library, or how to document or maintain it, or the fundamentals of Figma or React. It teaches what happens at the border: how a component uses tokens without losing what the system guarantees (modes, contrast, focus).
+
+<Takeaways>
+
+## Key takeaways
+
+- A component doesn't create tokens: it consumes them, and it is the proof that the system isn't missing any.
+- In DesignToken101, Figma properties have the same names as React props, with the same values.
+- The interaction state is the exception: a variant in Figma that isn't a prop in code.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Explore component properties](https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties)
+- [React: Passing props to a component](https://react.dev/learn/passing-props-to-a-component)

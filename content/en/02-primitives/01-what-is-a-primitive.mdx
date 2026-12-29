@@ -1,0 +1,175 @@
+---
+title: What is a primitive
+meta_title: "What is a primitive token"
+description: Primitives are the values that exist in the system, arranged in scales. What sets them apart from semantic tokens, how they are named, and which principles the scales follow.
+nav_title: What is a primitive
+lastReviewed: 2026-10-04
+---
+
+In the module 1 exercise you took inventory of the values in your design. That inventory is untidy: it has near duplicates and values that appear only once. In this module you turn it into **primitives**: a small set of values, arranged in scales. In this lesson you will see what a primitive is, how it is named, and which principles the scales follow.
+
+**On this page**
+
+- [Primitives and semantic tokens](#primitives-and-semantic-tokens)
+- [The name says what the value is](#the-name-says-what-the-value-is)
+- [What is a scale](#what-is-a-scale)
+- [Two ways to number color](#two-ways-to-number-color)
+- [The DesignToken101 primitives](#the-designtoken101-primitives)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## Primitives and semantic tokens
+
+The DTCG specification doesn't talk about layers. It defines tokens, groups, and references, and says that groups are for organizing: each system structures them according to its own model ([Format Module: Groups](https://www.designtokens.org/TR/2025.10/format/#groups)).
+
+The published design systems we use as references do separate two layers. In Figma's Simple Design System (SDS), for example, `--sds-color-green-500` is a palette color, and `--sds-color-background-positive-default` is the background of a success message, which points to that color ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+| | Primitive | Semantic |
+|---|---|---|
+| What it names | **What the value is** | **What it is used for** |
+| Example in DesignToken101 | `color/emerald/500` | `color/background/accent/strong/default` |
+| Value | A direct value: `#33CC99` | A reference to a primitive |
+| When it changes | When the palette changes | When a usage decision changes, for example in Dark mode |
+
+<Callout variant="note">
+
+References between tokens (aliases) and the semantic layer are the topic of the [Relations module](/relations/what-is-an-alias). In this module you build the layer underneath: the values that semantic tokens will point to.
+
+</Callout>
+
+## The name says what the value is
+
+A primitive is named with three levels: **category / palette / step**.
+
+| Token | Category | Palette | Step |
+|---|---|---|---|
+| `color/emerald/500` | `color` | `emerald` | `500` |
+| `color/neutral/900` | `color` | `neutral` | `900` |
+| `space/400` | `space` | None | `400` |
+| `radius/200` | `radius` | None | `200` |
+
+Scales that are not color scales have a single palette, so that level isn't written.
+
+<Callout variant="recommendation">
+
+In DesignToken101, **palettes are named after their hue or their nature, never their role.** The accent palette is called `emerald` and not `brand`, and the error one is called `red` and not `danger`.
+
+</Callout>
+
+The reason: the same primitive can serve several roles. In DesignToken101, `emerald` is both the brand color and the success color. If the palette were called `brand`, the success token would point to `brand/700`, and the name wouldn't say what it is.
+
+Other systems do it differently. Figma's SDS has a primitive palette called `brand` alongside others named after their hue, such as `green` or `red` ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)). Both options work; ours has a cost: if the brand changed to a blue, we would have to rename the palette. The semantic tokens would keep their names; what would change is the primitive they point to.
+
+## What is a scale
+
+A scale is an ordered set of steps in the same category. The systems we have looked at share four principles:
+
+1. **Few options, well chosen.** A short scale forces you to decide. Tailwind CSS is the exception: `p-17` is valid, because each utility multiplies the `--spacing` variable by whatever number you write ([Tailwind CSS: Padding](https://tailwindcss.com/docs/padding)). With Tailwind, the discipline has to come from your tokens. It is the criterion behind the whole website: [a system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves).
+2. **The number says something.** In the SDS, `space-100` measures 4 px and `space-400` measures 16 px: the number is proportional to the value ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)). In Atlassian, the number is a percentage of its 8 px base: `space.200` measures 16 px ([Atlassian: Spacing](https://atlassian.design/foundations/spacing)).
+3. **Multiples of 100, with a leading zero for fractions.** That leaves room for in-between steps without decimals: `050` is half of `100` and `150` sits between `100` and `200`. The SDS and Atlassian use it (same sources).
+4. **Negatives go in a level of their own.** `space/negative/100` instead of `space/-100`. The SDS and Atlassian do this (same sources).
+
+<Callout variant="recommendation">
+
+In DesignToken101 we follow the four principles in every scale that isn't a color scale. You will see them applied in [Spacing](/primitives/spacing), [Radius and border width](/primitives/radius-and-border), and [Typography](/primitives/typography).
+
+</Callout>
+
+## Two ways to number color
+
+In color, the step number can mean different things:
+
+| System | Steps | What the number says |
+|---|---|---|
+| Tailwind CSS | 11: `50`, `100`… `900`, `950` | **An order.** From lightest to darkest. The colors are defined in oklch ([Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)) |
+| Radix Colors | 12: `1` to `12` | **A function.** Each step has a use: `1` and `2` backgrounds, `3` to `5` component backgrounds, `6` to `8` borders, `9` and `10` solid backgrounds, `11` and `12` text ([Radix: Understanding the scale](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale)) |
+
+Radix guarantees that its text steps contrast with their background, but it measures this with APCA, not with the WCAG 2.2 contrast formula that this course uses (same source). You will see the WCAG formula in [Color scales](/primitives/color-scales) and in the Accessibility module ([Text contrast](/accessibility/text-contrast#the-formula)).
+
+<Callout variant="recommendation">
+
+DesignToken101 numbers color like Tailwind CSS: eleven steps, from `50` to `950`. What each color is used for isn't in the primitive's number but in the semantic token that uses it. That way, if a background needs another step, you change the alias and not the primitive.
+
+</Callout>
+
+## The DesignToken101 primitives
+
+| Category | Steps | Lesson |
+|---|---|---|
+| `space` | 13 | [Spacing](/primitives/spacing) |
+| `radius` | 9 | [Radius and border width](/primitives/radius-and-border) |
+| `border-width` | 2 | [Radius and border width](/primitives/radius-and-border) |
+| `font-family`, `font-size`, `font-weight` | 2, 10, and 4 | [Typography](/primitives/typography) |
+| `color`: `emerald` and `neutral` | 11 each | [Color scales](/primitives/color-scales) |
+| `color`: `red`, `amber`, `blue`, `white`, and `black` | 11 each, plus two single colors | [Status scales](/primitives/status-colors) |
+
+In total, 97 variables in the Primitives collection in Figma. Other primitives live in code, because Figma can't store them the way we need; we go through them in [The complete collection](/primitives/primitives-collection).
+
+## In Figma
+
+Primitives go in their own collection, with **a single mode**: a primitive doesn't change with the theme or with the screen width. Modes go in the semantic collections, which you will see in the Modes and themes module ([One axis per collection](/modes/one-axis-per-collection)).
+
+To create the collection ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)):
+
+1. Open the Variables view.
+2. Create a new collection (*More options* → *Create collection*) and call it `Primitives`.
+3. Rename its mode. In DesignToken101 it is called `Value`.
+
+You will create the variables in the following lessons, one scale at a time. As you create each one, you will also decide whether it is published and which properties it can be applied to.
+
+<Callout variant="note">
+
+Figma lets you hide a whole collection from publishing if its name starts with `_` or `.` ([Figma: Hide styles, components, and variables when publishing](https://help.figma.com/hc/en-us/articles/360039238193)). In DesignToken101 we don't do that: some primitives are hidden and others aren't, so they are hidden variable by variable.
+
+</Callout>
+
+<InCode title="Primitives in the Figma export">
+
+When you export the collection, Figma writes one file per mode, `Value.tokens.json`. Each `/` in a variable's name is a group level, and Figma stores its own data in `$extensions`:
+
+```json filename="tokens/figma/primitives/Value.tokens.json"
+{
+  "color": {
+    "emerald": {
+      "500": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2, 0.8, 0.6],
+          "alpha": 1,
+          "hex": "#33CC99"
+        },
+        "$extensions": {
+          "com.figma.hiddenFromPublishing": true,
+          "com.figma.codeSyntax": { "WEB": "var(--t101-color-emerald-500)" }
+        }
+      }
+    }
+  }
+}
+```
+
+The example is abridged: the real `components` have more decimals (`0.20000000298023224`) and there is a `com.figma.variableId`. You will see what each piece of `$extensions` data does in [The complete collection](/primitives/primitives-collection).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- A primitive says what the value is; a semantic token, what it is used for.
+- Primitives are named category / palette / step, and palettes after their hue, never their role.
+- A scale is a few well-chosen steps, with a number that says something.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Groups](https://www.designtokens.org/TR/2025.10/format/#groups)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Figma: Hide styles, components, and variables when publishing](https://help.figma.com/hc/en-us/articles/360039238193)
+- [Tailwind CSS: Colors](https://tailwindcss.com/docs/colors)
+- [Tailwind CSS: Padding](https://tailwindcss.com/docs/padding)
+- [Radix Colors: Understanding the scale](https://www.radix-ui.com/colors/docs/palette-composition/understanding-the-scale)
+- [Atlassian Design System: Spacing](https://atlassian.design/foundations/spacing)

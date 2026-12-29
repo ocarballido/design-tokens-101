@@ -1,0 +1,32 @@
+---
+title: Generate scales
+meta_title: "Generate color scales for Figma"
+description: "Type a color and get its eleven-step scale and that of neutrals with its hue, with the course method, the contrast of each step, and the file to import them into Figma."
+nav_title: Generate scales
+lastReviewed: 2026-10-14
+---
+
+Type your color and get two eleven-step scales: that of your color and that of neutrals with its hue. They are calculated with the method of [Color scales](/primitives/color-scales#the-method), in oklch and stored in sRGB, and you can download them to import them into Figma.
+
+<ScaleGenerator />
+
+<Callout variant="recommendation">
+
+Do you need a different number of steps, other names, or semantic palettes? [colorgods](https://colorgods.com) grew out of this tool and extends it: from 3 to 30 steps, Tailwind, SDS, Radix, or your own names, danger, warning, success, and info palettes, and export to Figma, CSS, and Tailwind. It uses another method: each step is a contrast level, the same in all scales.
+
+</Callout>
+
+## Import into Figma
+
+1. Drag the `Value.tokens.json` file to the variables panel. Figma creates a new collection with one variable per step and one mode with the name of the file, `Value`.
+2. If you don't have a primitives collection yet, rename this one, for example `Primitives`. If you already have it, move the variables into it: select them, right-click, and choose *Copy*; open your collection, click the panel, and press ⌘V (Ctrl+V on Windows). They arrive with the same name, the group's too. Then delete the collection the import created ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+3. In each variable, remove all the scopes and check that *Hide from publishing* is selected. The import sets all the scopes even if the file has none.
+4. Add to each variable its Web code syntax, as in [Color scales](/primitives/color-scales#in-figma).
+
+We checked it in Figma in October 2026.
+
+<Callout variant="warning">
+
+*Import mode* doesn't add variables to a collection: it only updates those that already have the same name and type, and reports an error for each one it can't find. It is for updating a scale you already have: right-click the collection's mode, choose *Import mode* and the file. It changes the values without asking, so your semantic tokens that point to that scale will change with it.
+
+</Callout>

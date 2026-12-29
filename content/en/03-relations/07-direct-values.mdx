@@ -1,0 +1,122 @@
+---
+title: When a semantic token is not an alias
+meta_title: "When a semantic token is not an alias"
+description: The DesignToken101 rule that semantic tokens are always aliases, its four exceptions and why each one exists, and how an exception is controlled so that it doesn't turn into a hard-coded value.
+nav_title: Direct values
+lastReviewed: 2026-10-04
+---
+
+In DesignToken101, a semantic token always points to a primitive. Almost always: there are four semantic tokens with a value of their own. In this lesson you will see which ones they are, why each is an exception, and how an exception is controlled so that it doesn't end up being a hard-coded value with a token name.
+
+**On this page**
+
+- [The rule](#the-rule)
+- [The four exceptions](#the-four-exceptions)
+- [No scale to point to](#no-scale-to-point-to)
+- [An alias doesn't change opacity](#an-alias-doesnt-change-opacity)
+- [How an exception is controlled](#how-an-exception-is-controlled)
+- [Key takeaways](#key-takeaways)
+
+## The rule
+
+<Callout variant="recommendation">
+
+In DesignToken101, **semantic tokens are always aliases of a primitive, never direct values.** That way, every value in the system is in the primitives collection, and to know where a color or a measurement comes from you only need to follow the alias.
+
+</Callout>
+
+The rule is ours. DTCG allows any token to have a value of its own or a reference, without distinguishing layers ([Format Module: Groups](https://www.designtokens.org/TR/2025.10/format/#groups)). Figma doesn't force anything either: a variable in any collection can have a value or an alias.
+
+## The four exceptions
+
+| Token | Value | Collection | Why it isn't an alias |
+|---|---|---|---|
+| `size/content/max-width` | 960 px | Semantic size | There is no size scale |
+| `size/sidebar/width` | 304 px | Semantic size | There is no size scale |
+| `color/background/overlay` | `color/black` at 50% | Semantic color | It needs an opacity that the primitive doesn't have |
+| `color/background/neutral/translucent` | `white` at 96% in Light, `neutral/950` at 90% in Dark | Semantic color | Same as above, and it also changes with the mode |
+
+## No scale to point to
+
+The two layout sizes could be aliases if there were a `size/*` scale of primitives. There isn't one because there are two values and neither repeats: creating a scale for them would mean creating primitives that a single token each would use.
+
+<Callout variant="recommendation">
+
+If more layout sizes appear and start sharing values, the scale is created and these tokens become aliases. In the meantime, a direct value with a semantic name is clearer than a scale invented to justify it.
+
+</Callout>
+
+## An alias doesn't change opacity
+
+The layer that darkens the page when the menu opens on mobile is black, with 50% opacity. The `color/black` primitive exists, but it is opaque black.
+
+- **In Figma**, an alias points to another variable, and the help center describes no way to modify the target value ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)). There is no way to say "this primitive, but at 50%".
+- **In DTCG**, the curly brace syntax doesn't either: it points to the complete value of a token ([Format Module: Curly brace syntax](https://www.designtokens.org/TR/2025.10/format/#curly-brace-syntax-token-references)).
+
+So the token carries the complete color, with its opacity, as its own value. In Figma, DesignToken101 has no opacity variables: transparency goes inside the color, in its `alpha` property ([Simple types](/fundamentals/simple-types)).
+
+<Callout variant="note">
+
+DTCG 2025.10 has a second syntax, `$ref`, which points to a part of a value. Its own example builds a color by taking two components from another token and writing the third by hand ([Format Module: JSON Pointer syntax](https://www.designtokens.org/TR/2025.10/format/#json-pointer-syntax-required-support)). With it, a color could reuse the components of `color/black` and set its own `alpha`.
+
+</Callout>
+
+We tried it with the tool that generates the CSS for this website, Terrazzo 2.7.1. It resolves `$ref`: the overlay comes out as `#00000080`, and if `color/black` changes, the overlay changes with it. But its pages about tokens don't mention `$ref` inside a value ([Terrazzo: DTCG Tokens](https://terrazzo.app/docs/guides/dtcg/), [Token Types](https://terrazzo.app/docs/reference/tokens/)), and the CSS carries the computed value, not a reference to `color/black`.
+
+<Callout variant="recommendation">
+
+DesignToken101 keeps these colors as direct values. Figma doesn't export `$ref`, so they would have to be written by hand outside Figma; the tool accepts it without documenting it, and the final CSS would be the same.
+
+</Callout>
+
+The header background adds one difficulty: it is white at 96% in Light and `neutral/950` at 90% in Dark. A different direct value per mode, and with a different opacity too: the Light one was raised to 96% so that the focus ring has enough contrast over the header ([Non-text contrast](/accessibility/non-text-contrast#a-background-that-depends-on-what-is-underneath)). In Figma it is a variable in the `Semantic color` collection with its own value in each column, Light and Dark. You will see how modes are joined in code in [the From Figma to code module](/figma-to-code/css-variables#the-modes).
+
+## How an exception is controlled
+
+An uncontrolled exception ends up being a hard-coded value with a token name. In DesignToken101, each direct value meets three conditions:
+
+1. **It has a recorded reason.** Each one is in the project's decision log, with the date and the reason.
+2. **Its description says so.** The token description explains that it is a direct value and why, for whoever finds it in Figma or in the JSON.
+3. **It has a planned way out.** The sizes will become aliases if a scale appears; the colors, if a tool allows deriving the opacity.
+
+<InCode title="A direct value in DTCG">
+
+This is how Figma exports the overlay in DTCG (checked in this website's export, `tokens/figma/semantic-color/`). The `$value` is a complete color: the opacity goes in `alpha`, and the `hex` has six digits, without it. The `$description` explains the exception:
+
+```json filename="color/background/overlay in the Figma export (abridged)"
+"overlay": {
+  "$type": "color",
+  "$value": {
+    "colorSpace": "srgb",
+    "components": [0, 0, 0],
+    "alpha": 0.5,
+    "hex": "#000000"
+  },
+  "$description": "… color/black at 50%, the same in Light and Dark. Direct value: a Figma alias can't change the opacity."
+}
+```
+
+In the generated CSS it comes out as `#00000080`: the eight-digit hex carries the opacity in the last two.
+
+The header background in Dark shows a detail of the export. Figma writes opacity as a 32-bit floating point number, and 90% isn't exact in that format: it arrives as `"alpha": 0.8999999761581421`. Converted as is, it would give `#050c09e5` (89.8%) instead of `#050c09e6` (90%). The step that prepares the export for this website's CSS recovers the value typed in Figma, `0.9`. You will see this in [the From Figma to code module](/figma-to-code/normalize-the-export#opacity-in-float32).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- The rule: a semantic token is always an alias of a primitive.
+- The exceptions are sizes with no scale and colors with opacity, because a Figma alias doesn't change opacity.
+- Each exception has its reason recorded, says so in its description, and has a planned way out.
+
+</Takeaways>
+
+## Sources
+
+- [Design Tokens Format Module 2025.10: Groups](https://www.designtokens.org/TR/2025.10/format/#groups)
+- [Design Tokens Format Module 2025.10: Curly brace syntax](https://www.designtokens.org/TR/2025.10/format/#curly-brace-syntax-token-references)
+- [Design Tokens Format Module 2025.10: JSON Pointer syntax](https://www.designtokens.org/TR/2025.10/format/#json-pointer-syntax-required-support)
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Terrazzo: DTCG Tokens](https://terrazzo.app/docs/guides/dtcg/)
+- [Terrazzo: Token Types](https://terrazzo.app/docs/reference/tokens/)

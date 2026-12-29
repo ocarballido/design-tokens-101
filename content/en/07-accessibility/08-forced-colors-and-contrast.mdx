@@ -1,0 +1,120 @@
+---
+title: Forced colors and more contrast
+meta_title: "Forced colors and more contrast with tokens"
+description: "What happens to a token system when the person imposes their own palette (forced-colors), what remains of DesignToken101 in that mode, what prefers-contrast is, and why DesignToken101 doesn't have a higher-contrast mode."
+nav_title: Forced colors
+lastReviewed: 2026-10-07
+---
+
+Some people don't use the website's colors: the system replaces them with a palette they choose themselves, with the contrast they need. In that case, almost all your color tokens stop being visible. In this lesson you will see what is left of a token system when the browser removes its colors, what is left of DesignToken101, and what the more contrast preference is.
+
+**On this page**
+
+- [What forced colors are](#what-forced-colors-are)
+- [What is left of the tokens](#what-is-left-of-the-tokens)
+- [DesignToken101 with forced colors](#designtoken101-with-forced-colors)
+- [What to do with the tokens](#what-to-do-with-the-tokens)
+- [prefers-contrast](#prefers-contrast)
+- [A higher-contrast mode](#a-higher-contrast-mode)
+- [How to test it](#how-to-test-it)
+- [Key takeaways](#key-takeaways)
+
+## What forced colors are
+
+`forced-colors: active` indicates that the browser is imposing a limited palette chosen by the person, such as Windows contrast themes. The palette reaches the website as CSS system colors (`CanvasText` for text, `ButtonText` for buttons…). It has worked in all the major browsers since September 2022 ([MDN: forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors)).
+
+It isn't a WCAG criterion. It is a way of seeing the web that some people need, and your token system has to keep working with it.
+
+## What is left of the tokens
+
+The CSS Color Adjustment Module Level 1 specification says what the browser does in that mode ([CSS Color Adjustment Module Level 1](https://www.w3.org/TR/css-color-adjust-1/)):
+
+- **It replaces the author's colors** in `color`, `background-color`, `border-color`, `outline-color`, `text-decoration-color`, `fill`, and `stroke`, among other properties.
+- **It removes shadows:** `box-shadow` and `text-shadow` become `none`.
+- **It keeps background transparency:** a transparent background stays transparent.
+
+What it doesn't replace are widths, underlines, radii, and shapes. Put in tokens: **color tokens disappear, shape tokens stay.** A `border-width/200` still measures 2 px; the system sets its color.
+
+That is why forced colors are the practical test of [Color is not enough](/accessibility/use-of-color): everything that was told apart only by color stops being told apart.
+
+<Callout variant="note">
+
+MDN advises against using `forced-colors` to make another design, and recommends it for small tweaks where the automatic result doesn't work ([MDN: forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors)). The specification reserves `forced-color-adjust: none`, which gives the colors back to the author, for when the author themselves adapts the colors to the person's needs.
+
+</Callout>
+
+## DesignToken101 with forced colors
+
+We checked it on the website with Chrome's forced colors emulation, with a light and a dark scheme, on five lessons (headless Chrome 154, 2026-10-05). DesignToken101 has no rule of its own for this mode, so this is what the browser does with its tokens:
+
+| Element | What you see | Why |
+|---|---|---|
+| Focus ring | Visible at every tab stop, in a system color | It is a `border-width/200` `outline`: the width stays ([Focus](/accessibility/focus#outline-not-box-shadow)) |
+| Current lesson in the sidebar | It is told apart | Its 2 px side mark is a shape |
+| Current option of the language and theme selectors | **It isn't told apart** from the others | Only the background and text color changed; the language selector was checked on 2026-12-29 in Chromium 159 ([An accepted risk](/accessibility/use-of-color#an-accepted-risk)) |
+| Steps in process diagrams | They are told apart | Their 1 px borders stay |
+| Swatches of the color scales | They lose their color; the number and the hex can still be read | The swatch is a background, and the browser replaces it |
+| `Callout` | It loses the background; it keeps the border, the label, and the icon | The fixed label identifies it |
+| Logos | They don't change | They are images |
+
+The `Callout` icons and the arrows of linked steps keep the color of their token in Chrome. It is a detail of how icons are painted, not of tokens; you will see it in the components module.
+
+In a separate test with the website's CSS (Chromium 141, 2026-10-05), links in text kept their underline, in the system link color: the underline is a shape. In the same test, the main button, which is recognized by its colored background and had no border then, looked like loose text. That is why it now has a transparent border: with forced colors, its outline shows in a system color (checked on the home page, Chromium 159, 2026-12-29).
+
+## What to do with the tokens
+
+<Callout variant="recommendation">
+
+- **Draw focus with `outline`**, not with `box-shadow`, so that it doesn't disappear ([Focus](/accessibility/focus#outline-not-box-shadow)).
+- **Give states a shape, besides color:** a stroke, an underline, an icon. It is the same rule as 1.4.1, and with forced colors you see whether you follow it.
+- **Give a border to controls recognized by their background**, even if it is the same color as the background or transparent. With forced colors, the browser paints it with a system color. Checked in Chromium 141 (2026-10-06): a button with a colored background and a 2 px transparent border shows a 2 px black border with forced colors; without a border, it shows none.
+- **Don't create tokens for this mode.** The person chooses the colors; your system has to make room for them.
+
+</Callout>
+
+## prefers-contrast
+
+`prefers-contrast` reports that the person asked for more (`more`) or less (`less`) contrast. The `custom` value corresponds to a palette of the person's own, the same one that activates `forced-colors`. It has worked in all the major browsers since May 2022 ([MDN: prefers-contrast](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-contrast)). It isn't a WCAG criterion either.
+
+DesignToken101 doesn't respond to this preference: checked on the website (headless Chrome 154, 2026-10-05), with `prefers-contrast: more` no style and no pixel changes. The person who asks for more contrast gets the same, which already meets level AA ([Text contrast](/accessibility/text-contrast#how-designtoken101-complies)).
+
+## A higher-contrast mode
+
+If a system wanted to respond to `prefers-contrast: more`, the natural place would be a mode, like Light and Dark: the same semantic tokens pointing to more extreme steps of the scale. But the cost is high:
+
+- **More columns.** Light and Dark would become four: Light, Dark, Light with more contrast, and Dark with more contrast.
+- **More checks.** Each pair in the table, in each new column.
+- **More decisions.** Which step each token moves to, and what to do with those already at the end of the scale.
+
+<Callout variant="recommendation">
+
+DesignToken101 doesn't have a higher-contrast mode: no real use case asks for it, and the system grows with the cases that exist ([A system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves)). If your system needs it, set it up as one more mode of your color collection and check all the pairs again.
+
+</Callout>
+
+## How to test it
+
+In Chrome, the **Rendering** panel of the developer tools emulates `forced-colors` and `prefers-contrast`, besides the preferences from the previous lesson ([Chrome DevTools: Emulate CSS media features](https://developer.chrome.com/docs/devtools/rendering/emulate-css)). Turn on `forced-colors: active` and go through your interface with the Tab key:
+
+1. Is focus visible on every control?
+2. Is every state (selected, current) told apart without its color?
+3. Is every control recognized as a control, or has any been left as loose text?
+
+Emulation is an approximation. A real Windows contrast theme uses the palette the person chooses; if your audience uses it, test it that way too.
+
+<Takeaways>
+
+## Key takeaways
+
+- With forced colors, color tokens disappear and shape tokens stay: widths, underlines, borders.
+- Everything that was told apart only by color stops being told apart; it is the practical test of 1.4.1.
+- A higher-contrast mode would be another column for each semantic token and another round of checks: create it if your system needs it.
+
+</Takeaways>
+
+## Sources
+
+- [MDN: forced-colors](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors)
+- [MDN: prefers-contrast](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-contrast)
+- [CSS Color Adjustment Module Level 1](https://www.w3.org/TR/css-color-adjust-1/)
+- [Chrome DevTools: Emulate CSS media features](https://developer.chrome.com/docs/devtools/rendering/emulate-css)

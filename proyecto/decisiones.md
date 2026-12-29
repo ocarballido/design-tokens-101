@@ -53,11 +53,12 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | P21 | `estado.md` solo con lo abierto; el detalle de lo hecho va a `historial.md`, que se lee bajo demanda. | Cerrada | 2026-10-07 |
 | P22 | `decisiones.md` con una línea por decisión; el texto completo, en `decisiones-detalle.md`, bajo demanda. | Cerrada | 2026-10-07 |
 | P23 | Web de educación sobre tokens, sin contenido de IA: ni módulo, ni hipótesis, ni promesas; el módulo 10 son las conclusiones del curso. | Cerrada | 2026-10-07 |
-| P24 | La web se lanza solo en español: único idioma configurado y sin selector de idioma; el inglés queda aplazado (URL sin `/es/` desde V45). | Cerrada | 2026-10-07 |
+| P24 | La web se lanza solo en español: único idioma configurado y sin selector de idioma; el inglés queda aplazado (URL sin `/es/` desde V45). | Sustituida por P29 | 2026-10-07 |
 | P25 | Los errores se comunican con issues de GitHub en el repositorio público; los enlazan la lección "Cómo se hizo esta web" y el pie, con una plantilla de issue en español (resuelve A11). | Cerrada | 2026-10-07 |
 | P26 | Dominio de la web: `designtokens101.com`. | Cerrada | 2026-10-07 |
 | P27 | La web tiene portada en `/`: título, subtítulo, un párrafo, el botón "Empezar el curso" y el símbolo del logotipo en isométrico, válido en Light y Dark (sustituye a V04; imagen precisada por D43). | Cerrada | 2026-10-07 |
 | P28 | `designtokens101` es el repositorio de la librería en el que se aplica la guía de ds4agents (G22): los documentos del proyecto pasan a `proyecto/` y `docs/` queda para la documentación del sistema. | Cerrada | 2026-10-21 |
+| P29 | La web tendrá también inglés, con el español como fuente: se escribe en `content/es/` y se traduce a `content/en/`; glosario, anclas y seguimiento en `proyecto/traduccion-en.md` y comparación con `npm run check:translation` (sustituye a P24; rutas y selector, V74 y V75). | Cerrada | 2026-12-29 |
 
 ## Temario
 
@@ -190,7 +191,7 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | D16 | "En esta página" sin componente propio. | Cerrada | 2026-10-01 |
 | D17 | Estilo de texto `body/strong`. | Cerrada | 2026-10-02 |
 | D18 | `Callout` con etiqueta fija por variante. | Cerrada | 2026-10-02 |
-| D19 | En móvil, el selector de tema pasa al panel de navegación (sin selector de idioma desde P24). | Cerrada | 2026-10-02 |
+| D19 | En móvil, los selectores de idioma y de tema pasan al panel de navegación. | Cerrada | 2026-10-02 |
 | D20 | `size/content/max-width` (960 px desde V27). | Cerrada | 2026-10-02 |
 | D21 | Panel móvil a pantalla completa. | Sustituida por V25 | 2026-10-02 |
 | D22 | Logotipos como imagen, fuera de "solo tokens". | Cerrada | 2026-10-02 |
@@ -257,7 +258,7 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | # | Decisión | Estado | Fecha |
 |---|---|---|---|
 | V01 | Esqueleto: Next.js 16.3, next-intl 4.14, Tailwind CSS 4.3, `@next/mdx` y TypeScript 7. | Cerrada | 2026-10-03 |
-| V02 | Una lección sin traducir se muestra en español, con aviso (sin uso con un solo idioma, P24 y V45). | Cerrada | 2026-10-03 |
+| V02 | Una lección sin traducir se muestra en español, con aviso. | Cerrada | 2026-10-03 |
 | V03 | Prefijo de idioma siempre en la URL. | Sustituida por V45 | 2026-10-03 |
 | V04 | Sin portada: `/` lleva a la primera lección (antes `/{locale}`, V45). | Sustituida por P27 | 2026-10-03 |
 | V05 | El nombre de cada sección va en su `meta.json`. | Cerrada | 2026-10-03 |
@@ -300,7 +301,7 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | V42 | Borde transparente en `Button` `primary`. | Cerrada | 2026-10-06 |
 | V43 | `check:tokens` busca valores arbitrarios en `src/`. | Cerrada | 2026-10-06 |
 | V44 | Tailwind solo busca clases en `src/` (`source("..")`). | Cerrada | 2026-10-07 |
-| V45 | Sin enrutado por idioma (configuración básica de next-intl): idioma fijo `es`, sin `[locale]`, proxy ni selector; URL `/{sección}/{lección}`. | Cerrada | 2026-10-07 |
+| V45 | Sin enrutado por idioma (configuración básica de next-intl): idioma fijo `es`, sin `[locale]`, proxy ni selector; URL `/{sección}/{lección}`. | Sustituida por V74 | 2026-10-07 |
 | V46 | `check:content` busca clases con corchetes en el CSS generado, fuera de las excepciones de V43. | Cerrada | 2026-10-07 |
 | V47 | Portada en `/` según §3.10: subtítulo en `<hgroup>`, metadatos con el nombre delante, imágenes como `Logo` (V20); C19 y pie de P25 aplicados. | Cerrada | 2026-10-07 |
 | V48 | Portada centrada en vertical en `main` (`main` en columna flex, `Hero` con `my-auto`); imágenes de 440 × 441 con `object-cover`. | Cerrada | 2026-10-07 |
@@ -329,6 +330,14 @@ DesignToken101 se trabaja en tres sesiones de Claude que no se ven entre sí: **
 | V71 | `/design-sync` publica directamente en Claude: el repositorio es la única fuente y el sistema de Claude no se edita a mano. No se borra el sistema en Claude para volver a moverlo. Primera sincronización con el flujo nuevo, hecha el 2026-12-29 (precisa D76; G43 de ds4agents). | Cerrada | 2026-12-29 |
 | V72 | Las guidelines de TokensDS se suben con el servidor MCP de Figma desde `npm run docs:figma`; Oscar revisa y publica la librería (G45 de ds4agents). | Cerrada | 2026-12-29 |
 | V73 | La próxima tanda de evaluaciones repite cada tarea sin la capa de agente, como línea de base (precisa D79 y V67; G46 de ds4agents). | Cerrada | 2026-12-29 |
+| V74 | Web en español e inglés: el español sin prefijo (sus URL no cambian) y el inglés en `/en`; sin detección de idioma ni cookies; 404 propio en cada idioma, `hreflang` y sitemap con los dos (sustituye a V45). | Cerrada | 2026-12-29 |
+| V75 | `LanguageSwitcher` vuelve a la cabecera y al panel móvil: enlaces normales que recargan la página y el mismo alto que `ThemeToggle` (la marca de la opción actual, V79). | Cerrada | 2026-12-29 |
+| V76 | `tools/figma-to-dtcg.mjs`, un solo script en dos idiomas: comentarios en inglés, mensajes en español por defecto y en inglés con `--lang en`; la web lo descarga en el idioma de la página; los demás scripts siguen en español. | Cerrada | 2026-12-29 |
+| V77 | GitHub Actions ejecuta `npm test`, `check:translation`, `build` y `check:content` en cada pull request y en `main` (`ci.yml`), además de `docs:check`. | Cerrada | 2026-12-29 |
+| V78 | Sistema 1.4.0 (MINOR): `LanguageOption` y `LanguageSwitcher` vuelven a TokensDS, en la cabecera y en el panel móvil, sin tokens nuevos. | Cerrada | 2026-12-29 |
+| V79 | `LanguageSwitcher` sin borde en la opción actual: se marca igual que `ThemeToggle`, con el mismo riesgo de 1.4.1 y 1.4.11 aceptado en V26 (cambia V75). | Cerrada | 2026-12-29 |
+| V80 | Las lecciones presentan los selectores de idioma y de tema como un mismo riesgo aceptado (V26, V79), en los dos idiomas; en TokensDS, los iconos no elegidos de `ThemeOption` pasan a `text/neutral/subtle`, como el código. | Cerrada | 2026-12-29 |
+| V81 | Los errores del original anotados en `proyecto/traduccion-en.md` se corrigen en los dos idiomas; plantilla de issue también en inglés; `feat/en` se fusiona en `main`. | Cerrada | 2026-12-29 |
 
 ## Abiertas
 

@@ -1,0 +1,111 @@
+---
+title: Semantic size tokens
+meta_title: "Semantic size tokens"
+description: The semantic radius and layout tokens of DesignToken101, why there are no semantic tokens for spacing or border width, and how a hard-coded value in the design becomes a token when it is taken to code.
+nav_title: Semantic size
+lastReviewed: 2026-10-04
+---
+
+Color isn't the only category with a semantic layer. In DesignToken101, corner radius and two layout measurements have one too. In this lesson you will see those five tokens, why spacing has no semantic tokens, and how one of them appeared when the design was taken to code.
+
+**On this page**
+
+- [Three named radii](#three-named-radii)
+- [Why spacing has no semantic tokens](#why-spacing-has-no-semantic-tokens)
+- [Two layout measurements](#two-layout-measurements)
+- [A gap that showed up in code](#a-gap-that-showed-up-in-code)
+- [In Figma](#in-figma)
+- [Key takeaways](#key-takeaways)
+
+## Three named radii
+
+DesignToken101 has nine primitive radii, from `radius/0` to `radius/full` ([Radius and border width](/primitives/radius-and-border#the-radius-scale)). Components use three semantic tokens:
+
+| Token | Alias | Value | Use |
+|---|---|---|---|
+| `radius/control` | `radius/200` | 8 px | Buttons, fields, chips, chart steps |
+| `radius/group` | `radius/300` | 12 px | The background that groups several controls, such as the selectors in the header |
+| `radius/container` | `radius/400` | 16 px | Cards, `Callout`, code blocks, chart groups |
+
+The three names say what kind of element they apply to, not how big they are. If controls have to be rounder one day, you change the alias of `radius/control` and every button changes at once, without touching the cards.
+
+<Callout variant="recommendation">
+
+In DesignToken101, **components use the semantic radius tokens**. The primitives stay visible when publishing for the cases that don't fit those categories. If a primitive radius starts repeating across several components with the same function, it is time to give it a semantic token. That is how `radius/group` came about: before it, two components used `radius/300` directly for the same thing.
+
+</Callout>
+
+## Why spacing has no semantic tokens
+
+Spacing and border width have no semantic layer in DesignToken101: components apply `space/400` or `border-width/100` directly. You saw this in module 2, where those primitives are published for that reason ([Spacing](/primitives/spacing#in-figma)).
+
+The systems we have looked at also name spacing by its step: `space.200` in Atlassian ([Atlassian: Spacing](https://atlassian.design/foundations/spacing)) and `--sds-size-space-400` in the SDS ([SDS: theme.css](https://github.com/figma/sds/blob/main/src/theme.css)).
+
+<Callout variant="recommendation">
+
+The DesignToken101 reason: a name such as `space/inset/card` pays off when several cards have to change their padding all at once and separately from the rest. That doesn't happen on this website. The scale is enough to keep things consistent, and adding a layer would cost names that nobody looks up. If that case appears, the semantic token is added ([a system as big as the problem it solves](/start-here/what-is-designtoken101#a-system-as-big-as-the-problem-it-solves)).
+
+</Callout>
+
+## Two layout measurements
+
+The website has two layout measurements with names of their own:
+
+| Token | Value | Use |
+|---|---|---|
+| `size/content/max-width` | 960 px (60rem) | Maximum width of the lesson column, including its padding |
+| `size/sidebar/width` | 304 px (19rem) | Width of the sidebar on desktop and of the navigation panel on mobile |
+
+Both have something the other semantic tokens don't: **they aren't aliases**. They are direct values, because there is no primitive scale of sizes to point to. It is an exception to the rule of the semantic layer, and you will see it with the others in [When a semantic token is not an alias](/relations/direct-values).
+
+The content width also shows that a token is a decision you can revisit: it started at 720 px and moved to 960 px during the development of the website. All it took was changing the variable's value and regenerating the CSS.
+
+## A gap that showed up in code
+
+The sidebar had no token. In Figma it was drawn with a width of 305 px, typed by hand and without a variable. When it was taken to code, that hard-coded value had nowhere to come from: either it was copied as a number (against the rule that every value comes from a token) or a token was created.
+
+`size/sidebar/width` was created, with 304 px (19rem). At first it lived in a code token file, so as not to block development. Then the variable was created in Figma, which is the source of the tokens, and the token left that file. A token can be born in code, but it shouldn't stay there if it belongs in Figma.
+
+<Callout variant="note">
+
+This is a common case: the design looks complete until someone has to write every value in code. The module 1 inventory helps find these values earlier, and reviewing the design in code helps find the ones that slipped through.
+
+</Callout>
+
+## In Figma
+
+In DesignToken101, the semantic size tokens are in the `Semantic size` collection, with a single mode, `Value`: they don't change with the theme ([Figma: Create and manage variables](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)).
+
+- `radius/control`, `radius/group`, and `radius/container` are Number variables with aliases to `radius/200`, `radius/300`, and `radius/400`, and the *Corner radius* scope.
+- `size/content/max-width` and `size/sidebar/width` are Number variables with their own value (960 and 304) and the *Width and height* scope.
+
+Text sizes, which are also semantic and do change between Desktop and Mobile, go in another collection. You will see them in [Text styles as a layer](/relations/text-styles).
+
+<InCode title="A semantic size token in CSS">
+
+The alias is kept in the generated CSS, and Tailwind CSS exposes it under its name:
+
+```css filename="src/styles/tokens.css and theme.css (excerpts)"
+--t101-radius-control: var(--t101-radius-200);
+--radius-control: var(--t101-radius-control);
+```
+
+In a component you write `rounded-control`. You will see how each layer is generated in [the From Figma to code module](/figma-to-code/tailwind-theme#a-token-from-start-to-finish).
+
+</InCode>
+
+<Takeaways>
+
+## Key takeaways
+
+- Components use three semantic radii: `radius/control`, `radius/group`, and `radius/container`.
+- Spacing has no semantic tokens: the scale is enough.
+- A hard-coded value that appears when moving to code becomes a token, and it belongs in Figma.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Create and manage variables and collections](https://help.figma.com/hc/en-us/articles/15145852043927-Create-and-manage-variables-and-collections)
+- [Atlassian Design System: Spacing](https://atlassian.design/foundations/spacing)
+- [Figma: Simple Design System, theme.css](https://github.com/figma/sds/blob/main/src/theme.css)

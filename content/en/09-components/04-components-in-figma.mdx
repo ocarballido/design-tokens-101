@@ -1,0 +1,101 @@
+---
+title: The component in Figma
+meta_title: "A component with tokens in Figma"
+description: "How the anatomy table is taken to a Figma component: a variable or a style in every part of every variant, with no mode in the main component, checked in all four modes, and with the decision on component tokens written down."
+nav_title: The component in Figma
+lastReviewed: 2026-10-06
+---
+
+With the anatomy table written, creating the component in Figma means applying each cell to its layer. In this lesson you will see what gets a variable in a component, what not to do with modes, and how it is checked before calling it done. You won't see how to create a component with variants: it is a Figma fundamental, and the course takes it for granted.
+
+**On this page**
+
+- [A variable in every part](#a-variable-in-every-part)
+- [One stroke per frame](#one-stroke-per-frame)
+- [Text with its style](#text-with-its-style)
+- [No mode in the main component](#no-mode-in-the-main-component)
+- [Test it in all four modes](#test-it-in-all-four-modes)
+- [Variables that choose a variant](#variables-that-choose-a-variant)
+- [A component token or none](#a-component-token-or-none)
+- [Key takeaways](#key-takeaways)
+
+## A variable in every part
+
+Each variant of the component is a drawing with the cells of its column in the table. In each drawing, each part has a variable:
+
+| Part | Where it is applied in Figma | Type of variable |
+|---|---|---|
+| Background | Frame fill | Color (`background/…`) |
+| Border | Frame stroke, color and width | Color (`border/…`) and number (`border-width/…`) |
+| Text and icon | Fill of the text and the vector | Color (`text/…`) |
+| Focus ring | Outside stroke of a separate layer, in the `focus` variant | Color (`border/focus`) and number (`border-width/200`) |
+| Radius | Corner radius | Number (`radius/…`) |
+| Padding and gap | Auto layout | Number (`space/…`) |
+
+Figma's help lists where each type is applied: color variables to fills and strokes, and number variables to radius, padding, and stroke width, among other properties ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)). The scopes of your variables ([What the scope is for](/primitives/primitives-collection#what-the-scope-is-for)) decide which variables Figma offers you in each field.
+
+Notice the last row: **the auto layout spaces are tokens too**. A button with a 12 px padding typed by hand has a hard-coded value even if all its colors have a variable.
+
+## One stroke per frame
+
+In Figma, a frame has a single stroke position: inside, center, or outside. A button with a border needs two different strokes: the border, 1 px, inside and included in the auto layout, so that the button measures the same as in code; and the focus ring, 2 px, outside and without changing the size, like the code `outline`.
+
+That is why, in DesignToken101's `Button`, the ring is a separate layer: a `Focus ring` rectangle outside the auto layout, the size of the button, with the `border/focus` and `border-width/200` stroke outside and the same radius. The frame keeps its border. It is a drawing decision of the DesignToken101 file, not a Figma rule: if your control has no border, the ring can be the stroke of the frame itself.
+
+And if the control is recognized by its background, like the `primary` `Button`, its border has **the same variable as the background** in each state. It isn't visible and it doesn't leave a hard-coded value: Figma has no transparent variable, and a stroke at 0% opacity would be a value typed by hand. What that border is for you will see in [A border for forced colors](/components/component-accessibility#a-border-for-forced-colors).
+
+## Text with its style
+
+The text of each part has its text style, not a loose size and weight. In DesignToken101's `Button`, the label uses `label/default`. If you change the weight of one word by hand, Figma detaches it from its style ([Text without a style is a hard-coded value](/relations/text-styles#text-without-a-style-is-a-hard-coded-value)).
+
+## No mode in the main component
+
+In [Apply the modes to the design](/modes/apply-modes#instances-and-components) you saw that an instance inherits the mode of the frame it is in, unless the main component has a mode chosen: then the instance takes that of the component, wherever it is.
+
+In a component, that means that a `Button` with Light chosen would look Light inside a Dark screen. The failure doesn't show while you design the component: it appears when someone uses the instance.
+
+<Callout variant="warning">
+
+Don't choose a mode in the main component. To see it in Dark while you design it, choose the mode on a frame that contains instances of the component.
+
+</Callout>
+
+## Test it in all four modes
+
+A component made with variables changes with the modes without touching it. Check it with a one-page test:
+
+1. Create four frames with the four combinations of your collections with modes: Light and Desktop, Light and Mobile, Dark and Desktop, Dark and Mobile.
+2. Put in each frame an instance of each variant and each state.
+3. Look for what doesn't change from one frame to another when it should: a color that stays the same in Dark is a hard-coded value or a variable from a collection without modes.
+4. Select all the instances and review *Selection colors*: each color has to be a variable ([Every value has a token](/final-exercise/final-check#every-value-has-a-token)).
+
+If the component's tokens are the same on Desktop and on Mobile (in DesignToken101, `label/default` is 14 px on both), the frames of the two widths will look the same. That is correct: what matters is that nothing breaks.
+
+## Variables that choose a variant
+
+Figma allows something more: applying a boolean, number, or string variable to an instance so that it chooses its variant, and so switching variants according to the mode of the frame ([Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)). For example, a component with a `size` variant could go from `large` to `small` when switching from Desktop to Mobile.
+
+DesignToken101 doesn't use it: its components change with the modes through the variables of each part. If you use it, the variable that chooses the variant is one more token of your system, with its name and its collection.
+
+## A component token or none
+
+When applying the table, ask yourself for each cell whether the semantic token is enough. The two criteria of [The component layer](/relations/component-tokens#when-it-is-justified) decide:
+
+1. Does the component depart from the semantic token, with a value that isn't that of any semantic token and doesn't deserve a new one?
+2. Does the component have to be able to change separately, for a foreseeable reason?
+
+If the answer to both is no, the component uses the semantic token. That is what happens with DesignToken101's components: none meets a criterion, and that is why the website has no component tokens. If any answer is yes, create the token with your system's naming convention and write the decision in your log, with its reason, as in the [final exercise](/final-exercise/exercise-final#step-1-gather-your-decisions).
+
+<Takeaways>
+
+## Key takeaways
+
+- Every part of every variant has a variable or a text style, the auto layout spaces too.
+- A mode chosen in the main component is inherited by all its instances: the mode is chosen on the frame.
+- A component is done when its instances change correctly in all four modes and the decision on component tokens is written down.
+
+</Takeaways>
+
+## Sources
+
+- [Figma: Apply variables to designs](https://help.figma.com/hc/en-us/articles/15343107263511-Apply-variables-to-designs)
