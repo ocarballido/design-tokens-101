@@ -22,7 +22,7 @@ Un commit por módulo, en la rama `feat/en`. Los de más de 10.000 palabras se p
 | `09-components` | 8 | 9.800 | Hecho (2026-12-29) |
 | `10-conclusions` | 2 | 2.600 | Hecho (2026-12-29) |
 | `98-tools` | 2 | 500 | Hecho (2026-12-29), con los textos de `messages/en.json` |
-| `99-resources` | 2 | 1.900 | Pendiente |
+| `99-resources` | 2 | 1.900 | Hecho (2026-12-29) |
 
 ## Publicación (fase 2)
 
@@ -213,10 +213,11 @@ No se corrigen en la traducción. Las revisa Oscar.
 | `06-figma-to-code/05` a `07`, mensajes de los scripts internos | **Pendiente de la fase 2,** junto a `figma-to-dtcg.mjs`: la salida de `npm run check:tokens` y los mensajes citados de `check-tokens.mjs` y `terrazzo.config.mjs` están en español en el código; en la lección inglesa van traducidos. |
 | `07-accessibility/07`, "El movimiento y 2.3.3" | **Desfasado:** dice que hay tres animaciones, todas con `duration/200` y `easing/standard`, pero el resultado desactualizado de "Generar escalas" pulsa con `duration/2000` (C30). No es movimiento (cambia la opacidad), pero su riesgo aceptado (2.2.2 y 1.4.3) no sale en ninguna lección. Traducido literal. |
 | `07-accessibility/08`, "DesignToken101 con colores forzados" | **Parece un error:** dice que el botón principal no tiene borde y que hoy no se usa en ninguna página. Tiene un borde transparente (V42) y se usa en la portada y en las dos herramientas. Traducido literal. |
-| `08-final-exercise/02`, "La API pública de un sistema de tokens" | **Desfasado:** la API pública de DesignToken101 son solo los nombres (S36); desde 1.3.0 incluye también componentes, props y reglas (D78). Ya estaba en `estado.md`. Traducido literal. |
+| `08-final-exercise/02`, "La API pública de un sistema de tokens" | **Desfasado:** la API pública de DesignToken101 son solo los nombres (S36); desde 1.3.0 incluye también componentes, props y reglas (D78). Ya estaba en `estado.md`. La misma frase sale en `10-conclusions/01`. Traducido literal. |
 | `08-final-exercise/02`, "Qué cambio es qué" | **Parece un error:** dice que DesignToken101 no ha borrado ni renombrado ningún token publicado, pero `radius/nested` pasó a `radius/group` (D66, excepción a S36). Traducido literal. |
 | `09-components/02`, "La tabla de Button" | **Parece un error:** "Fíjate en tres cosas" y siguen cuatro viñetas. Traducido literal. |
 | `09-components/07`, "Code Connect" | **Desfasado:** dice que DesignToken101 no usa Code Connect, pero el piloto lo usa con plantillas `.figma.ts` publicadas (D68 a D71). Traducido literal. |
+| `99-resources/02`, "El sistema de referencia" | El archivo de Figma que enlaza tiene el texto del lienzo y las descripciones en español (P19), y la página no lo dice. Un lector en inglés no lo espera: decidir si se avisa. |
 
 ## Títulos de módulo y grupos del menú
 
